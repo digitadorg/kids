@@ -19,6 +19,11 @@ Cópia de segurança das skills do Claude, para não se perderem se o computador
 | [`saas-deploy-safe`](skills/saas-deploy-safe/SKILL.md) | Deploy e rollback na Netlify conferindo site, Site ID e variáveis | ✅ Criada 25/11/2026 |
 | [`saas-qa`](skills/saas-qa/SKILL.md) | Testes, homologação, regressão e segurança | ✅ Criada 25/11/2026 |
 | [`memorias-vivas-context`](skills/memorias-vivas-context/SKILL.md) | Contexto público do Memórias Vivas e onde ficam código e documentação | ✅ Criada 25/11/2026 |
+| [`oferta-irresistivel`](skills/oferta-irresistivel/SKILL.md) | Melhora a oferta: equação de valor, bônus, garantia, urgência real | ✅ Adaptada 30/11/2026 de coreyhaines31/marketingskills (MIT) |
+| [`preco-e-planos`](skills/preco-e-planos/SKILL.md) | Quanto cobrar, degraus, subir preço, conta de lucro e CPA de empate | ✅ Adaptada 30/11/2026 de coreyhaines31/marketingskills (MIT) |
+| [`psicologia-de-venda`](skills/psicologia-de-venda/SKILL.md) | Gatilhos e vieses de compra aplicados de forma ética | ✅ Adaptada 30/11/2026 de coreyhaines31/marketingskills (MIT) |
+| [`segurar-cliente`](skills/segurar-cliente/SKILL.md) | Reembolso, cancelamento, Pix não pago e carrinho abandonado | ✅ Adaptada 30/11/2026 de coreyhaines31/marketingskills (MIT) |
+| [`raio-x-concorrente`](skills/raio-x-concorrente/SKILL.md) | Como o concorrente cresce: linha do tempo, funil, pontos fracos e jogadas | ✅ Adaptada 30/11/2026 de coreyhaines31/marketingskills (MIT) |
 
 ## De onde veio
 
