@@ -1,0 +1,310 @@
+{
+ "titulo": "Domingo — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "capa": {
+  "selo": "DIA 1",
+  "linha1": "SEU FILHO NÃO",
+  "linha2": "VAI MAIS À IGREJA",
+  "sub": "O QUE FAZER QUANDO ELE SE AFASTA",
+  "ate": 3.0
+ },
+ "cenas": [
+  {
+   "fala": "Vinte e três e cinquenta e oito.",
+   "set": "corredor",
+   "cam": "corredor_longo",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "costas",
+     "x": 0.05,
+     "z": -1.3
+    }
+   ],
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "23:58",
+    "lugar": "CORREDOR"
+   }
+  },
+  {
+   "fala": "Seu celular acende.",
+   "set": "corredor",
+   "cam": "celular_mao",
+   "tela": "filho_chega",
+   "chave": "acende."
+  },
+  {
+   "fala": "É o Lucas.",
+   "set": "corredor",
+   "cam": "mae_rosto",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "celular",
+     "x": 0.0,
+     "z": -2.6
+    }
+   ],
+   "chave": "Lucas."
+  },
+  {
+   "fala": "Ele tá no quarto. A seis passos de você.",
+   "set": "corredor",
+   "cam": "ombro_porta",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "costas",
+     "x": -0.15,
+     "z": -2.6
+    }
+   ],
+   "pes": true,
+   "chave": "seis"
+  },
+  {
+   "fala": "Mãe, domingo eu não volto pra igreja.",
+   "set": "corredor",
+   "cam": "celular_mao",
+   "tela": "filho_msg",
+   "chave": "igreja."
+  },
+  {
+   "fala": "Seu primeiro instinto: bater na porta e pregar.",
+   "set": "corredor",
+   "cam": "porta_mao",
+   "acao": "quase_bate",
+   "chave": "pregar.",
+   "bate": "bater"
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "corredor",
+   "cam": "mae_rosto_soco",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "assustada",
+     "x": 0.0,
+     "z": -2.6
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Sermão em porta fechada vira parede.",
+   "set": "corredor",
+   "cam": "porta_filho_perto",
+   "pes": true,
+   "chave": "parede."
+  },
+  {
+   "fala": "Então senta. Aí mesmo. No chão.",
+   "set": "corredor",
+   "cam": "mae_senta",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "sentada",
+     "x": -0.5,
+     "z": -3.4
+    }
+   ],
+   "lista": "QUANDO O FILHO SE AFASTA",
+   "lista_add": {
+    "t": "PREGAR NA PORTA",
+    "ok": false
+   },
+   "chave": "chão."
+  },
+  {
+   "fala": "Escreve uma pergunta. Só uma.",
+   "set": "corredor",
+   "cam": "celular_mao",
+   "tela": "filho_digita",
+   "lista_add": {
+    "t": "UMA PERGUNTA",
+    "sub": "NÃO UM SERMÃO",
+    "ok": true
+   },
+   "chave": "pergunta."
+  },
+  {
+   "fala": "Tiago escreveu: sejam todos prontos para ouvir, tardios para falar e tardios para irar-se.",
+   "set": "corredor",
+   "cam": "mae_sentada_rosto",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "sentada-fala",
+     "x": -0.5,
+     "z": -3.4
+    }
+   ],
+   "versiculo": {
+    "texto": "Sejam todos prontos para ouvir, tardios para falar e tardios para irar-se.",
+    "ref": "Tiago 1:19 (NVI)",
+    "narrado": true
+   },
+   "chave": "ouvir,"
+  },
+  {
+   "fala": "Regra número um: ouvir primeiro. Pregar depois.",
+   "set": "corredor",
+   "cam": "mae_senta_empurra",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "sentada",
+     "x": -0.5,
+     "z": -3.4
+    }
+   ],
+   "regra": {
+    "n": "REGRA Nº 1",
+    "t": "OUVIR PRIMEIRO",
+    "sub": "PREGAR DEPOIS"
+   }
+  },
+  {
+   "fala": "Ele tinha seis anos.",
+   "set": "igreja",
+   "cam": "igreja_corredor",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "lucas6",
+     "spr": "base",
+     "x": 0.0,
+     "z": -4.2
+    },
+    {
+     "q": "coral_a",
+     "spr": "base",
+     "x": -0.62,
+     "z": -4.35
+    },
+    {
+     "q": "coral_b",
+     "spr": "base",
+     "x": 0.62,
+     "z": -4.35
+    }
+   ],
+   "hud": {
+    "dia": "2014",
+    "hora": "10:30",
+    "lugar": "IGREJA"
+   }
+  },
+  {
+   "fala": "Cantava alto no coral. Desafinado. Feliz.",
+   "set": "igreja",
+   "cam": "coral_close",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "lucas6",
+     "spr": "base",
+     "fala": true,
+     "x": 0.0,
+     "z": -4.2
+    },
+    {
+     "q": "coral_a",
+     "spr": "base",
+     "x": -0.62,
+     "z": -4.35
+    }
+   ],
+   "chave": "Feliz."
+  },
+  {
+   "fala": "Você digita: o que aconteceu, filho?",
+   "set": "corredor",
+   "cam": "celular_mao",
+   "tela": "filho_pergunta",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "00:01",
+    "lugar": "CORREDOR"
+   },
+   "chave": "filho?"
+  },
+  {
+   "fala": "Enviado. Visualizado.",
+   "set": "corredor",
+   "cam": "celular_mao",
+   "tela": "filho_visto",
+   "chave": "Visualizado."
+  },
+  {
+   "fala": "A música para.",
+   "set": "corredor",
+   "cam": "porta_filho",
+   "acao": "musica_para",
+   "silencio": true
+  },
+  {
+   "fala": "A sombra dos pés dele para do outro lado da porta.",
+   "set": "corredor",
+   "cam": "fresta_pes",
+   "pes": "para",
+   "chave": "porta."
+  },
+  {
+   "fala": "A maçaneta gira.",
+   "set": "corredor",
+   "cam": "macaneta_filho",
+   "acao": "macaneta",
+   "chave": "gira."
+  },
+  {
+   "fala": "O que você faz? Um: entra e escuta agora. Dois: deixa pro café da manhã.",
+   "set": "corredor",
+   "cam": "porta_abre",
+   "acao": "porta_abre",
+   "atores": [
+    {
+     "q": "lucas16",
+     "spr": "base",
+     "x": 0.12,
+     "z": -5.85
+    }
+   ],
+   "enquete": {
+    "titulo1": "ENTRA AGORA",
+    "titulo2": "OU ESPERA?",
+    "opcoes": [
+     {
+      "t": "ENTRA E ESCUTA",
+      "sub": "ELE TEM PROVA ÀS SETE"
+     },
+     {
+      "t": "CAFÉ DA MANHÃ",
+      "sub": "ELE PODE MUDAR DE IDEIA"
+     }
+    ],
+    "palavras": [
+     "Um:",
+     "Dois:"
+    ]
+   }
+  },
+  {
+   "fala": "Comenta um ou dois. E se quiser os 365 dias de oração desse ano, comenta 2027.",
+   "set": "corredor",
+   "cam": "produto",
+   "porta_aberta": true,
+   "produto": true,
+   "enquete_fica": true,
+   "fim": {
+    "texto": "PARTE 2",
+    "sub": "SIGA PRA VER A PARTE 2"
+   },
+   "chave": "2027."
+  }
+ ]
+}

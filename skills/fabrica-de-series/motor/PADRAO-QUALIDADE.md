@@ -1,0 +1,29 @@
+# Padrão de qualidade da série (02/12/2026) — "nível Your Trainer Arc / Day 23"
+Referências medidas quadro a quadro: `TITI-AI/referencias/yt-cP_c-swfRIc` (Short "Someone Watched You Sleep", 2:40, 4.794 quadros),
+`yt-gtaL6tqougE`, `day23-ig-*`. Ferramenta: `ferramentas/medir_quadros.py`.
+
+## O que define o nível (e como a máquina faz)
+| no Short | como fazemos |
+|---|---|
+| Boneco ILUSTRADO (sombreado, dobras, olhos com brilho), vários ângulos | Codex desenha o elenco: `python -I motor3d/elenco/gerar_elenco.py <quem>` (base + poses editando a base = mesma pessoa). Fundo verde → recorte automático. |
+| Mãos e objetos em close desenhados no mesmo traço | `motor3d/elenco/gerar_maos.py` (mão com celular: a tela verde vira buraco e a tela real do motor aparece atrás; punho batendo). |
+| Corte a cada ~2 s (5 planos/10 s); cada frase = 1 imagem | roteiro com frases de 2–6 palavras; 1 cena = 1 plano; inserts (celular, maçaneta, pés) entre os planos da personagem |
+| Câmera na mão, anda de lado e afasta | `cena2.js`: pan lateral alternado + afastar + tremor lento e fino em todo plano |
+| Escuro de cinema (~50% da tela em sombra), luz prática quente | luz por ambiente, vinheta, bloom só no que brilha, desfoque de profundidade |
+| Teatro de sombra (pés atrás da porta, silhueta na parede) | fresta de luz desenhada com a sombra recortada; silhueta invisível que só projeta sombra |
+| HUD: dia, hora, lugar, regra, contador; voto verde/vermelho; PARTE N | `cena2.html` |
+| Som que nunca para + 1 efeito por corte + SOM DE CADA OBJETO | `som2.py`: ambiente por lugar + foley real (Adobe) + `acervo/sons/foley-*` (batida, passos, sacola) sincronizados com a ação |
+| Versículo | SEMPRE narrado inteiro e ≥ 4 s na tela (`versiculo.narrado`) |
+| Personagem não "pula" de pose | entrada com assentamento (antecipação), respiração, balanço, piscar, boca; poses intermediárias pedidas ao Codex quando o movimento aparece na tela |
+
+## Checklist antes de entregar (QA)
+1. Rodar `medir_quadros.py` e comparar com a referência (corte ≤ 2,5 s, pan ≥ 30%, escuro 30–50%, sons ≥ 8/10 s).
+2. Ver TODOS os planos (planos.jpg) e os quadros-chave em tamanho cheio: tela do celular legível? rosto cortado? algo tapando a câmera?
+3. Continuidade: a pose bate com a história (se sentou, continua sentada).
+4. Nada de plano vazio: toda cena tem algo se mexendo (pés, luz, poeira, ator, objeto).
+5. Livro/produto sem estourar de brilho.
+
+## Próximos degraus
+- Cenários com textura pintada pelo Codex (paredes, chão, pôsteres, janelas) no mesmo traço do elenco.
+- Ciclos completos (andar 4 quadros, correr, rastejar) pedidos ao Codex por personagem.
+- Voz: plano pago da ElevenLabs (o grátis acaba e não permite uso comercial).

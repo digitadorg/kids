@@ -1,0 +1,407 @@
+{
+ "titulo": "A pia — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "capa": {
+  "selo": "DIA 1",
+  "linha1": "ELE CHEGA EM",
+  "linha2": "2 MINUTOS",
+  "sub": "COMO NÃO BRIGAR NO CASAMENTO",
+  "ate": 3.0
+ },
+ "cenas": [
+  {
+   "fala": "Dezoito e cinquenta e oito.",
+   "set": "casa",
+   "cam": "casa_abre",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "costas",
+     "x": -1.2,
+     "z": -1.55
+    }
+   ],
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "18:58",
+    "lugar": "COZINHA"
+   }
+  },
+  {
+   "fala": "A pia que você limpou",
+   "set": "casa",
+   "cam": "pia_close"
+  },
+  {
+   "fala": "tá molhada de novo.",
+   "set": "casa",
+   "cam": "pingo",
+   "chave": "molhada"
+  },
+  {
+   "fala": "E a toalha, no chão.",
+   "set": "casa",
+   "cam": "toalha_chao",
+   "chave": "chão."
+  },
+  {
+   "fala": "Ele chega em dois minutos.",
+   "set": "casa",
+   "cam": "porta_frente",
+   "timer": {
+    "rotulo": "ELE CHEGA EM",
+    "seg": 120
+   },
+   "chave": "dois"
+  },
+  {
+   "fala": "Seu áudio no grupo da família tá pronto.",
+   "set": "casa",
+   "cam": "celular_mao",
+   "tela": "grupo_audio",
+   "chave": "grupo"
+  },
+  {
+   "fala": "Seu primeiro instinto: enviar.",
+   "set": "casa",
+   "cam": "mae_rosto",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "brava",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "chave": "enviar."
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "casa",
+   "cam": "mae_rosto_soco",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "assustada",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Grupo vira plateia.",
+   "set": "casa",
+   "cam": "celular_mao",
+   "tela": "grupo_plateia",
+   "chave": "plateia."
+  },
+  {
+   "fala": "E plateia nunca ajuda casal.",
+   "set": "casa",
+   "cam": "mae_medio_lado",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "bracos",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "chave": "casal."
+  },
+  {
+   "fala": "Então faz assim.",
+   "set": "casa",
+   "cam": "mae_medio",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "decidida",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "lista": "COMO NÃO BRIGAR",
+   "lista_add": {
+    "t": "DESABAFAR NO GRUPO",
+    "ok": false
+   }
+  },
+  {
+   "fala": "Apaga o áudio.",
+   "set": "casa",
+   "cam": "celular_mao",
+   "tela": "grupo_apaga",
+   "lista_add": {
+    "t": "APAGA O ÁUDIO",
+    "ok": true
+   },
+   "chave": "Apaga"
+  },
+  {
+   "fala": "Fala o fato.",
+   "set": "casa",
+   "cam": "mae_medio_lado",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "pensa",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "lista_add": {
+    "t": "FALA O FATO",
+    "sub": "SEM APELIDO",
+    "ok": true
+   },
+   "chave": "fato."
+  },
+  {
+   "fala": "Sem apelido.",
+   "set": "casa",
+   "cam": "mae_rosto",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "decidida",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "chave": "apelido."
+  },
+  {
+   "fala": "Provérbios diz: a resposta calma desvia a fúria, mas a palavra ríspida desperta a ira.",
+   "set": "casa",
+   "cam": "mae_empurra_lento",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "alivio",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "versiculo": {
+    "texto": "A resposta calma desvia a fúria, mas a palavra ríspida desperta a ira.",
+    "ref": "Provérbios 15:1 (NVI)",
+    "narrado": true
+   },
+   "chave": "calma"
+  },
+  {
+   "fala": "Regra número um: casal se resolve a dois.",
+   "set": "casa",
+   "cam": "mae_empurra",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "decidida",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "regra": {
+    "n": "REGRA Nº 1",
+    "t": "CASAL SE RESOLVE A DOIS",
+    "sub": "NUNCA NO GRUPO"
+   }
+  },
+  {
+   "fala": "Lembra do primeiro apartamento?",
+   "set": "casa",
+   "cam": "casa_afasta",
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "pensa",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "luz": "vira_lembranca"
+  },
+  {
+   "fala": "Uma pia só.",
+   "set": "casa",
+   "cam": "pia_close",
+   "luz": "lembranca",
+   "hud": {
+    "dia": "2009",
+    "hora": "21:10",
+    "lugar": "1º APARTAMENTO"
+   }
+  },
+  {
+   "fala": "Duas escovas.",
+   "set": "casa",
+   "cam": "escovas",
+   "luz": "lembranca",
+   "escovas": true
+  },
+  {
+   "fala": "Vocês riam disso.",
+   "set": "casa",
+   "cam": "jovens_pia",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "mae_jovem",
+     "spr": "base",
+     "x": -1.5,
+     "z": -1.5
+    },
+    {
+     "q": "marido_jovem",
+     "spr": "base",
+     "x": -0.88,
+     "z": -1.45
+    }
+   ],
+   "chave": "riam"
+  },
+  {
+   "fala": "A chave gira na porta.",
+   "set": "casa",
+   "cam": "macaneta",
+   "acao": "chave",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "19:00",
+    "lugar": "COZINHA"
+   },
+   "chave": "chave"
+  },
+  {
+   "fala": "Ele entra.",
+   "set": "casa",
+   "cam": "marido_entra",
+   "acao": "porta_abre",
+   "timer": false,
+   "atores": [
+    {
+     "q": "marido",
+     "anda": {
+      "de": [
+       3.05,
+       0.62
+      ],
+      "para": [
+       2.15,
+       0.3
+      ]
+     },
+     "x": 2.3,
+     "z": 0.72
+    }
+   ]
+  },
+  {
+   "fala": "Cansado.",
+   "set": "casa",
+   "cam": "marido_close",
+   "porta_aberta": true,
+   "atores": [
+    {
+     "q": "marido",
+     "spr": "base",
+     "x": 2.2,
+     "z": 0.7
+    }
+   ],
+   "chave": "Cansado."
+  },
+  {
+   "fala": "Com uma sacola.",
+   "set": "casa",
+   "cam": "sacola",
+   "porta_aberta": true,
+   "atores": [
+    {
+     "q": "marido",
+     "spr": "sacola",
+     "x": 2.2,
+     "z": 0.7
+    }
+   ],
+   "chave": "sacola."
+  },
+  {
+   "fala": "Ele olha a pia.",
+   "set": "casa",
+   "cam": "pov_marido",
+   "porta_aberta": true,
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "bracos",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ]
+  },
+  {
+   "fala": "Olha pra você.",
+   "set": "casa",
+   "cam": "marido_rosto",
+   "porta_aberta": true,
+   "atores": [
+    {
+     "q": "marido",
+     "spr": "olha",
+     "x": 2.2,
+     "z": 0.7
+    }
+   ],
+   "silencio": true
+  },
+  {
+   "fala": "O que você faz? Um: fala da pia agora. Dois: espera o jantar passar.",
+   "set": "casa",
+   "cam": "mae_voto",
+   "porta_aberta": true,
+   "atores": [
+    {
+     "q": "mae",
+     "spr": "bracos",
+     "x": -1.2,
+     "z": -1.4
+    }
+   ],
+   "enquete": {
+    "titulo1": "FALA AGORA",
+    "titulo2": "OU ESPERA?",
+    "opcoes": [
+     {
+      "t": "FALA AGORA",
+      "sub": "ELE ACABOU DE CHEGAR CANSADO"
+     },
+     {
+      "t": "ESPERA O JANTAR",
+      "sub": "A FAMÍLIA CHEGA ÀS SETE"
+     }
+    ],
+    "palavras": [
+     "Um:",
+     "Dois:"
+    ]
+   }
+  },
+  {
+   "fala": "Comenta um ou dois. E se quiser os 365 dias de oração desse ano, comenta 2027.",
+   "set": "casa",
+   "cam": "produto",
+   "porta_aberta": true,
+   "produto": true,
+   "enquete_fica": true,
+   "fim": {
+    "texto": "PARTE 2",
+    "sub": "SIGA PRA VER A PARTE 2"
+   },
+   "chave": "2027."
+  }
+ ]
+}

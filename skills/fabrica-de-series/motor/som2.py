@@ -1,0 +1,249 @@
+"""Som do motor 3D v2 (cena2): ambiente contínuo por lugar + efeito em cada corte + efeitos por ação + trilha.
+Uso: python -I motor3d/som2.py videos/<slug>  ->  videos/<slug>/_som.wav
+Meta (medida nos Shorts de série): som que nunca some (~1% de silêncio) e ~9 sons a cada 10 s; voz ~8 dB acima do fundo.
+"""
+import json
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import lfilter
+
+SR = 44100
+LIB = Path.home() / "Fabrica-de-Criativos/acervo/sons/03-sons-livres"
+E = LIB / "efeitos"
+FOLEY = Path.home() / "Fabrica-de-Criativos/acervo/sons/01-efeitos-hardcopy"  # Adobe: uso dentro dos vídeos, não redistribuir
+ACERVO_SONS = Path(__file__).resolve().parent.parent / "acervo" / "sons"     # sons de objeto gerados 1x e reaproveitados
+_cache = {}
+
+
+def fx(nome):
+    """Som de objeto real: 'f:foley/arquivo.wav' (biblioteca Adobe) ou 'a:nome' (acervo/sons/nome.mp3)."""
+    if nome not in _cache:
+        arq = FOLEY / nome[2:] if nome.startswith("f:") else ACERVO_SONS / f"{nome[2:]}.mp3"
+        _cache[nome] = carrega(arq) if arq.exists() else np.zeros(10, np.float32)
+    return _cache[nome]
+rng = np.random.default_rng(11)
+
+
+def carrega(arq):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arq), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True)
+    return np.frombuffer(p.stdout, np.float32).copy()
+
+
+db = lambda x: 10 ** (x / 20)
+
+
+def pb(x, f):  # passa-baixa
+    a = np.exp(-2 * np.pi * f / SR)
+    return lfilter([1 - a], [1, -a], x).astype(np.float32)
+
+
+def pa(x, f):
+    return (x - pb(x, f)).astype(np.float32)
+
+
+def env(n, at=0.005, sol=0.1):
+    e = np.ones(n, np.float32); a, s = int(at * SR), int(sol * SR)
+    if a: e[:a] = np.linspace(0, 1, a)
+    if s and s < n: e[-s:] *= np.linspace(1, 0, s)
+    return e
+
+
+def ruido(n): return rng.standard_normal(n).astype(np.float32)
+
+
+# ---------- ambientes
+def amb_casa(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    cidade = pb(ruido(n), 300) * 0.5 + pb(ruido(n), 1200) * 0.08
+    geladeira = (np.sin(2 * np.pi * 60 * t) * 0.05 + np.sin(2 * np.pi * 120 * t) * 0.02).astype(np.float32)
+    s = cidade + geladeira
+    for i in rng.integers(0, max(1, n - 9000), int(d * 0.8)):  # passarinhos de fim de tarde
+        k = np.arange(int(rng.uniform(0.05, 0.12) * SR)); f = rng.uniform(2600, 4200)
+        s[i:i + len(k)] += np.sin(2 * np.pi * (f + 500 * np.sin(2 * np.pi * 16 * k / SR)) * k / SR) * env(len(k), 0.01, 0.03) * 0.08
+    return s
+
+
+def amb_corredor(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    s = pb(ruido(n), 250) * 0.25
+    grilo = np.sin(2 * np.pi * 4300 * t) * ((np.sin(2 * np.pi * 28 * t) > 0.3) * (np.sin(2 * np.pi * 0.7 * t) > -0.2)).astype(np.float32) * 0.012
+    tique = np.zeros(n, np.float32)
+    for k0 in range(0, n - 400, SR):
+        k = np.arange(400); tique[k0:k0 + 400] += np.sin(2 * np.pi * 2200 * k / SR) * np.exp(-k / 60) * 0.06
+    return (s + grilo + tique).astype(np.float32)
+
+
+def musica_abafada(d):
+    n = int(d * SR); t = np.arange(n) / SR; s = np.zeros(n, np.float32)
+    bpm = 96; beat = 60 / bpm
+    for i, tb in enumerate(np.arange(0, d, beat)):
+        a = int(tb * SR); k = np.arange(min(int(0.25 * SR), n - a))
+        s[a:a + len(k)] += np.sin(2 * np.pi * (55 + 60 * np.exp(-k / 400)) * k / SR) * np.exp(-k / 3000) * 0.6
+        if i % 2: s[a:a + len(k)] += pb(ruido(len(k)), 2500) * np.exp(-k / 900) * 0.15
+    baixo = np.sin(2 * np.pi * np.where((t // (beat * 4)) % 2 == 0, 49, 44) * t) * 0.15
+    return pb(s + baixo.astype(np.float32), 500)
+
+
+def amb_igreja(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    pad = sum(np.sin(2 * np.pi * f * t * (1 + 0.002 * np.sin(2 * np.pi * 5 * t))) for f in (261.6, 329.6, 392.0, 523.2)) * 0.05
+    return (pb(pad.astype(np.float32), 1800) + pb(ruido(n), 200) * 0.1).astype(np.float32)
+
+
+def vibra(d):
+    n = int(d * SR); tt = np.arange(n) / SR
+    pulsos = ((tt % 0.9) < 0.45).astype(np.float32)
+    z = np.sign(np.sin(2 * np.pi * 165 * tt)) * 0.5 + np.sin(2 * np.pi * 330 * tt) * 0.3
+    return (pb(z.astype(np.float32), 1500) * pulsos * 0.6).astype(np.float32)
+
+
+def drone(d):
+    n = int(d * SR); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 55 * t) * 0.2 + np.sin(2 * np.pi * 82.4 * t) * 0.12 + pb(ruido(n), 150) * 0.2).astype(np.float32)
+
+
+# ---------- efeitos sintetizados
+def pingo():
+    k = np.arange(int(0.12 * SR)); f = 1400 * (1 + k / 3000)
+    return (np.sin(2 * np.pi * f * k / SR) * np.exp(-k / 700) * 0.5).astype(np.float32)
+
+
+def chaves():
+    s = np.zeros(int(1.2 * SR), np.float32)
+    for tt in (0.0, 0.07, 0.15, 0.22, 0.33):
+        a = int(tt * SR); k = np.arange(3000); s[a:a + 3000] += np.sin(2 * np.pi * rng.uniform(3000, 5200) * k / SR) * np.exp(-k / 500) * 0.25
+    a = int(0.75 * SR); k = np.arange(5000); s[a:a + 5000] += (pb(ruido(5000), 1500) * np.exp(-k / 600) * 0.9 + np.sin(2 * np.pi * 180 * k / SR) * np.exp(-k / 800) * 0.5)
+    return s
+
+
+def rangido(d=1.0):
+    n = int(d * SR); t = np.arange(n) / SR
+    f = 300 + 250 * np.sin(np.pi * t / d)
+    s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * t))
+    return (pb(s.astype(np.float32), 1800) * np.sin(np.pi * t / d) * 0.18).astype(np.float32)
+
+
+def tique_relogio():
+    k = np.arange(500); return (np.sin(2 * np.pi * 3000 * k / SR) * np.exp(-k / 80) * 0.25).astype(np.float32)
+
+
+def main():
+    pasta = Path(sys.argv[1])
+    rot = json.loads((pasta / "roteiro.json").read_text(encoding="utf-8"))
+    pal = json.loads((pasta / "voz/palavras.json").read_text(encoding="utf-8"))
+    cenas, k = [], 0
+    for c in rot["cenas"]:
+        n = len(c["fala"].split()); c = dict(c); c["ws"] = pal[k:k + n]; k += n; cenas.append(c)
+    for i, c in enumerate(cenas): c["ini"] = 0 if i == 0 else c["ws"][0]["i"] - 0.07
+    for i, c in enumerate(cenas): c["t1"] = cenas[i + 1]["ini"] if i < len(cenas) - 1 else c["ws"][-1]["f"] + 3.2
+    DUR = cenas[-1]["t1"]; N = int(DUR * SR) + SR
+    mix = np.zeros(N, np.float32)
+
+    def poe(som, t, vol=0.0):
+        i = int(t * SR)
+        if i < 0: som, i = som[-i:], 0
+        if i >= N: return
+        m = min(len(som), N - i)
+        if m > 0: mix[i:i + m] += som[:m] * db(vol)
+
+    woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
+    # 1) ambiente por cena (contínuo)
+    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "quarto": amb_corredor}
+    cache = {k: f(DUR + 1) for k, f in AMB.items()}
+    iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
+    musica = musica_abafada(DUR + 1)
+    for i, c in enumerate(cenas):
+        a, b = int(c["ini"] * SR), int(c["t1"] * SR)
+        amb = cache[c["set"]][a:b]
+        poe(amb * env(len(amb), 0.02, 0.02), c["ini"], -8 if c["set"] != "igreja" else -4)
+        if c["set"] == "corredor" and i < iPara and not c.get("tela"):
+            m = musica[a:b]; poe(m * env(len(m), 0.02, 0.02), c["ini"], -6 if c.get("cam", "").startswith("porta") else -12)
+        if c.get("luz") in ("lembranca", "vira_lembranca"):
+            dr = drone(c["t1"] - c["ini"]); poe(dr * env(len(dr), 0.3, 0.3), c["ini"], -14)
+    # 2) trilha (tensão), corta no silêncio
+    tr = carrega(LIB / "trilhas/tensao/tensao-fright-night.mp3")
+    trilha = np.tile(tr, int(DUR * SR / len(tr)) + 2)[:N] * db(-21)
+    for c in cenas:
+        if c.get("silencio") or c.get("luz") == "lembranca":
+            a, b = int(c["ini"] * SR), int(c["t1"] * SR); trilha[a:b] *= 0.15
+    trilha *= env(N, 1.0, 2.5)
+    mix += trilha
+    # 3) respiro em cada corte
+    for i, c in enumerate(cenas[1:], 1):
+        if not c.get("silencio"): poe(woo[i % 4], c["ini"] - 0.05, -18)
+    # 4) efeitos
+    for i, c in enumerate(cenas):
+        ini, t1 = c["ini"], c["t1"]
+        s = set(c.get("sons", []))
+        if "pingo" in s or c.get("cam") in ("pia_close", "pingo"):
+            n0 = int(np.ceil((ini - 1.235) / 1.3))
+            for n_ in range(n0, n0 + 6):
+                tt = n_ * 1.3 + 1.235
+                if ini <= tt < t1: poe(fx("f:liquidos/liquidos-064-liquid-water-dripping-single-01.wav"), tt - 0.03, 0 if c.get("cam") == "pingo" else -6)
+        if "chave" in s or c.get("acao") == "chave":
+            k = fx("f:foley/foley-068-coat-reach-in-pocket-jingle-change-01.wav"); poe(k[: int(1.1 * SR)] * env(int(1.1 * SR), 0.01, 0.3), ini, -4)
+            poe(fx("f:foley/foley-178-lock-metal-lock-movement-short-01.wav"), ini + 0.75, 0)
+        if "porta" in s or c.get("acao") == "porta_abre":
+            poe(fx("f:foley/foley-158-hand-grab-and-slide-wood-doorframe-01.wav"), ini + 0.1, -2); poe(rangido(1.1), ini + 0.25, -6)
+        tela = c.get("tela", "")
+        if tela: poe(carrega(E / "notificacao/notificacao-mensagem-pop-01.wav"), ini + 0.1, -10)
+        if tela in ("filho_digita", "filho_pergunta"): dg = carrega(E / "digitacao/digitacao-smartphone-01.wav"); poe(np.tile(dg, 4)[: int((t1 - ini) * SR)], ini + 0.15, -10)
+        if tela == "grupo_apaga": poe(carrega(E / "swoosh/swoosh-varredura-curta-01.wav"), ini + 0.2, -8)
+        if tela == "grupo_plateia":
+            for j in range(6): poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + 0.25 * j + 0.1, -12)
+        if tela == "filho_visto": poe(carrega(E / "ding/ding-confirmacao-tech-01.wav"), ini + (t1 - ini) * 0.35, -12)
+        if c.get("carimbo"): poe(carrega(E / "impacto/impacto-cinematico-grande-01.wav"), ini, -3)
+        if c.get("regra"): poe(carrega(E / "hit-cta/hit-cinematico-metais-01.wav"), ini + 0.1, -7); poe(carrega(E / "swoosh/swoosh-transicao-rapida-01.wav"), ini + 2.4, -12)
+        if c.get("versiculo"): poe(carrega(E / "ding/ding-sinos-positivo-01.wav"), ini + 0.3, -14)
+        if c.get("lista_add"): poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + 0.35, -10)
+        if c.get("timer") and c["timer"].get("seg"):
+            poe(carrega(E / "riser/riser-sintetico-curto-01.wav"), ini, -12)
+            for j in range(int(t1 - ini) + 1): poe(tique_relogio(), ini + j + 0.3, -6)
+        if c.get("luz") == "vira_lembranca": poe(carrega(E / "glitch/glitch-rewind-transicao-01.wav"), t1 - 0.5, -10)
+        if c.get("acao") == "quase_bate":
+            poe(carrega(E / "drone-suspense/drone-swell-suspense-01.wav")[: int((t1 - ini) * SR)], ini, -14)
+            wb = next((w for w in c["ws"] if c.get("bate") and w["w"].lower().startswith(c["bate"])), None)
+            if wb: poe(fx("a:foley-batida-porta"), wb["i"], 2)
+        if c.get("enquete"):
+            for pw in c["enquete"]["palavras"]:
+                w = next((x for x in c["ws"] if x["w"] == pw), None)
+                if w: poe(carrega(E / "pop/pop-whoosh-explainer-01.wav"), w["i"] - 0.05, -8)
+        if c.get("fim"): poe(carrega(E / "hit-cta/hit-sub-drop-01.wav"), c["ws"][-1]["f"] + 0.3, -4)
+        for a in c.get("atores", []):
+            if a.get("anda"):
+                ps = fx("a:foley-passos-sapato"); poe(ps, ini - 0.1, 0); poe(fx("a:foley-sacola"), ini + 0.3, -4)
+        if c.get("cam") == "sacola": poe(fx("a:foley-sacola"), ini + 0.1, -2)
+        if c.get("cam") == "toalha_chao": poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.2 * SR)], ini + 0.15, -8)
+        if c.get("escovas"): poe(fx("f:foley/foley-139-glass-bottle-wood-place-bottle-03.wav"), ini + 0.2, -10)
+        if c.get("acao") == "macaneta":
+            poe(fx("f:foley/foley-178-lock-metal-lock-movement-short-01.wav"), ini + 0.3, 0); poe(fx("f:foley/foley-200-metal-latch-lock-rattle-01.wav"), ini + 0.65, -4)
+        if c.get("pes") == "para":
+            ps = pb(fx("a:foley-passos-madeira"), 1400); poe(ps[: int(1.4 * SR)] * env(int(1.4 * SR), 0.01, 0.3), ini, -4)
+            poe(fx("f:foley/foley-501-wood-creak-floor-06.wav"), ini + 1.5, -2)
+        if c.get("pes") is True:
+            ps = pb(fx("a:foley-passos-madeira"), 1400); dur_ = min(len(ps), int((t1 - ini) * SR)); poe(ps[:dur_] * env(dur_, 0.05, 0.3), ini, -5)
+        if i == 0: poe(carrega(E / "swoosh/swoosh-vento-cinematico-01.wav"), 0.0, -12)
+        if i == 0 and rot.get("escolha"): poe(carrega(E / "hit-cta/hit-cinematico-metais-01.wav"), 0.15, -6); poe(carrega(E / "ding/ding-resposta-certa-01.wav"), 0.5, -8)
+        if c.get("acao") == "vibra": poe(vibra(t1 - ini), ini, -4)
+        if tela == "jovens_risada":
+            for j in range(5): poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + j * 0.28, -8)
+        if "abraco" in [a.get("spr") for a in c.get("atores", [])] and c.get("regra"): poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.5 * SR)], ini + 0.1, -6)
+        for sb in c.get("sub", []):
+            if sb.get("cam") == "q_relogio":
+                for j in range(3): poe(tique_relogio(), ini + sb["aos"] + j * 1.0 + 0.1, 0)
+    # 5) voz por cima
+    mix *= db(-5)
+    poe(carrega(pasta / "voz/fala.mp3"), 0, 0)
+    mix = np.tanh(mix * 1.1) / 1.1
+    est = (np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(pasta / "_som.wav"), "w") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(est.tobytes())
+    print(f"som: {DUR:.1f} s -> {pasta / '_som.wav'}")
+
+
+if __name__ == "__main__":
+    main()

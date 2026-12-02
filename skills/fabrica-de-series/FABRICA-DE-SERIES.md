@@ -1,0 +1,68 @@
+# Fábrica de Séries — MODELO VALIDADO (aprovado pelo autor em 02/12/2026)
+
+> **Fábrica de Criativos** = anúncio pago (oferta).  **Fábrica de Séries** = conteúdo ORGÂNICO em série que vende (Reels/Shorts/TikTok).
+> Para outro nicho, muda o elenco, o cenário e a história. O motor, os letreiros, o som, a régua e as regras ficam iguais.
+
+## 1. Os vídeos que definem o padrão (assistir antes de fazer outro)
+| vídeo | pasta | por que é referência |
+|---|---|---|
+| Domingo · Parte 1 (1:05) | `videos/s3-b-domingo-v3` | elenco ilustrado no 3D, teatro de sombra (pés atrás da porta), batida/passos/maçaneta |
+| Domingo · Parte 2 (46 s) | `videos/s3-b-domingo-p2` | **o melhor**: quarto pintado pelo Codex, corte a cada 2,01 s, painel VOCÊ ESCOLHEU, silêncio com relógio, abraço |
+| A pia · Parte 1 (1:06) | `videos/s3-a-pia-v3` | 28 planos, marido entrando andando, POV, versículo narrado inteiro |
+Comparar tudo lado a lado: `videos/comparar.html` (servidor "comparar-videos" do `.claude/launch.json`).
+Referências externas medidas quadro a quadro: Day 23 (`TITI-AI/referencias/day23-ig-*`) e "Your Trainer Arc" (`referencias/yt-*`).
+
+## 2. Como um episódio é feito (ordem)
+1. **História** (Claude): seguir `maquina/SERIE-ROTEIRO.md` + regras abaixo. Pesquisa de nicho: Codex com `--search` (`referencias/pesquisa-nicho/`).
+2. **Arte** (Codex desenha, Claude confere):
+   - elenco: `python -I motor3d/elenco/gerar_elenco.py <quem>` (base + poses editando a base = mesma pessoa; fundo verde sai sozinho)
+   - mãos em 1ª pessoa: `motor3d/elenco/gerar_maos.py` (celular com tela verde = buraco da tela de verdade; punho)
+   - cenário pintado + objetos: `python -I motor3d/elenco/gerar_cenario.py <set>` (paredes/chão/colcha de frente; móveis; relógio sem ponteiros)
+3. **Voz** (ElevenLabs, voz Jessica `cgSgspJ2msm6clMCkdW9`): `python maquina/maquina.py videos/<slug> voz`.
+   - trocar 1 frase sem regravar: `python -I motor3d/emenda_voz.py videos/<slug> <n_cena> "<texto antigo>"`
+   - silêncio dramático: `"pausas"` no roteiro + `python -I motor3d/pausa_voz.py videos/<slug>`
+4. **Prévia** (só os quadros que importam): `node motor3d/render.js videos/<slug> --pagina cena2.html --previa --tempos 1,4.5,9`
+5. **Render**: `node motor3d/render.js videos/<slug> --pagina cena2.html --trab 4` (≈ 5 min por minuto de vídeo)
+6. **Som**: `python -I motor3d/som2.py videos/<slug>` e juntar:
+   `ffmpeg -i _partes/mudo.mp4 -i _som.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af loudnorm=I=-14:TP=-1.5:LRA=11 -shortest video-9x16.mp4` (+ versão celular crf 22)
+7. **QA**: `python -I ferramentas/medir_quadros.py video-9x16.mp4 _medida` e comparar com a referência; ver TODOS os planos (checklist em `motor3d/PADRAO-QUALIDADE.md`).
+
+## 3. Regras do roteiro (o que deixou "magnético")
+- Narradora em **"você"**; frases de **2 a 4 palavras**; **1 frase = 1 plano** (meta: corte a cada ~2 s). Cortes extras sem gastar voz: `"sub"`.
+- Gancho com hora + perigo + prazo. HUD: dia, hora, lugar, contagem.
+- **"Seu primeiro instinto: X. ERRADO."** + carimbo; lista ✓/✗ que a pessoa salva.
+- **Regra nº N** por episódio (acumula no HUD nas partes seguintes).
+- **Versículo SEMPRE narrado inteiro** e ≥ 4 s na tela (NVI, sem prometer milagre).
+- Lembrança no meio em roxo (`luz: lembranca`), nunca abrindo o vídeo.
+- **Plantar e pagar** (ex.: "desafinado" do coral volta no grupo dos jovens).
+- Silêncio na hora mais tensa (pausa + só o som do objeto).
+- Fim: problema novo com prazo + **voto 1/2 com o custo de cada opção** + "comenta 2027" + PARTE N.
+- Parte N+1 abre com `"escolha"` (VOCÊ ESCOLHEU). Nunca dizer "a maioria votou" sem voto real.
+
+## 4. Câmera e imagem
+- Muitos ângulos: de baixo, de cima, de costas, por cima do ombro, perfil, close, POV, insert de objeto. Personagem é desenho plano: **cada ângulo = um desenho do Codex** (costas, perfil, sentado…).
+- Vídeo vertical: plano a dois → câmera fora do cômodo (parede some) ou desenho dos dois juntos (abraço) ou POV.
+- Cinema: ~50% da tela em sombra, luz prática quente, luar frio, poeira, desfoque, tremor de mão, anda de lado + afasta.
+- Luz forte perto de desenho estoura o close: luz do celular fraca.
+
+## 5. Som (o "toque" que o autor pediu)
+Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo da ação: batida na porta, passos, maçaneta, chave, sacola, pingo, rangido, vibração, relógio. Biblioteca Adobe (`~/Fabrica-de-Criativos/acervo/sons/01-efeitos-hardcopy`, não redistribuir) + `acervo/sons/foley-*` (gerados 1x). Voz ~7 dB acima do fundo, −14 LUFS.
+
+## 6. Trocar de nicho (o que muda × o que fica)
+| muda | onde |
+|---|---|
+| personagens (descrição e poses) | `motor3d/elenco/gerar_elenco.py` → `ELENCO` |
+| cenário pintado e objetos | `motor3d/elenco/gerar_cenario.py` → `SETS` |
+| cômodo 3D (paredes, móveis, luzes, câmeras) | `motor3d/cena2.js` (novo bloco `novoSet` + câmeras) — Claude escreve |
+| história, versículo/lição, CTA, produto | `videos/<slug>/roteiro.json` + `motor3d/capa-livro.jpg` |
+| **fica igual** | motor, letreiros (HUD, ERRADO, regra, lista, voto, PARTE N), som, régua, QA |
+
+## 7. Custos medidos (02/12/2026, plano Pro)
+- Episódio reaproveitando cenário e elenco: ~8% da janela de 5 h e ~1–2% da semana. Com cenário novo + peças novas: ~25% / ~3%.
+- Conversa muito longa encarece: **1 conversa nova por episódio ou lote**.
+- Voz: ~500–800 caracteres por episódio (precisa do plano pago para uso comercial).
+- Codex (assinatura ChatGPT): ~16–20 imagens por personagem novo, ~10 por cenário novo; reaproveitar sempre.
+
+## 8. Campos do roteiro (motor cena2)
+`set` (casa/corredor/igreja/quarto) · `cam` (ver CAMS no cena2.js) · `atores: [{q, spr, x, z, anda:{de,para}, fala}]` · `tela` (celular na mão) · `acao` (porta_abre, chave, vibra, quase_bate + `bate`, macaneta, musica_para) · `pes` · `sub` · `pausas` · `escolha` · `regras_anteriores` · `parte` · `capa` · `hud` · `timer` · `lista`/`lista_add` · `carimbo` · `regra` · `versiculo` · `enquete`/`enquete_fica` · `fim` · `produto` · `luz` · `porta_aberta` · `silencio` · `chave` (palavra colorida).
+Lições acumuladas: `maquina/LICOES.md`. Técnica medida: `maquina/TECNICA-DAY23.md`.

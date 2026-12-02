@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{ "imports": { "three": "/_three/build/three.module.js", "three/addons/": "/_three/examples/jsm/" } }</script>
+<style>
+@font-face { font-family: Oswald; src: url(/_fontes/Oswald.ttf); font-weight: 200 700; }
+@font-face { font-family: Anton; src: url(/_fontes/Anton.ttf); }
+@font-face { font-family: PoppinsB; src: url(/_fontes/PoppinsBold.ttf); }
+html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+canvas#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+.camada { position: absolute; inset: 0; pointer-events: none; }
+#roxo { background: #4a3480; mix-blend-mode: color; opacity: 0; }
+#vinheta { background: radial-gradient(ellipse 78% 58% at 50% 44%, rgba(0,0,0,0) 40%, rgba(4,3,8,.9) 100%); }
+#grao { opacity: .06; mix-blend-mode: overlay; }
+#flash { background: #fff; opacity: 0; }
+#escuro { background: #000; opacity: 0; }
+.oculto { display: none !important; }
+/* HUD estilo série */
+#hud { position: absolute; left: 46px; top: 58px; font-family: Oswald; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+#hud .d { font-size: 30px; font-weight: 600; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+#hud .d i { width: 14px; height: 14px; border-radius: 50%; background: #e0312b; display: inline-block; box-shadow: 0 0 10px #e0312b; }
+#hud .h { font-size: 92px; font-weight: 700; line-height: .95; letter-spacing: 1px; }
+#hud .h small { font-size: 34px; margin-left: 6px; }
+#hud .c { font-size: 30px; font-weight: 700; color: #ff4a3d; letter-spacing: 2px; margin-top: 4px; text-shadow: 0 0 10px rgba(255,40,30,.6); }
+#hud .l { font-size: 26px; font-weight: 500; letter-spacing: 3px; opacity: .9; margin-top: 2px; }
+#regras { position: absolute; left: 46px; display: flex; flex-direction: column; gap: 8px; }
+#regras div { font-family: Oswald; font-weight: 600; font-size: 24px; color: #fff; background: rgba(15,15,22,.82); border-radius: 22px; padding: 4px 16px 4px 4px; display: flex; gap: 10px; align-items: center; }
+#regras b { background: #e0312b; border-radius: 18px; padding: 2px 12px; font-size: 21px; }
+#escolha { position: absolute; left: 90px; right: 90px; top: 640px; text-align: center; font-family: Oswald; font-weight: 700; color: #fff; }
+#escolha .t { font-size: 44px; letter-spacing: 4px; text-shadow: 0 4px 0 #000, 0 0 18px rgba(0,0,0,.8); }
+#escolha .op { display: inline-flex; gap: 18px; align-items: center; background: #2fb35a; border-radius: 60px; padding: 14px 34px; font-size: 56px; margin-top: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+#escolha .op b { background: #fff; color: #111; width: 66px; height: 66px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 42px; }
+#escolha .ok { font-size: 120px; color: #4cd964; text-shadow: 0 6px 0 #000; margin-top: 6px; }
+#parte { position: absolute; right: 46px; top: 66px; background: #e0312b; color: #fff; font-family: Oswald; font-weight: 700; font-size: 30px; padding: 6px 18px; border-radius: 30px; }
+#timer { position: absolute; left: 0; right: 0; top: 120px; text-align: center; }
+#timer .r { font-family: Oswald; font-weight: 700; font-size: 30px; color: #fff; letter-spacing: 3px; text-shadow: 0 2px 8px #000; }
+#timer .n { display: inline-block; font-family: "Courier New", monospace; font-weight: 700; font-size: 112px; color: #ff2a1e; background: rgba(25,4,4,.85); border: 4px solid #ff2a1e; border-radius: 16px; padding: 0 26px; text-shadow: 0 0 18px #ff2a1e; letter-spacing: 6px; }
+/* legenda */
+#legenda { position: absolute; left: 60px; right: 60px; top: 1230px; text-align: center; font-family: Oswald; font-weight: 700; font-size: 96px; line-height: 1.02; color: #fff; text-transform: uppercase;
+  text-shadow: 0 5px 0 #000, 0 0 22px rgba(0,0,0,.85), 4px 4px 0 #000, -4px 4px 0 #000, 4px -2px 0 #000, -4px -2px 0 #000; }
+#legenda span { display: inline-block; transform-origin: 50% 80%; margin: 0 .1em; }
+#legenda .ver { color: #ff3b30; } #legenda .ama { color: #ffd23f; }
+/* capa */
+#capa { position: absolute; left: 40px; right: 40px; top: 170px; text-align: center; font-family: Oswald; font-weight: 700; text-shadow: 0 6px 0 #000, 0 0 26px rgba(0,0,0,.8), 4px 4px 0 #000, -4px 4px 0 #000; }
+#capa .s { display: inline-block; background: #e0312b; color: #fff; font-size: 30px; padding: 4px 18px; border-radius: 20px; text-shadow: none; }
+#capa .c1 { font-size: 128px; line-height: .98; color: #ffd23f; margin-top: 10px; }
+#capa .c2 { font-size: 128px; line-height: .98; color: #fff; }
+#capa .c3 { font-size: 40px; color: #fff; margin-top: 12px; letter-spacing: 1px; }
+/* lista */
+#lista { position: absolute; left: 46px; background: rgba(14,14,20,.84); border-radius: 16px; padding: 14px 20px; width: 600px; font-family: Oswald; color: #fff; }
+#lista .tit { font-size: 25px; font-weight: 700; color: #ffd23f; letter-spacing: 1px; margin-bottom: 6px; }
+#lista .it { font-size: 30px; font-weight: 600; display: flex; gap: 12px; align-items: baseline; margin: 4px 0; }
+#lista .it i { font-style: normal; font-weight: 700; width: 30px; text-align: center; }
+#lista .it.ok i { color: #4cd964; } #lista .it.no i { color: #ff3b30; } #lista .it.no span { text-decoration: line-through; opacity: .7; }
+#lista .it small { display: block; font-size: 20px; opacity: .72; font-weight: 500; letter-spacing: 1px; }
+/* carimbo */
+#carimbo { position: absolute; left: 0; right: 0; top: 780px; text-align: center; }
+#carimbo span { display: inline-block; font-family: Anton; font-size: 200px; color: #ff3b30; border: 14px solid #ff3b30; padding: 0 44px; border-radius: 26px; letter-spacing: 6px; background: rgba(20,0,0,.3); }
+/* cartão regra (estilo do Short) */
+#regraG { position: absolute; left: 90px; right: 90px; top: 260px; background: rgba(16,17,26,.92); border-radius: 22px; padding: 22px 26px 26px; text-align: center; font-family: Oswald; color: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.55); border-bottom: 5px solid #e0312b; }
+#regraG .n { display: inline-block; background: #e0312b; font-size: 30px; font-weight: 700; padding: 2px 18px; border-radius: 20px; margin-bottom: 8px; }
+#regraG .t { font-size: 86px; font-weight: 700; line-height: 1; }
+#regraG .t em { color: #ff3b30; font-style: normal; }
+#regraG .u { font-size: 30px; opacity: .85; margin-top: 8px; letter-spacing: 2px; }
+/* versículo */
+#vers { position: absolute; left: 90px; right: 90px; top: 1490px; background: rgba(250,244,230,.96); color: #2a2320; border-radius: 16px; padding: 22px 28px; font-family: PoppinsB; font-size: 40px; line-height: 1.25; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#vers small { display: block; font-size: 24px; margin-top: 8px; color: #8a5a2b; }
+/* enquete estilo Short */
+#enq { position: absolute; left: 50px; right: 50px; top: 1020px; text-align: center; font-family: Oswald; font-weight: 700; }
+#enq .a { font-size: 112px; color: #ffd23f; line-height: .95; text-shadow: 0 6px 0 #000, 0 0 24px rgba(0,0,0,.8); }
+#enq .b { font-size: 112px; color: #ff3b30; line-height: .95; text-shadow: 0 6px 0 #000, 0 0 24px rgba(0,0,0,.8); }
+#enq .ops { display: flex; flex-direction: column; gap: 18px; align-items: center; margin-top: 28px; }
+#enq .op { color: #fff; border-radius: 60px; padding: 14px 34px; font-size: 52px; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-width: 640px; }
+#enq .op small { display: block; font-size: 26px; font-weight: 500; opacity: .92; letter-spacing: 1px; }
+#enq .rod { font-size: 40px; color: #fff; margin-top: 18px; text-shadow: 0 3px 0 #000; }
+/* fim */
+#fim { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-family: Oswald; font-weight: 700; }
+#fim .t0 { font-size: 46px; color: #ffd23f; }
+#fim .f1 { font-size: 200px; line-height: 1; color: #ff3b30; text-shadow: 0 6px 0 #000; }
+#fim .f2 { display: inline-block; font-size: 40px; color: #fff; border: 4px solid #fff; padding: 6px 26px; border-radius: 40px; margin-top: 18px; }
+</style></head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="camada" id="roxo"></div>
+<canvas class="camada" id="grao" width="540" height="960"></canvas>
+<div class="camada" id="vinheta"></div>
+<div class="camada" id="flash"></div>
+<div id="hud" class="oculto"><div class="d"><i></i><span></span></div><div class="h"></div><div class="l"></div><div class="c"></div></div>
+<div id="regras"></div>
+<div id="parte" class="oculto">PARTE 1</div>
+<div id="escolha" class="oculto"></div>
+<div id="timer" class="oculto"><div class="r"></div><div class="n"></div></div>
+<div id="lista" class="oculto"></div>
+<div id="capa" class="oculto"><span class="s"></span><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+<div id="legenda"></div>
+<div id="carimbo" class="oculto"><span>ERRADO</span></div>
+<div id="regraG" class="oculto"><div class="n"></div><div class="t"></div><div class="u"></div></div>
+<div id="vers" class="oculto"></div>
+<div id="enq" class="oculto"></div>
+<div class="camada" id="escuro"></div>
+<div id="fim" class="oculto"><div class="t0"></div><div class="f1"></div><div class="f2"></div></div>
+<script type="module" src="/motor3d/cena2.js"></script>
+</body></html>
