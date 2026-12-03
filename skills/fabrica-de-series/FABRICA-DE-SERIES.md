@@ -48,7 +48,7 @@ Referências externas medidas quadro a quadro: Day 23 (`TITI-AI/referencias/day2
 - Luz forte perto de desenho estoura o close: luz do celular fraca.
 
 ## 5. Som (o "toque" que o autor pediu)
-Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo da ação: batida na porta, passos, maçaneta, chave, sacola, pingo, rangido, vibração, relógio. Biblioteca Adobe (`~/Fabrica-de-Criativos/acervo/sons/01-efeitos-hardcopy`, não redistribuir) + `acervo/sons/foley-*` (gerados 1x). Voz ~7 dB acima do fundo, −14 LUFS.
+Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo da ação: batida na porta, passos, maçaneta, chave, sacola, pingo, rangido, vibração, relógio. Biblioteca Adobe (`~/Fabrica-de-Criativos/acervo/sons/01-efeitos-hardcopy`, não redistribuir) + `acervo/sons/foley-*` (gerados 1x). Voz ~7 dB acima do fundo, −14 LUFS. Som que falta: `python -I ferramentas/buscar_som.py <nome> "<busca em inglês>"` baixa do **Freesound** (só CC0, uso comercial livre) direto como `acervo/sons/foley-<nome>.mp3` e o som2.py usa com `fx("a:foley-<nome>")`; outras opções ficam em `acervo/sons/_candidatos/` e o crédito em `creditos-freesound.json`. Chave em `%USERPROFILE%\.freesound-chave.txt` (nunca no GitHub).
 
 ## 6. Trocar de nicho (o que muda × o que fica)
 | muda | onde |

@@ -30,7 +30,7 @@ NADA de mundo hiper-realista nem boneco articulado de corpo inteiro ("pilha dema
 ## Regras que não mudam
 - Nicho evangélico: versículo sempre narrado inteiro (NVI) e sem prometer milagre/cura/dinheiro. Outro nicho (ex.: curiosidade regional): a lição é a REGRA Nº N, fato conferido, sem estereótipo ofensivo.
 - Nunca dizer "a maioria votou" sem voto real; a parte seguinte abre com "VOCÊ ESCOLHEU".
-- Som de cada objeto no tempo da ação. Voz ~7 dB acima do fundo, −14 LUFS.
+- Som de cada objeto no tempo da ação. Voz ~7 dB acima do fundo, −14 LUFS. Faltou um som? `ferramentas/buscar_som.py` pega no Freesound (CC0).
 - Uma conversa nova por episódio/lote (conversa longa gasta muito do plano).
 - Codex é o executor de imagens (assinatura do ChatGPT); o Claude escreve história, motor e faz o QA.
 
