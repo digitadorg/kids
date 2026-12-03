@@ -1,6 +1,6 @@
 ---
 name: fabrica-de-series
-description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que vende (Reels/Shorts/TikTok 9:16) no MODELO VALIDADO pelo autor em 02/12/2026 — personagens ilustrados pelo Codex dentro de um mundo 3D feito por código (motor3d/cena2), cenário pintado pelo Codex, corte a cada ~2 s, muitos ângulos, narradora em "você", "primeiro instinto… ERRADO", regra por episódio, versículo narrado, som de cada objeto, voto 1/2 com custo e PARTE N. Use quando o autor pedir "Fábrica de Séries", "faz um episódio", "parte 2/3 da Domingo", "parte 2 da A pia", "série orgânica", "conteúdo orgânico em série", "modelo validado", "mesma série pra outro nicho", "troca o personagem pra outro nicho". NÃO é anúncio pago (isso é a Fábrica de Criativos).
+description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que vende (Reels/Shorts/TikTok 9:16) no MODELO VALIDADO pelo autor (02/12/2026, padrão atualizado 03/12) — personagens ilustrados pelo Codex dentro de um mundo 3D feito por código (motor3d/cena2), cenário pintado pelo Codex, rosto que mexe (boca com a voz, piscar, troca de expressão), muitos ângulos (de longe vindo, de cima, de baixo, 1ª/2ª/3ª pessoa), corte a cada ~2 s, narradora em "você", "primeiro instinto… ERRADO", regra por episódio, som de cada objeto, voto 1/2 com custo e PARTE N. Use quando o autor pedir "Fábrica de Séries", "faz um episódio", "parte 2/3 da Domingo", "parte 2 do Cearense em Belém", "parte 2 da A pia", "série orgânica", "conteúdo orgânico em série", "modelo validado", "série de curiosidade", "mesma série pra outro nicho", "troca o personagem pra outro nicho". NÃO é anúncio pago (isso é a Fábrica de Criativos).
 ---
 
 # Fábrica de Séries (conteúdo orgânico em série)
@@ -8,21 +8,27 @@ description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que v
 Fala com o autor em português do Brasil simples (ele não é programador). Projeto em `C:\Users\Thiago\Downloads\TITI-AI\acervo-2d`.
 
 ## Antes de qualquer coisa
-1. Ler o manual: `acervo-2d/FABRICA-DE-SERIES.md` (modelo validado, ordem do episódio, regras, comandos, custos, troca de nicho).
+1. Ler o manual: `acervo-2d/FABRICA-DE-SERIES.md` (modelo validado, ordem do episódio, regras, comandos, custos, troca de nicho; **seção 9 = padrão atual**).
 2. Ler `acervo-2d/motor3d/PADRAO-QUALIDADE.md` (checklist) e as últimas seções de `acervo-2d/maquina/LICOES.md`.
-3. Assistir (folha de quadros) a referência: `videos/s3-b-domingo-p2` — é o padrão a igualar ou superar.
+3. Assistir (folha de quadros) as referências: `videos/s3-b-domingo-p2`, `videos/s3-b-domingo-p3` e `videos/s4-tucupi-p1` — padrão a igualar ou superar.
+
+## Padrão atual (autor, 03/12/2026)
+Estilo da Domingo P2/P3 (cenário pintado pelo Codex no traço do elenco, personagem = desenho do Codex) **+ rosto que mexe + ângulos variados**.
+NADA de mundo hiper-realista nem boneco articulado de corpo inteiro ("pilha demais").
 
 ## Fluxo de um episódio
-1. **História** plano a plano (2–4 palavras por frase, 1 frase = 1 plano ≈ 2 s). Mostrar ao autor antes de gastar voz quando for história nova.
-2. **Arte pelo Codex** (só o que falta; reaproveitar elenco e cenários): `gerar_elenco.py`, `gerar_maos.py`, `gerar_cenario.py` em `motor3d/elenco/`. Conferir cada desenho numa folha antes de usar.
-3. **Motor**: cômodo novo = bloco `novoSet` + câmeras em `motor3d/cena2.js`. Prévia só nos quadros-chave (`--previa --tempos`).
-4. **Voz** (Jessica). Ajustes sem regravar: `motor3d/emenda_voz.py`, `motor3d/pausa_voz.py`.
+1. **História** plano a plano (2–4 palavras por frase, 1 frase = 1 plano ≈ 2 s). Fato/lição conferido em fonte boa. Mostrar ao autor e ESPERAR aprovação antes de gastar voz ou desenho.
+2. **Arte pelo Codex** (só o que falta; reaproveitar elenco e cenários). Abrir o Space (`videos/<slug>/space.html`, servidor "space-acervo-2d") ANTES de disparar.
+   - Elenco inteiro num lote: `python -I motor3d/elenco/gerar_lote.py <quem1> <quem2> ...` (bases → poses + mãos 1ª pessoa → ROSTOS: boca a/o/e, pisca, careta). Personagem novo = `ELENCO`/`MAOS` em `gerar_elenco.py`; pose com coisa verde = `"fundo": "magenta"`.
+   - Cenários: `python -I motor3d/elenco/gerar_cenario.py <set1> <set2> ... --paralelo 3`. Conferir tudo numa folha antes de usar.
+3. **Motor**: lugar novo = bloco `novoSet` (só carrega se o roteiro usa) + câmeras em `motor3d/cena2.js`. Prévia só nos quadros-chave (`--previa --tempos`, 1 quadro por plano).
+4. **Voz** (Jessica): `python maquina/maquina.py videos/<slug> voz` (sem -I). Depois `motor3d/aperta_voz.py` (encurta os respiros de ~0,5 s) e `motor3d/pausa_voz.py` (silêncios dramáticos). Trocar 1 frase: `motor3d/emenda_voz.py`.
 5. **Render + som + junção** (comandos no manual), versão celular.
-6. **QA**: `ferramentas/medir_quadros.py` contra a referência + olhar todos os planos. Corrigir antes de mandar.
-7. **Aprender**: 1 seção nova em `maquina/LICOES.md`; atualizar o manual se a regra mudou.
+6. **QA**: `ferramentas/medir_quadros.py` contra a referência + olhar todos os planos. Nenhum número abaixo do episódio anterior. Corrigir antes de mandar.
+7. **Aprender**: 1 seção nova em `maquina/LICOES.md`; atualizar o manual se a regra mudou; copiar a skill para `kids/skills` e fazer commit/push.
 
 ## Regras que não mudam
-- Versículo sempre narrado inteiro (NVI) e sem prometer milagre/cura/dinheiro.
+- Nicho evangélico: versículo sempre narrado inteiro (NVI) e sem prometer milagre/cura/dinheiro. Outro nicho (ex.: curiosidade regional): a lição é a REGRA Nº N, fato conferido, sem estereótipo ofensivo.
 - Nunca dizer "a maioria votou" sem voto real; a parte seguinte abre com "VOCÊ ESCOLHEU".
 - Som de cada objeto no tempo da ação. Voz ~7 dB acima do fundo, −14 LUFS.
 - Uma conversa nova por episódio/lote (conversa longa gasta muito do plano).

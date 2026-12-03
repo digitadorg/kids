@@ -13,8 +13,9 @@ sys.path.insert(0, str(AQUI))
 from gerar_elenco import ESTILO, roda, tira_verde  # noqa: E402
 
 PINTURA = ("Polished 2D cartoon background painting for a premium animated YouTube Shorts story series, the same style as the attached "
-           "character reference: clean dark-brown outlines, smooth soft gradient shading, warm and cool cinematic night lighting, rich "
+           "character reference: clean dark-brown outlines, smooth soft gradient shading, {luz}, rich "
            "but slightly muted colors, clean high-end vector-like finish, charming detail. No people, no text, no letters, no numbers.")
+LUZ_NOITE = "warm and cool cinematic night lighting"
 SETS = {
     "quarto_filho": {
         "texturas": [
@@ -29,35 +30,96 @@ SETS = {
             {"id": "relogio", "prompt": "A round retro twin-bell alarm clock, red, seen from the front, with a clean white face showing the numbers 1 to 12 but with NO clock hands at all. Object only."},
         ],
     },
+    # ---------------- Série "Cearense em Belém" (03/12/2026)
+    "cozinha_avo": {
+        "luz": "warm golden late-afternoon light coming through the window after a tropical rain, soft cool shadows",
+        "texturas": [
+            {"id": "parede-fundo", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the back wall of a simple, cozy grandma's kitchen in Belém do Pará, Brazil: wall painted pale warm yellow, a band of blue-and-white Portuguese-style tiles at counter height behind a white ceramic sink with a metal faucet in the center, a window above the sink with old wooden shutters open showing a big mango tree and the wet golden afternoon outside, a wooden shelf on the left with brown gourd bowls (cuias) and a clay water filter, a bunch of bananas hanging on the right. The wall fills the ENTIRE image edge to edge: no floor, no ceiling, no furniture in front."},
+            {"id": "parede-lado", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the side wall of the same cozy grandma's kitchen in Belém do Pará: pale warm yellow wall, a band of blue-and-white Portuguese-style tiles, a closed wooden door to the backyard with a colorful beaded curtain, hooks with hanging dented aluminum pots and a string of garlic, a small framed embroidered picture of flowers. The wall fills the ENTIRE image edge to edge: no floor, no ceiling, no furniture in front."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of a red polished cement floor of a simple Brazilian kitchen, slightly worn and shiny, a small woven straw doormat, two fallen mango leaves. Flat texture, fills the entire image, no walls."},
+        ],
+        "objetos": [
+            {"id": "geladeira", "prompt": "An old rounded white refrigerator from the 1980s, slightly yellowed, a chrome handle, a few colorful fruit-shaped magnets, seen from the front, door closed. Object only."},
+            {"id": "geladeira-aberta", "prompt": "The same kind of old rounded white refrigerator seen from the front with its door wide open to the RIGHT, cold blue-white light inside, glass shelves with eggs, a plate of fish wrapped in plastic film and a pot of beans, and on the inner door shelf TWO identical transparent plastic soda bottles (PET, no labels, no text) filled with bright yellow liquid, side by side. Object only."},
+            {"id": "fogao", "prompt": "An old white four-burner gas stove seen from the front at a slight high angle, a big dented aluminum pot with the lid off on the back left burner, oven door with a small dark window, black knobs. Object only."},
+            {"id": "mesa", "prompt": "A small square wooden kitchen table covered with a red-and-white checkered oilcloth, two straw-seat wooden chairs, a bowl of white tapioca starch and a plate of dried pink shrimp on it, seen from the front at a slight high angle. Object only."},
+            {"id": "relogio", "prompt": "A round white kitchen wall clock with a red frame, seen exactly from the front, with the numbers 1 to 12 but with NO clock hands at all. Object only."},
+            {"id": "cuia-cima", "fundo": "magenta", "prompt": "TOP-DOWN view of a round brown gourd bowl (cuia) of tacacá: hot bright yellow broth, translucent sticky white tapioca starch, dried pink shrimps, fresh green jambu leaves with tiny yellow flower buds, wisps of steam. Object only."},
+            {"id": "panela-cima", "fundo": "magenta", "prompt": "TOP-DOWN view of a big dented aluminum pot full of bubbling bright yellow broth with a few garlic cloves and green herb leaves floating, bubbles and steam. Object only."},
+        ],
+    },
+    "casa_farinha": {
+        "luz": "warm dusty daylight with strong sunbeams through gaps in the roof, hot and dry",
+        "texturas": [
+            {"id": "parede-fundo", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the inside wall of a rustic cassava flour house (casa de farinha) in the backlands of Ceará, Brazil: wattle-and-daub clay wall with exposed rough wooden posts, sunbeams entering through gaps, burlap sacks of manioc flour stacked, a round wooden sieve and a straw basket hanging, floating flour dust. The wall fills the ENTIRE image edge to edge: no floor, no ceiling."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of a beaten red-brown earth floor with scattered manioc peels, white flour dust and a few dry leaves. Flat texture, fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "forno", "prompt": "A large round shallow metal pan for toasting manioc flour, sitting on a low brick-and-clay base with a fire burning in the opening below, white toasted flour in the pan, a little smoke, front three-quarter view. Object only."},
+            {"id": "prensa", "prompt": "A rustic wooden cassava press: a big wooden screw press made of thick logs squeezing woven sacks of grated manioc, yellowish liquid dripping from its bottom into a metal bucket, front view. Object only."},
+            {"id": "balde-cima", "prompt": "TOP-DOWN view of a round metal bucket: a thick layer of white tapioca starch settled at the bottom, seen through a yellowish translucent liquid on top. Object only."},
+        ],
+    },
+    "belem": {
+        "luz": "golden late-afternoon sunlight breaking through dark clouds right after a tropical rain, wet reflections",
+        "texturas": [
+            {"id": "ceu-cidade", "formato": "16:9", "prompt": "Wide panoramic painting of the city of Belém do Pará, Brazil, in the late afternoon right after a tropical rain: dramatic sky with breaking dark rain clouds and golden sun rays, huge round green mango trees lining the streets, colorful old colonial houses with terracotta roofs and Portuguese tiles, a few modern apartment towers in the distance, the wide brown river bay shining on the horizon, wet streets reflecting the light. No people, no text."},
+        ],
+        "objetos": [
+            {"id": "casa", "prompt": "The front of a small single-storey old house in Belém do Pará: walls painted pale pink, white window frames, a band of blue-and-white Portuguese tiles at the bottom, a dark wooden front door, a window with open wooden shutters and warm yellow light inside, a terracotta roof edge, a wet sidewalk strip at the bottom with a small puddle. Front view. Object only."},
+            {"id": "mangueira", "fundo": "magenta", "prompt": "A huge old mango tree with a dense round dark-green crown full of leaves and a few hanging green-and-red mangoes, a thick twisted trunk, wet leaves shining. Object only."},
+        ],
+    },
 }
 
 
+
 def main():
-    nome = sys.argv[1]
-    cfg = SETS[nome]
-    dest = AQUI.parent / "cenarios" / nome
-    dest.mkdir(parents=True, exist_ok=True)
-    ref_estilo = str(AQUI / "_codex" / "mae-base" / "base.png")
-    for fmt in ("16:9", "1:1"):
-        lista = [{"id": c["id"], "prompt": c["prompt"]} for c in cfg["texturas"] if c["formato"] == fmt and not (dest / f"{c['id']}.png").exists()]
-        if lista:
-            d = roda({"estilo": PINTURA, "formato": fmt, "referencias": [ref_estilo], "cenas": lista}, f"{nome}-tex-{fmt.replace(':', 'x')}")
-            for c in lista:
-                if (d / f"{c['id']}.png").exists():
-                    shutil.copy(d / f"{c['id']}.png", dest / f"{c['id']}.png"); print("ok", c["id"], flush=True)
-                else:
-                    print("FALHOU", c["id"], flush=True)
-    obj = [c for c in cfg["objetos"] if not (dest / f"{c['id']}.png").exists()]
-    if obj:
-        est = ESTILO.replace("Full body visible from head to feet, centered, the character fills about 80% of the image height.",
+    nomes = [a for a in sys.argv[1:] if not a.startswith("--") and not a.isdigit()]
+    P = int(sys.argv[sys.argv.index("--paralelo") + 1]) if "--paralelo" in sys.argv else 5
+    ref_estilo = str(AQUI / "_codex" / "mae-base" / "base.png")   # traço da Domingo P2/P3
+    est_obj = ESTILO.replace("Full body visible from head to feet, centered, the character fills about 80% of the image height.",
                              "The object is centered and fills about 80% of the image.")
-        d = roda({"estilo": est, "formato": "1:1", "referencias": [ref_estilo], "cenas": obj}, f"{nome}-obj")
+    tag = "-".join(nomes)
+    for fmt in ("16:9", "1:1"):
+        lista = []
+        for nome in nomes:
+            cfg = SETS[nome]; dest = AQUI.parent / "cenarios" / nome; dest.mkdir(parents=True, exist_ok=True)
+            pint = PINTURA.format(luz=cfg.get("luz", LUZ_NOITE))
+            lista += [{"id": f"{nome}__{c['id']}", "prompt": pint + " " + c["prompt"]} for c in cfg["texturas"]
+                      if c["formato"] == fmt and not (dest / f"{c['id']}.png").exists()]
+        if lista:
+            d = roda({"estilo": "", "formato": fmt, "referencias": [ref_estilo], "cenas": lista}, f"{tag}-tex-{fmt.replace(':', 'x')}", P)
+            for c in lista:
+                nome, cid = c["id"].split("__")
+                if (d / f"{c['id']}.png").exists():
+                    shutil.copy(d / f"{c['id']}.png", AQUI.parent / "cenarios" / nome / f"{cid}.png"); print("ok", nome, cid, flush=True)
+                else:
+                    print("FALHOU", nome, cid, flush=True)
+    obj, fundos = [], {}
+    for nome in nomes:
+        dest = AQUI.parent / "cenarios" / nome
+        for c in SETS[nome]["objetos"]:
+            if (dest / f"{c['id']}.png").exists():
+                continue
+            f = c.get("fundo", "verde")
+            e = est_obj if f == "verde" else est_obj.replace("Solid flat pure green background #00FF00", "Solid flat pure MAGENTA background #FF00FF")
+            obj.append({"id": f"{nome}__{c['id']}", "prompt": e + " " + c["prompt"]}); fundos[f"{nome}__{c['id']}"] = f
+    if obj:
+        d = roda({"estilo": "", "formato": "1:1", "referencias": [ref_estilo], "cenas": obj}, f"{tag}-obj", P)
         for c in obj:
+            nome, cid = c["id"].split("__")
             if (d / f"{c['id']}.png").exists():
-                tira_verde(d / f"{c['id']}.png", dest / f"{c['id']}.png"); print("ok", c["id"], flush=True)
+                tira_verde(d / f"{c['id']}.png", AQUI.parent / "cenarios" / nome / f"{cid}.png", fundos[c["id"]]); print("ok", nome, cid, flush=True)
             else:
-                print("FALHOU", c["id"], flush=True)
-    # foto do Lucas cantando (vai dentro da tela do celular) e o abraço (dois personagens num desenho)
+                print("FALHOU", nome, cid, flush=True)
+    if "quarto_filho" in nomes:
+        especiais_quarto()
+    print("FIM CENARIOS", flush=True)
+
+
+def especiais_quarto():
+    dest = AQUI.parent / "cenarios" / "quarto_filho"
     foto = dest / "foto-lucas-cantando.png"
     abraco = AQUI / "mae" / "abraco.png"
     lista = []
@@ -68,7 +130,7 @@ def main():
         lista.append({"id": "abraco", "referencias": [str(AQUI / "_codex" / "mae-base" / "base.png"), str(AQUI / "_codex" / "lucas16-base" / "base.png")],
                       "prompt": ESTILO + " The woman from the first reference and the teenage boy from the second reference (keep EXACTLY their faces, hair, clothes and style) sitting side by side on the edge of a bed (the bed is NOT drawn) and hugging: the boy cries with his face on his mother's shoulder, she holds the back of his head with one hand, her eyes closed, a tear on her cheek, tender. Both full body, facing the viewer."})
     if lista:
-        d = roda({"estilo": "", "formato": "1:1" if not abraco.exists() and foto.exists() else "1:1", "cenas": lista}, f"{nome}-especiais")
+        d = roda({"estilo": "", "formato": "1:1" if not abraco.exists() and foto.exists() else "1:1", "cenas": lista}, "quarto_filho-especiais")
         if (d / "foto-lucas-cantando.png").exists():
             shutil.copy(d / "foto-lucas-cantando.png", foto); print("ok foto", flush=True)
         if (d / "abraco.png").exists():

@@ -363,6 +363,148 @@ function novoSet(nome, ox) { const g = new THREE.Group(); g.position.set(ox, 0, 
   d.poeira = poeira(g, [0.2, 1.2, -0.3], [2.4, 1.6, 2.2], 220, 0xc8d6ff);
 }
 
+// ---------- ajudantes dos cenários PINTADOS pelo Codex (motor3d/cenarios/<set>/<nome>.png)
+const ldP = new THREE.TextureLoader();
+async function texP(set, n, rx = 1, ox = 0) { try { const t = await ldP.loadAsync(`/motor3d/cenarios/${set}/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rx, 1); t.offset.set(ox, 0); return t; } catch (e) { return null; } }
+const matP = (tx, emis = 0.3, corFalta = 0x333333) => tx ? new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: emis, roughness: 0.95 }) : M(corFalta);
+// parede 16:9 numa parede de outra proporção: recorta (não estica)
+const recorteRx = (w, h, asp = 16 / 9) => { const rx = Math.min(1, (w / h) / asp); return [rx, (1 - rx) / 2]; };
+// objeto recortado (móvel, árvore, fachada) em pé; retorna a malha com .userData {w,h}
+function objP(pai, tx, h, x, z, ry = 0, emis = 0.4, y = 0) {
+  if (!tx) return null; const w = h * tx.image.width / tx.image.height;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: emis, side: THREE.DoubleSide, roughness: 1 }));
+  m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: 0.5 }); pai.add(m); m.userData = { w, h }; return m;
+}
+// objeto visto DE CIMA (panela, cuia, balde): plano deitado; só aparece nos planos de cima
+function objCima(pai, tx, larg, x, y, z, emis = 0.45) {
+  if (!tx) return null; const prof = larg * tx.image.height / tx.image.width;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, prof), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: emis, roughness: 1 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); pai.add(m); m.visible = false; return m;
+}
+// vapor que sobe (panela fervendo)
+function vapor(pai, x, y, z, n = 90) {
+  const pos = new Float32Array(n * 3); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff1dc, size: 0.07, map: pontoTx, transparent: true, opacity: 0.14, depthWrite: false }));
+  p.userData = { x, y, z, n, pos, g }; p.frustumCulled = false; pai.add(p); return p;
+}
+function animaVapor(p, t, forca = 1) {
+  const { x, y, z, n, pos, g } = p.userData;
+  for (let i = 0; i < n; i++) { const fase = (t * 0.32 + hash(i)) % 1; pos[i * 3] = x + (hash(i + 3) - 0.5) * 0.22 + Math.sin(t * 1.3 + i) * 0.05 * fase; pos[i * 3 + 1] = y + fase * 0.75 * forca; pos[i * 3 + 2] = z + (hash(i + 9) - 0.5) * 0.18 + Math.cos(t + i) * 0.04 * fase; }
+  g.attributes.position.needsUpdate = true; p.material.opacity = 0.12 * forca;
+}
+// chama azul do fogão (anel de cones que tremem)
+function chamaAzul(pai, x, y, z, r = 0.075) {
+  const gr = new THREE.Group(); gr.position.set(x, y, z); pai.add(gr);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x2f6fe0, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+  const matN = new THREE.MeshBasicMaterial({ color: 0x4a90ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const c = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.05, 6), i % 2 ? mat : matN); c.position.set(Math.cos(a) * r, 0.025, Math.sin(a) * r); c.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); gr.add(c); }
+  gr.userData.luz = luzPonto(gr, 0x6aa8ff, 0, 0.9, 0, 0.05, 0); gr.visible = false; return gr;
+}
+function animaChama(gr, t, on) { gr.visible = on; gr.userData.luz.intensity = on ? 0.18 + 0.06 * ruido(t * 9, 2) : 0; if (on) gr.children.forEach((c, i) => { if (c.isMesh) c.scale.y = 0.75 + 0.45 * Math.abs(ruido(t * 14 + i, i)); }); }
+// gotas caindo (prensa pingando a manipueira)
+function gotas(pai, x, y0, y1, z, cor = 0xf2c93a) {
+  const gr = new THREE.Group(); pai.add(gr);
+  const mat = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.12, roughness: 0.3, transparent: true, opacity: 0.9 });
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat); m.scale.y = 1.6; gr.add(m); }
+  gr.userData = { x, y0, y1, z }; return gr;
+}
+function animaGotas(gr, t) { const { x, y0, y1, z } = gr.userData; gr.children.forEach((m, i) => { const f = (t * 0.9 + i / 4) % 1; m.position.set(x + (i % 2 ? 0.01 : -0.01), y0 - (y0 - y1) * f * f, z); m.visible = f < 0.97; }); }
+
+// ---------- COZINHA DA AVÓ (Belém, fim de tarde depois da chuva) — "Cearense em Belém"
+if (rot.cenas.some((c) => c.set === "cozinha")) {
+  const { g, d } = novoSet("cozinha", 600);
+  const S = "cozinha_avo";
+  const [tFundo, tLado, tChao] = await Promise.all([texP(S, "parede-fundo", ...recorteRx(4.0, 2.7)), texP(S, "parede-lado", ...recorteRx(3.6, 2.7)), texP(S, "chao")]);
+  plano(4.0, 3.6, matP(tChao, 0.1, 0x8a3a2a), g, 0, 0, 0, 0, -Math.PI / 2).receiveShadow = true;
+  plano(4.0, 3.6, M(0x3a2c22), g, 0, 2.7, 0, 0, Math.PI / 2);
+  // parede do fundo pintada: a pia do desenho fica perto da borda de baixo → sobe 0,55 m (pia na altura certa) e um armário azul embaixo
+  plano(4.0, 2.7, matP(tFundo, 0.34, 0xd9b866), g, 0, 1.35 + 0.55, -1.8).receiveShadow = true;
+  caixa(4.0, 0.56, 0.1, M(0x5f8fbf, { roughness: 0.7 }), g, 0, 0.28, -1.76);
+  for (let i = 0; i < 6; i++) caixa(0.012, 0.42, 0.012, M(0x2f4f70), g, -1.67 + i * 0.667, 0.28, -1.705);
+  caixa(4.0, 0.035, 0.16, M(0xeee6d8), g, 0, 0.565, -1.74);
+  plano(3.6, 2.7, matP(tLado, 0.3, 0xd9b866), g, -2.0, 1.35, 0, Math.PI / 2).receiveShadow = true;
+  plano(3.6, 2.7, M(0xc9a35a), g, 2.0, 1.35, 0, -Math.PI / 2).receiveShadow = true;
+  caixa(0.02, 0.55, 3.6, M(0x5d8fb8), g, 1.99, 1.0, 0); // faixa de azulejo azul na parede da geladeira
+  plano(4.0, 2.7, M(0xc9a35a), g, 0, 1.35, 1.8, Math.PI); // parede da frente: virada pra dentro (de fora a câmera enxerga através)
+  const [tGel, tGelA, tFog, tMesa, tRel, tPan, tCuia] = await Promise.all(["geladeira", "geladeira-aberta", "fogao", "mesa", "relogio", "panela-cima", "cuia-cima"].map((n) => texP(S, n)));
+  // geladeira aberta: a porta abre pra direita e não pode atravessar a parede (x = 2); a fechada fica no lugar do corpo da aberta
+  // geladeira encostada na parede da DIREITA, virada pro meio da cozinha; a porta aberta vai pra frente (+z) sem atravessar parede
+  d.gelA = objP(g, tGelA, 1.72, 1.93, 0, -Math.PI / 2, 0.34);
+  const wA = d.gelA ? d.gelA.userData.w : 2.0; if (d.gelA) { d.gelA.position.z = -1.72 + wA / 2; d.gelA.visible = false; }
+  d.gelZ = -1.72 + 0.295 * wA;                               // centro do corpo (desenho: corpo ocupa ~59% da largura)
+  d.gel = objP(g, tGel, 1.72, 1.93, d.gelZ, -Math.PI / 2, 0.34);
+  d.fogao = objP(g, tFog, 1.05, -1.22, -1.38, 0, 0.36);
+  d.mesa = objP(g, tMesa, 0.98, -1.5, 1.25, 0.6, 0.34);
+  // relógio de parede (desenho do Codex sem ponteiros; os ponteiros são do motor)
+  d.relogio = new THREE.Group(); d.relogio.position.set(1.985, 1.95, 0.95); d.relogio.rotation.y = -Math.PI / 2; g.add(d.relogio);
+  if (tRel) { const h = 0.34, w = h * tRel.image.width / tRel.image.height; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tRel, transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveMap: tRel, emissiveIntensity: 0.25 })); d.relogio.add(m); d.relR = h * 0.36; }
+  d.ponteiros = [0.075, 0.11, 0.12].map((comp, k) => { const pg = new THREE.Group(); pg.position.z = 0.006 + k * 0.002; d.relogio.add(pg); caixa(k === 2 ? 0.004 : 0.012, comp, 0.002, M(k === 2 ? 0xd62b2b : 0x1b1b1b), pg, 0, comp / 2 - 0.012, 0, false); return pg; });
+  // inserts de cima: tampo do fogão com a panela; mesa com a cuia (toalha xadrez)
+  const fx_ = d.fogao ? d.fogao.position.x : -1.22;
+  d.tampo = plano(0.9, 0.75, M(0xe9e6df, { roughness: 0.35 }), g, fx_, 0.9, -0.95, 0, -Math.PI / 2); d.tampo.visible = false;   // insert de cima: na frente do desenho do fogão
+  d.panela = objCima(g, tPan, 0.5, fx_, 0.905, -0.95);
+  const xadrez = textura(256, 256, (c, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? "#c8352d" : "#f4ede2"; c.fillRect(i * 32, j * 32, 32, 32); } });
+  d.toalha = plano(1.0, 1.0, new THREE.MeshStandardMaterial({ map: xadrez, roughness: 0.7 }), g, 0.2, 0.78, 0.9, 0, -Math.PI / 2); d.toalha.visible = false;
+  d.cuia = objCima(g, tCuia, 0.34, 0.2, 0.785, 0.9);
+  // chama azul e vapor na boca de trás do fogão (posição ajustada pelo desenho)
+  d.chama = chamaAzul(g, fx_ - 0.17, 0.74, -1.34);      // boca de trás à esquerda (onde está a panela no desenho)
+  d.vapor = vapor(g, fx_ - 0.17, 1.02, -1.36);
+  // luzes: sol dourado pela janela + luz de dentro da geladeira + lâmpada
+  g.add(new THREE.HemisphereLight(0xffe3b8, 0x3a2a22, 1.05));
+  d.sol = new THREE.DirectionalLight(0xffb468, 2.6); d.sol.position.set(0.2, 2.4, -4.6); d.sol.target.position.set(0.3, 0, 0.8); g.add(d.sol); g.add(d.sol.target);
+  d.sol.castShadow = true; d.sol.shadow.mapSize.set(2048, 2048); Object.assign(d.sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 12 }); d.sol.shadow.bias = -0.0008;
+  feixe(g, [0, 2.0, -1.78], [0.15, 0.0, -0.85], 0.42, 0xffc27a, 0.06);
+  luzPonto(g, 0xffcf96, 1.1, 4, 0, 2.45, 0.1);
+  d.luzGel = luzPonto(g, 0xa8d4ff, 0, 1.2, 1.55, 1.1, -0.9);
+  d.luzFosforo = luzPonto(g, 0xff9a3a, 0, 1.2, 0, 0, 0);
+  d.poeira = poeira(g, [0.2, 1.2, -0.6], [2.4, 1.6, 2.2], 200, 0xffe0b0);
+}
+
+// ---------- CASA DE FARINHA (sertão do Ceará, lembrança) — "Cearense em Belém"
+if (rot.cenas.some((c) => c.set === "farinha")) {
+  const { g, d } = novoSet("farinha", 700);
+  const S = "casa_farinha";
+  const [tFundo, tChao, tForno, tPrensa, tBalde] = await Promise.all([texP(S, "parede-fundo", ...recorteRx(4.4, 3.0)), texP(S, "chao"), texP(S, "forno"), texP(S, "prensa"), texP(S, "balde-cima")]);
+  plano(4.4, 4.0, matP(tChao, 0.12, 0x7a4a2a), g, 0, 0, 0, 0, -Math.PI / 2).receiveShadow = true;
+  plano(4.4, 3.0, matP(tFundo, 0.34, 0x9a6a45), g, 0, 1.5, -2.0).receiveShadow = true;
+  for (const s of [-1, 1]) plano(4.0, 3.0, M(0x6e4a30), g, s * 2.2, 1.5, 0, -s * Math.PI / 2).receiveShadow = true;
+  plano(4.4, 4.0, M(0x2a1c14), g, 0, 3.0, 0, 0, Math.PI / 2);
+  plano(4.4, 3.0, M(0x6e4a30), g, 0, 1.5, 2.0, Math.PI);
+  d.forno = objP(g, tForno, 1.0, -1.05, -1.2, 0.25, 0.28);
+  d.prensa = objP(g, tPrensa, 1.6, 1.1, -1.45, -0.15, 0.36);
+  d.balde = objCima(g, tBalde, 0.42, 0.95, 0.34, -0.75, 0.12);
+  d.fundoBalde = plano(0.9, 0.9, M(0x6b4528), g, 0.95, 0.33, -0.75, 0, -Math.PI / 2); d.fundoBalde.visible = false;
+  // gotas da prensa (posição pelo desenho: bica embaixo da prensa)
+  d.gotas = gotas(g, 1.1, 0.42, 0.2, -1.3);
+  // poça amarela crescendo no chão ("no sertão, vai pro chão")
+  d.poca = malha(new THREE.CircleGeometry(0.42, 40), new THREE.MeshStandardMaterial({ color: 0xf0b416, roughness: 0.15, metalness: 0.0, transparent: true, opacity: 0.92, emissive: 0xb07a08, emissiveIntensity: 0.45 }), g, 0.25, 0.006, 0.25, false);
+  d.poca.rotation.x = -Math.PI / 2; d.poca.scale.set(1, 0.6, 1); d.poca.visible = false;
+  // luz: sol seco entrando pelas frestas do telhado + brasa do forno
+  g.add(new THREE.HemisphereLight(0xffe2b0, 0x4a2a18, 0.8));
+  d.sol = new THREE.DirectionalLight(0xffd08a, 2.0); d.sol.position.set(-2.5, 6, 1.2); d.sol.target.position.set(0.3, 0, -0.5); g.add(d.sol); g.add(d.sol.target);
+  d.sol.castShadow = true; d.sol.shadow.mapSize.set(2048, 2048); Object.assign(d.sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 14 }); d.sol.shadow.bias = -0.0008;
+  for (const [x, z] of [[-0.9, -0.6], [0.4, -1.0], [1.2, 0.4]]) feixe(g, [x - 0.6, 3.0, z - 0.2], [x, 0, z], 0.35, 0xffe0a0, 0.045);
+  d.brasa = luzPonto(g, 0xff7a2a, 0.9, 1.6, -1.05, 0.3, -0.9);
+  d.poeira = poeira(g, [0, 1.3, -0.6], [3.6, 2.4, 2.8], 160, 0xfff0d0);
+}
+
+// ---------- BELÉM vista de longe (a câmera vem da cidade até a janela da casa da avó)
+if (rot.cenas.some((c) => c.set === "belem")) {
+  const { g, d } = novoSet("belem", 800);
+  const S = "belem";
+  const [tCeu, tCasa, tMang] = await Promise.all([texP(S, "ceu-cidade"), texP(S, "casa"), texP(S, "mangueira")]);
+  if (tCeu) plano(150, 84, new THREE.MeshBasicMaterial({ map: tCeu, toneMapped: true }), g, 0, 18, -46);
+  const chao = plano(150, 80, M(0x3d3f47, { roughness: 0.25, metalness: 0.2 }), g, 0, 0, -6, 0, -Math.PI / 2); chao.receiveShadow = true;
+  plano(14, 1.8, M(0x8a8478, { roughness: 0.7 }), g, 0, 0.003, 1.2, 0, -Math.PI / 2).receiveShadow = true; // calçada
+  d.casa = objP(g, tCasa, 3.4, 0, 0, 0, 0.42);
+  for (const [x, z, h] of [[-3.6, -1.2, 6.5], [4.4, -2.5, 7.5], [-8, -9, 9], [9, -12, 10], [-14, -18, 11], [6.5, 9, 8], [-6.5, 12, 8]]) objP(g, tMang, h, x, z, 0, 0.36);
+  g.add(new THREE.HemisphereLight(0xbcd0ff, 0x3a3030, 1.0));
+  d.sol = new THREE.DirectionalLight(0xffb468, 2.8); d.sol.position.set(-12, 9, -20); d.sol.target.position.set(0, 0, 0); g.add(d.sol); g.add(d.sol.target);
+  d.sol.castShadow = true; d.sol.shadow.mapSize.set(2048, 2048); Object.assign(d.sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 });
+  d.poeira = poeira(g, [0.5, 2.5, 6], [8, 5, 12], 160, 0xcfe0ff); // gotinhas no ar depois da chuva
+}
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -396,7 +538,7 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85 };
 const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
@@ -422,7 +564,13 @@ function malhaSpr(q, spr) {
 const precisa = new Set();
 const todosAtores = (c) => [...(c.atores || []), ...(c.sub || []).flatMap((sb) => sb.atores || [])];
 for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.anda) { precisa.add(a.q + "|anda-1"); precisa.add(a.q + "|anda-2"); }
-for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.spr) { precisa.add(a.q + "|" + a.spr); precisa.add(a.q + "|pisca"); precisa.add(a.q + "|fala"); precisa.add(a.q + "|sentada-fala"); }
+const ROSTO = ["pisca", "a", "o", "e"];  // variações da MESMA imagem: <pose>-pisca, <pose>-a/-o/-e (boca)
+for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.spr) {
+  precisa.add(a.q + "|" + a.spr); precisa.add(a.q + "|pisca"); precisa.add(a.q + "|fala"); precisa.add(a.q + "|sentada-fala");
+  for (const sp of [a.spr, ...(a.muda || []).map((m) => m.spr)]) { precisa.add(a.q + "|" + sp); for (const v of ROSTO) precisa.add(a.q + "|" + sp + "-" + v); }
+}
+const maosDe = (c) => [c.mao, ...(c.sub || []).map((sb) => sb.mao)].filter(Boolean);
+for (const c of rot.cenas) for (const mo of maosDe(c)) for (const sp of [mo.spr, ...(mo.muda || []).map((m) => m.spr)]) precisa.add(sp.replace("/", "|"));
 await Promise.all([...precisa].map((x) => carregaSpr(...x.split("|"))));
 // ---------- bonecos articulados (a.rig): carregar e montar a linha do tempo de ações de cada um
 const ALT_RIG = { lucas16: 1.62, diego: 1.7 };
@@ -497,6 +645,10 @@ if (punhoTx2) {
   punho2 = new THREE.Mesh(new THREE.PlaneGeometry(Wp, Hp), new THREE.MeshStandardMaterial({ map: punhoTx2, transparent: true, alphaTest: 0.04, roughness: 1, emissive: 0xffffff, emissiveMap: punhoTx2, emissiveIntensity: 0.55 }));
   punho2.visible = false; camera.add(punho2);
 }
+// mão em 1ª pessoa desenhada pelo Codex (c.mao = {spr: "cearense/mao-garrafa", mov: "bebe"|"segura"|"fosforo", muda: [{aos, spr}]})
+const maoPOV = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.04, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.4 }));
+maoPOV.visible = false; camera.add(maoPOV);
+const luzMao = new THREE.PointLight(0xff9a3a, 0, 1.2, 2); camera.add(luzMao);
 // luz de preenchimento junto da câmera (leitura dos objetos em close)
 const luzCam = new THREE.PointLight(0xffe6cc, 0.5, 2.5, 2); camera.add(luzCam);
 // mão batendo na porta (corredor)
@@ -734,6 +886,39 @@ const CAMS = {
   q_lucas_close2: { de: [-0.24, 1.05, 0.74], para: [-0.33, 1.0, 0.5], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
   q_lucas_perfil2: { de: [-0.02, 1.07, 0.74], para: [-0.19, 1.02, 0.48], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
   q_mae_s_perfil: { de: [-0.86, 1.08, 1.06], para: [-1.02, 1.03, 0.76], alvo: [-1.15, 0.92, -0.32], fov: 42, pan: 0.06 },
+  // ---- Cearense em Belém: BELÉM (vindo de longe: cidade → rua → janela da avó)
+  bl_chega: { de: [0.2, 15, 34], para: [0.85, 1.8, 3.4], alvoDe: [16, 13, -46], alvo: [0.8, 1.7, 0], fov: 50, ordem: true, sem_afasta: true, pan: 0, curva: "sai" },
+  // ---- COZINHA da avó (cearense em x 0.55 z -0.15; avó em x -1.25 z -0.2; geladeira x 1.32; fogão x -1.22; relógio na parede direita)
+  cz_voce_frente: { de: [0.62, 1.38, 1.05], para: [0.58, 1.36, 0.8], alvo: [0.55, 1.3, -0.15], fov: 40, pan: 0.08 },          // 2ª pessoa: olhando "você"
+  cz_voce_close: { de: [0.47, 1.36, 0.98], para: [0.52, 1.35, 0.82], alvo: [0.55, 1.32, -0.15], fov: 38, pan: 0.05 },
+  cz_voce_soco: { de: [0.56, 1.35, 0.74], para: [0.56, 1.35, 0.7], alvo: [0.55, 1.34, -0.15], fov: 40, tremor: 2, pan: 0.02 },
+  cz_voce_lento: { de: [0.72, 1.42, 1.2], para: [0.6, 1.38, 0.78], alvo: [0.55, 1.36, -0.15], fov: 38, pan: 0.05, ordem: true },
+  cz_ombro_avo: { de: [1.3, 1.6, 0.9], para: [1.15, 1.55, 0.65], alvo: [-0.9, 1.0, -0.75], fov: 46, pan: 0.1 },           // 3ª pessoa: por cima do ombro
+  cz_avo_baixo: { de: [-0.85, 0.35, 1.05], para: [-0.95, 0.45, 0.85], alvo: [-1.25, 1.15, -0.2], fov: 50, pan: 0.1 },       // de baixo
+  cz_avo_close: { de: [-1.1, 1.15, 0.98], para: [-1.17, 1.13, 0.78], alvo: [-1.25, 1.08, -0.2], fov: 40, pan: 0.05 },
+  cz_avo_close2: { de: [-0.55, 1.13, 0.38], para: [-0.62, 1.12, 0.18], alvo: [-0.7, 1.05, -0.85], fov: 40, pan: 0.05 },
+  cz_ombro_geladeira: { de: [0.25, 1.62, 0.8], para: [0.42, 1.58, 0.55], alvo: [1.93, 1.0, -0.75], fov: 46, pan: 0.08 },
+  cz_garrafas: { de: [0.75, 0.95, -0.25], para: [0.95, 0.9, -0.27], alvo: [1.93, 0.85, -0.29], fov: 40, pan: 0.05 },
+  cz_pov: { de: [0.72, 1.46, 0.58], para: [1.0, 1.42, 0.3], alvo: [1.93, 1.15, -0.6], fov: 50, pan: 0.1 },               // 1ª pessoa: olhos dele
+  cz_pia: { de: [0.45, 1.65, 0.12], para: [0.35, 1.6, -0.12], alvo: [0.0, 1.05, -1.8], fov: 46, pan: 0.08 },
+  cz_panela_cima: { de: [-1.22, 1.85, -0.82], para: [-1.22, 1.5, -0.88], alvo: [-1.22, 0.9, -0.95], fov: 44, pan: 0.05 },   // de cima
+  cz_fogao: { de: [-1.0, 1.25, -0.2], para: [-1.1, 1.15, -0.45], alvo: [-1.22, 0.85, -1.38], fov: 44, pan: 0.08 },
+  cz_relogio: { de: [1.2, 1.9, 0.85], para: [1.45, 1.93, 0.9], alvo: [1.985, 1.95, 0.95], fov: 36, pan: 0.04 },
+  cz_pov_fosforo: { de: [-0.95, 1.56, -0.22], para: [-1.1, 1.45, -0.55], alvo: [-1.22, 0.9, -1.38], fov: 48, pan: 0.08 },
+  cz_chama: { de: [-1.0, 0.96, -0.72], para: [-1.08, 0.93, -0.88], alvo: [-1.34, 0.86, -1.3], fov: 40, pan: 0.04 },
+  cz_avo_porta: { de: [-0.82, 0.4, 1.1], para: [-0.92, 0.48, 0.9], alvo: [-1.25, 1.1, -0.2], fov: 50, pan: 0.1 },
+  cz_avo_entrega: { de: [-0.95, 1.15, 1.25], para: [-1.05, 1.1, 1.0], alvo: [-1.25, 0.95, -0.2], fov: 44, pan: 0.06 },
+  cz_cuia: { de: [0.2, 1.5, 1.08], para: [0.2, 1.22, 0.99], alvo: [0.2, 0.78, 0.9], fov: 40, pan: 0.04 },
+  cz_voto: { de: [1.55, 1.72, 1.25], para: [1.0, 1.52, 0.78], alvo: [-0.7, 1.0, -0.85], fov: 48, pan: 0.14 },
+  cz_voce_medio: { de: [0.62, 1.3, 1.18], para: [0.58, 1.28, 0.98], alvo: [0.55, 1.15, -0.15], fov: 40, pan: 0.06 },
+  cz_voto2: { de: [1.4, 2.0, 1.3], para: [1.3, 1.9, 1.1], alvo: [-0.4, 0.9, -0.6], fov: 52, pan: 0.1 },
+  // ---- CASA DE FARINHA (lembrança; avô no forno x -0.45; prensa x 1.1; bode)
+  cf_longe: { de: [1.3, 1.95, 1.35], para: [0.95, 1.75, 0.95], alvo: [-0.5, 1.0, -0.95], fov: 50, pan: 0.12 },
+  cf_prensa: { de: [1.45, 1.0, -0.2], para: [1.3, 0.85, -0.5], alvo: [1.1, 0.5, -1.4], fov: 42, pan: 0.05 },
+  cf_balde: { de: [0.95, 1.4, -0.6], para: [0.95, 1.05, -0.66], alvo: [0.95, 0.34, -0.75], fov: 42, pan: 0.04 },
+  cf_avo_baixo: { de: [0.25, 0.75, 0.75], para: [0.2, 0.8, 0.5], alvo: [0.1, 1.35, -0.3], fov: 52, pan: 0.06 },          // 1ª pessoa do menino, de baixo
+  cf_bode: { de: [0.62, 0.78, 0.95], para: [0.56, 0.66, 0.7], alvo: [0.48, 0.33, -0.55], fov: 48, pan: 0.05 },
+  cf_chao: { de: [-0.25, 1.15, 1.4], para: [-0.1, 0.95, 1.15], alvo: [0.4, 0.12, 0.05], fov: 46, pan: 0.08 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -768,7 +953,7 @@ function legenda(t, c) {
   el.innerHTML = atual.filter((w) => t >= w.i - 0.04).map((w) => {
     const k = clamp((t - w.i + 0.04) / 0.12), esc = 1 + (1 - easeOut(k)) * 0.35;
     const limpo = w.w.toLowerCase().replace(/[.,:!?]/g, "");
-    let cls = ""; if (chave && limpo === chave) cls = VERMELHAS.has(c.chave) ? "ver" : "ama";
+    let cls = ""; if (chave && limpo === chave) cls = (c.chave_cor === "ver" || VERMELHAS.has(c.chave)) ? "ver" : "ama";
     return `<span class="${cls}" style="transform:scale(${esc.toFixed(3)})">${w.w}</span>`;
   }).join(" ");
 }
@@ -796,7 +981,7 @@ function overlays(t, c) {
   const iT = acha((x) => x.timer && x.timer.seg), iTf = acha((x) => x.timer === false);
   const timerOn = iT >= 0 && c.i >= iT && (iTf < 0 || c.i < iTf) && !fimOn;
   mostra("timer", timerOn && c.i === iT);
-  $("hud").querySelector(".c").textContent = "";
+  $("hud").querySelector(".c").textContent = (hud && hud.alerta) || "";
   if (timerOn) { const ct = cenas[iT]; const resta = Math.max(0, ct.timer.seg - (t - ct.ini)); const m = Math.floor(resta / 60), s = Math.floor(resta % 60);
     $("timer").querySelector(".r").textContent = ct.timer.rotulo; $("timer").querySelector(".n").textContent = `${m}:${String(s).padStart(2, "0")}`; $("timer").style.top = "560px";
     if (c.i !== iT) $("hud").querySelector(".c").textContent = `${ct.timer.rotulo} ${m}:${String(s).padStart(2, "0")}`; }
@@ -866,19 +1051,19 @@ window.renderAt = function (t) {
   // câmera
   const nomeCam = (APELIDOS[setNome] && APELIDOS[setNome][c.cam]) || c.cam;
   const cam = CAMS[nomeCam] || CAMS.casa_abre;
-  const k = ease(u);
+  const k = cam.curva === "sai" ? easeOut(u) : ease(u);
   // mov_forte: o "afasta" do motor não pode anular a aproximação da câmera (o plano parecia parado na régua):
   // nesses planos começa no enquadramento fechado (para) e abre até o aberto (de) + afasta
   let camDe = cam.de, camPara = cam.para;
-  if (rot.mov_forte && c.i % 3 !== 1 && V(...cam.para).distanceTo(V(...cam.alvo)) < V(...cam.de).distanceTo(V(...cam.alvo))) { camDe = cam.para; camPara = cam.de; }
+  if (rot.mov_forte && !cam.ordem && c.i % 3 !== 1 && V(...cam.para).distanceTo(V(...cam.alvo)) < V(...cam.de).distanceTo(V(...cam.alvo))) { camDe = cam.para; camPara = cam.de; }
   const p = V(...camDe).lerp(V(...camPara), k);
-  const alvo = V(...cam.alvo);
+  const alvo = cam.alvoDe ? V(...cam.alvoDe).lerp(V(...cam.alvo), k) : V(...cam.alvo);
   // movimento de série: anda de lado e afasta (alternando por cena), como no Day 23 / Shorts
   const dirV = alvo.clone().sub(p).normalize(); const lat = new THREE.Vector3().crossVectors(dirV, V(0, 1, 0)).normalize();
   const lado = (c.i + (c._sub || 0)) % 2 ? 1 : -1, km = ease(u) - 0.5;
   const pan = Math.max(cam.pan ?? 0.26, rot.pan_min || 0, (rot.pan_rel || 0) * p.distanceTo(alvo));  // plano aberto: deslize proporcional à distância
   p.addScaledVector(lat, lado * pan * km); alvo.addScaledVector(lat, lado * pan * 0.45 * km);
-  if (c.i % 3 !== 1) p.addScaledVector(dirV, -0.22 * ease(u));
+  if (c.i % 3 !== 1 && !cam.sem_afasta) p.addScaledVector(dirV, -0.22 * ease(u));
   // câmera na mão: tremor lento + vibração fina
   const tre = (cam.tremor || 0.6) * 0.006;
   p.x += (ruido(t * 1.6, 1) * 2.2 + ruido(t * 7, 5) * 0.6) * tre; p.y += (ruido(t * 1.8, 2) * 2.2 + ruido(t * 7.5, 6) * 0.6) * tre;
@@ -946,16 +1131,29 @@ window.renderAt = function (t) {
     }
     if (a.spr && sprTex[a.q + "/" + a.spr]) {
       // escolhe o desenho: piscar (só na pose base), boca (fala), cantar
-      let spr = a.spr;
-      const fase = (t + a.x * 2.3) % 3.6;
-      if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
-      if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
+      let spr = a.spr, tMuda = c.ini;
+      for (const mu of a.muda || []) { const wq = mu.palavra ? c.ws.find((w) => w.w.toLowerCase().startsWith(mu.palavra.toLowerCase())) : null;
+        const t0 = wq ? wq.i - 0.05 : c.ini + (mu.aos || 0); if (t >= t0 && sprTex[a.q + "/" + mu.spr]) { spr = mu.spr; tMuda = t0; } }
+      const temV = (v) => !!sprTex[a.q + "/" + spr + "-" + v];
+      let boca = null;
+      if (a.fala && (temV("a") || temV("o") || temV("e"))) {   // boca segue a voz: vogal da sílaba atual; fecha entre palavras
+        const k = c.ws.findIndex((w) => /:$/.test(w.w)); const fs = k >= 0 && k < c.ws.length - 1 ? c.ws.slice(k + 1) : c.ws;
+        const w = fs.find((x) => t >= x.i && t < x.f);
+        if (w) { const vog = (w.w.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase().match(/[aeiou]/g) || ["a"]);
+          const pos = (t - w.i) / Math.max(0.05, w.f - w.i) * vog.length, j = Math.min(vog.length - 1, Math.floor(pos)), fr = pos - Math.floor(pos);
+          if (fr > 0.15 || vog.length === 1) { const v = vog[j]; boca = v === "a" ? "a" : (v === "o" || v === "u") ? "o" : "e"; if (!temV(boca)) boca = ["a", "e", "o"].find(temV); } }
+      }
+      const fase = (t + a.x * 2.3 + a.z) % 3.6;
+      if (boca) spr = spr + "-" + boca;
+      else if (fase < 0.13 && temV("pisca")) spr = spr + "-pisca";
+      else if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
+      else if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
       const m = malhaSpr(a.q, spr); if (!m) continue;
       m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : 0.5);
       const resp = Math.sin((t + a.x) * Math.PI * 2 / 3.4);
       const balanco = Math.sin((t + a.z) * 0.9) * 0.012;
       // entrada: pequeno "assentar" no começo da cena (antecipação/overshoot)
-      const ent = clamp(tc / 0.35), pulo = Math.sin(ent * Math.PI) * (1 - ent) * 0.06;
+      const ent = clamp(Math.min(tc, t - tMuda + (tMuda === c.ini ? 1e9 : 0)) / 0.35), pulo = Math.sin(ent * Math.PI) * (1 - ent) * 0.06;
       m.scale.set(1 - resp * 0.006 + pulo * 0.3, 1 + resp * 0.012 - pulo * 0.5, 1);
       m.position.set(off.x + a.x, a.y || 0, off.z + a.z);
       if (a.deitado) { m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, a.giro || 0, 0); m.scale.set(1 + resp * 0.004, 1 + resp * 0.008, 1);
@@ -969,6 +1167,19 @@ window.renderAt = function (t) {
     A.tx.needsUpdate = true;
     A.m.position.set(off.x + a.x, A.h / 2, off.z + a.z);
     A.m.rotation.set(0, Math.atan2(camera.position.x - A.m.position.x, camera.position.z - A.m.position.z), 0);
+  }
+  // mão em 1ª pessoa (olhos do personagem)
+  const mo = ehCel ? null : c.mao;
+  maoPOV.visible = !!mo; luzMao.intensity = 0;
+  if (mo) {
+    let sp = mo.spr; for (const mu of mo.muda || []) if (tc >= (mu.aos || 0)) sp = mu.spr;
+    const tx = sprTex[sp]; if (tx) { maoPOV.material.map = tx; maoPOV.material.emissiveMap = tx; maoPOV.material.needsUpdate = maoPOV.userData.sp !== sp; maoPOV.userData.sp = sp;
+      const Hm = mo.altura || 0.27; maoPOV.scale.set(Hm * tx.image.width / tx.image.height, Hm, 1); }
+    const ku = ease(u), bal = Math.sin(t * 1.4) * 0.003;
+    if (mo.mov === "bebe") { maoPOV.position.set(0.03 - ku * 0.02, -0.15 + ku * 0.11 + bal, -0.42 + ku * 0.1); maoPOV.rotation.set(ku * 0.45, 0, -0.08 + ku * 0.06); }
+    else if (mo.mov === "fosforo") { maoPOV.position.set(0.0 + bal, -0.07 + Math.sin(t * 2.1) * 0.004, -0.38 + ku * 0.04); maoPOV.rotation.set(0.05, 0, Math.sin(t * 1.7) * 0.02);
+      const aceso = !/apagad/.test(sp); luzMao.position.set(0, 0.05, -0.25); luzMao.intensity = aceso ? 0.12 + 0.05 * ruido(t * 12, 4) : 0; }
+    else { maoPOV.position.set(0.02 + bal + (rot.celular_anda ? lado * 0.014 * (ku - 0.5) : 0), -0.08 + Math.sin(t * 1.7) * 0.003, -0.4 + (rot.celular_anda ? 0.035 * ku : 0)); maoPOV.rotation.set(0.08, -0.06, 0.04 + Math.sin(t * 0.9) * 0.01); }
   }
   // por set
   const d = S.d;
@@ -1032,6 +1243,26 @@ window.renderAt = function (t) {
     telaCama(d.telaCamaTx, c.acao === "vibra" ? "lider" : "off", t);
     d.livro.visible = !!c.produto;
   }
+  if (setNome === "cozinha") {
+    const aberta = c.geladeira === "aberta";
+    if (d.gel) d.gel.visible = !aberta || !d.gelA; if (d.gelA) d.gelA.visible = aberta; d.luzGel.intensity = aberta ? 0.45 : 0;
+    // relógio: hora da cena (c.relogio "16:20") ou do HUD
+    const hh = (c.relogio || (estadoAte(t, "hud") || {}).hora || "16:00").split(":").map(Number);
+    const min = hh[1] + (c.relogio_anda ? clamp(tc / c.dur) * c.relogio_anda : 0);
+    d.ponteiros[0].rotation.z = -(((hh[0] % 12) + min / 60) / 12) * Math.PI * 2; d.ponteiros[1].rotation.z = -(min / 60) * Math.PI * 2; d.ponteiros[2].rotation.z = -((Math.floor(t) % 60) / 60) * Math.PI * 2;
+    d.tampo.visible = !!c.panela; if (d.panela) { d.panela.visible = !!c.panela; d.panela.scale.setScalar(1 + 0.006 * Math.sin(t * 9)); }
+    d.toalha.visible = !!c.cuia; if (d.cuia) d.cuia.visible = !!c.cuia;
+    const fogoOn = !!c.fogo && (c.fogo_aos === undefined || tc >= c.fogo_aos);
+    animaChama(d.chama, t, fogoOn);
+    const ferve = c.ferve ?? (fogoOn || !!c.panela);
+    d.vapor.visible = !!ferve; if (ferve) animaVapor(d.vapor, t, c.ferve === "forte" ? 1.3 : 1);
+  }
+  if (setNome === "farinha") {
+    animaGotas(d.gotas, t); d.gotas.visible = !c.balde;
+    if (d.balde) d.balde.visible = !!c.balde; d.fundoBalde.visible = !!c.balde;
+    d.poca.visible = !!c.poca; if (c.poca) { const k = 0.25 + 0.75 * easeOut(clamp(tc / (c.dur * 0.9))); d.poca.scale.set(k, k * 0.62, 1); }
+    d.brasa.intensity = 0.8 + 0.25 * ruido(t * 6, 3);
+  }
   if (setNome === "igreja_real" && IGR) IGR.animaIgrejaReal(S.d, t, { cena: c, tc, u });
   if (setNome === "casa_real" && CASA) { CASA.animaCasaReal(S.d, t, { cena: c, tc, u }); if (S.d.livroP4) S.d.livroP4.visible = !!c.produto; }
   if (setNome === "igreja_real" && S.d.telaoCtx && c.telao === "letra") { // letra original da série no telão
@@ -1043,12 +1274,12 @@ window.renderAt = function (t) {
   const REAL = setNome.endsWith("_real");
   scene.environment = REAL ? S.d.envMap || null : null;
   renderer.toneMappingExposure = REAL ? (c.exposicao || rot.exposicao || (setNome === "casa_real" ? 1.25 : 1.45)) : 1.1;  // sombra na régua 30–55%
-  bloom.strength = REAL ? 0.2 : 0.5; bloom.threshold = REAL ? 0.96 : 0.9; // palco com refletor estourava os bonecos
+  bloom.strength = REAL ? 0.2 : setNome === "cozinha" ? 0.36 : 0.5; bloom.threshold = REAL ? 0.96 : 0.9; // palco com refletor estourava os bonecos
   // lembrança roxa
   let roxo = c.luz === "lembranca" ? 1 : 0; if (c.luz === "vira_lembranca") roxo = clamp(u * 1.6 - 0.4);
   $("roxo").style.opacity = (roxo * 0.55).toFixed(3);
   canvas.style.filter = (roxo > 0 ? `saturate(${1 - roxo * 0.5}) contrast(1.05) ` : "") + (window._chicote > 0.02 ? `blur(${(window._chicote * 9).toFixed(1)}px)` : "");
-  luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : setNome.endsWith("_real") ? 0.06 : 0.12;
+  luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : setNome.endsWith("_real") ? 0.06 : (setNome === "cozinha" || setNome === "farinha") ? 0.2 : 0.12;
   composer.render();
   overlays(t, c); legenda(t, c);
   // "escuro": passagem de tempo (escurece no fim da cena anterior e clareia no começo desta)

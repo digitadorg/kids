@@ -4,7 +4,7 @@ Cópia de segurança das skills do Claude, para não se perderem se o computador
 
 | Skill | O que faz | Situação |
 |---|---|---|
-| [`fabrica-de-series`](skills/fabrica-de-series/SKILL.md) | **Fábrica de Séries** · conteúdo orgânico em série que vende: personagens ilustrados pelo Codex num mundo 3D por código, corte de 2 s, voto 1/2, PARTE N. Modelo validado + cópia do motor | ✅ Criada 02/12/2026 |
+| [`fabrica-de-series`](skills/fabrica-de-series/SKILL.md) | **Fábrica de Séries** · conteúdo orgânico em série que vende: personagens ilustrados pelo Codex num mundo 3D por código, rosto que mexe (boca com a voz, piscar, troca de expressão), ângulos variados, corte de 2 s, voto 1/2, PARTE N. Modelo validado + cópia do motor | ✅ Criada 02/12/2026 · padrão 03/12 (rosto + ângulos, série Cearense em Belém) |
 | [`serie-peaky-shelby`](skills/serie-peaky-shelby/SKILL.md) | Produz um episódio da série @shelby.explica, do roteiro ao vídeo final, com capas e legenda | ✅ Salva |
 | [`codex-imagens`](skills/codex-imagens/SKILL.md) | O Claude orquestra e o Codex gera imagens em lote (5 de cada vez) pela assinatura do ChatGPT | ✅ Salva, reconstruída |
 | [`codex-ajudante`](skills/codex-ajudante/SKILL.md) | O Claude orquestra e manda tarefas básicas para o Codex (`codex exec`) em segundo plano, depois confere | ✅ Salva, testada |

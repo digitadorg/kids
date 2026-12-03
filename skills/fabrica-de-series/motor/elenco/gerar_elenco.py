@@ -115,26 +115,125 @@ ELENCO = {
         "base": "standing facing the viewer, laughing out loud, holding a blue toothbrush with white toothpaste foam around his mouth",
         "poses": {},
     },
+    # ---------------- Série "Cearense em Belém" (03/12/2026) — Parte 1 "O caldo amarelo"
+    # "fundo": "magenta" nas poses com coisa verde (jambu, folhas); "rostos" = variações da MESMA imagem (boca a/o/e, pisca, careta)
+    "cearense": {
+        "desc": ("a 24-year-old Brazilian young man from Ceará, warm light-brown skin, short wavy black hair, thick dark eyebrows, "
+                 "a friendly face with a light stubble, wearing a plain coral-red t-shirt, beige bermuda shorts and blue flip-flops"),
+        "base": "standing relaxed facing the viewer, both hands in his pockets, a slightly awkward shy smile, two small sweat drops on his temple from the heat",
+        "poses": {
+            "costas": "Same character seen exactly FROM BEHIND (back view): we see the back of his head, his back and his heels. Arms relaxed down.",
+            "confuso": "Same character facing the viewer, scratching the back of his head with one hand, one eyebrow raised and the other down, mouth twisted to the side, confused, mouth closed.",
+            "garrafa-boca": "Same character facing the viewer, holding with both hands an open transparent plastic soda bottle (PET, no label, no text) full of bright yellow liquid, the bottle lifted right in front of his open mouth about to drink, eyes wide open FROZEN in alarm, a blue sweat drop.",
+            "cheira": "Same character facing the viewer, holding the open transparent PET bottle of bright yellow liquid just under his nose with both hands, sniffing it carefully, eyes half closed, curious, mouth closed.",
+            "lembra": "Same character facing the viewer, holding the closed transparent PET bottle of bright yellow liquid against his chest, eyes wide open staring into the distance, a sudden memory, eyebrows up, mouth slightly open.",
+            "pia": "Same character seen FROM BEHIND at three-quarter (back view, his face turned a little to the left so we see his cheek), standing and holding the open PET bottle of bright yellow liquid upside down with one hand, about to pour it out downwards.",
+            "careta": "Same character facing the viewer, holding the PET bottle of bright yellow liquid upright again, a guilty grimace showing clenched teeth, eyebrows up, shoulders up, a blue sweat drop (caught doing something wrong).",
+            "tenso": "Same character facing the viewer, leaning slightly forward, holding his breath with puffed cheeks, eyes wide, a blue sweat drop, both fists tight near his chest, very tense.",
+            "alivio": "Same character facing the viewer, eyes closed, exhaling with relief, one hand on his chest, a small relieved smile.",
+            "sorri": "Same character facing the viewer, laughing warmly with a big open smile, eyes happy, one hand behind his head, proud and a little shy.",
+            "cuia": {"fundo": "magenta", "prompt": "Same character facing the viewer, holding with both hands at chest height a round brown gourd bowl (cuia) with steaming bright yellow broth and a few green leaves, looking down at it, eyebrows up, a blue sweat drop, nervous, mouth closed."},
+        },
+        "rostos": {"base": ["pisca"], "confuso": ["pisca"], "cheira": {"franze": "SAME image, same pose, same framing, pixel-aligned. Only change the FACE: nose wrinkled hard, eyes squeezed almost shut, mouth pulled down in disgust (a sour smell). Everything else identical."},
+                   "lembra": ["pisca"], "sorri": ["pisca"], "cuia": ["pisca"], "careta": ["pisca"]},
+    },
+    "avo": {
+        "desc": ("a 70-year-old Brazilian grandmother from Belém do Pará, short and plump, warm golden-brown skin, short curly silver-grey hair, "
+                 "small round glasses, small gold earrings, a bright yellow dress with a big orange and red flower print, a white apron, brown sandals, "
+                 "a very warm and lively face"),
+        "base": "standing facing the viewer, hands on her hips, a warm confident smile, mouth closed",
+        "poses": {
+            "costas": "Same character seen exactly FROM BEHIND (back view): the back of her silver curly hair, the apron bow on her back, her heels. Arms down.",
+            "sacola": "Same character facing the viewer, a woven straw market bag hanging on her left arm, adjusting its handle with the right hand, ready to go out, cheerful, mouth closed.",
+            "sai": "Same character walking away to the RIGHT, seen from behind at three-quarter, the straw market bag on her arm, turning her head back over her shoulder toward the viewer, index finger raised, talking with her mouth open.",
+            "ordem": "Same character facing the viewer, the straw market bag on her arm, index finger raised high giving an order, eyebrows up, a firm smile with the mouth closed.",
+            "volta": {"fundo": "magenta", "prompt": "Same character facing the viewer, the straw market bag on one arm and a bunch of fresh green jambu herbs (small round leaves with tiny yellow flower buds) in the other hand, just arrived from the market, smiling, mouth closed."},
+            "cheira": {"fundo": "magenta", "prompt": "Same character facing the viewer, holding the bunch of green jambu herbs, eyes closed, nose up sniffing the air with pleasure, mouth closed."},
+            "surpresa": "Same character facing the viewer, eyes wide open and shining behind her glasses, eyebrows high, both open hands raised near her cheeks, delighted surprise, mouth closed in a small smile.",
+            "entrega": {"fundo": "magenta", "prompt": "Same character facing the viewer, stretching both arms forward offering a round brown gourd bowl (cuia) with steaming bright yellow broth and green leaves, a kind proud smile, mouth closed."},
+            "desconfia": "Same character facing the viewer, arms crossed, one eyebrow raised high, lips pressed, head slightly tilted, waiting for an answer (she could be offended).",
+        },
+        "rostos": {"ordem": ["a", "o", "e", "pisca"], "surpresa": ["a", "o", "e", "pisca"], "desconfia": ["pisca"], "sacola": ["pisca"]},
+    },
+    "avo_ce": {
+        "desc": ("a 65-year-old Brazilian grandfather from the backlands of Ceará, thin and wiry, deeply sun-tanned brown skin, short white stubble beard, "
+                 "kind wrinkled eyes, a worn straw hat, a faded light-blue short-sleeve button shirt open over a white undershirt, rolled-up brown trousers, "
+                 "leather sandals"),
+        "base": "standing facing the viewer, wiping sweat from his forehead with his forearm, tired but kind smile",
+        "poses": {
+            "rodo": "Same character in SIDE VIEW facing LEFT, stirring with a long wooden paddle held with both hands, the paddle going down to the left (the oven is NOT drawn), concentrated, mouth closed.",
+            "grita": "Same character seen from a LOW ANGLE as if by a small child looking up at him, leaning down toward the viewer, pointing his index finger at the viewer, eyebrows down, serious warning face, mouth closed firmly.",
+        },
+        "rostos": {"grita": ["a", "o", "e", "pisca"]},
+    },
+    "bode": {
+        "desc": ("a cute cartoon goat from the Brazilian backlands, white fur with big brown patches, small curved horns, a little beard, "
+                 "big expressive eyes with white highlights"),
+        "base": "standing in SIDE VIEW facing LEFT, all four legs visible, head turned to look at the viewer, curious",
+        "poses": {
+            "cheira": "Same goat in SIDE VIEW facing LEFT, head lowered all the way down sniffing curiously at something on the ground (the ground is NOT drawn), tail up.",
+        },
+        "rostos": {},
+    },
+}
+
+# variações da MESMA imagem só mudando o rosto (a textura troca no mesmo lugar, sem pulo) — "expressão no rosto"
+ROSTOS = {
+    "a": "SAME image, same pose, same framing, pixel-aligned. Only change the MOUTH: wide open in an 'AH' talking shape, showing the tongue and the top teeth. Everything else identical.",
+    "o": "SAME image, same pose, same framing, pixel-aligned. Only change the MOUTH: a round open 'OH' shape. Everything else identical.",
+    "e": "SAME image, same pose, same framing, pixel-aligned. Only change the MOUTH: open sideways in an 'EH' shape showing the teeth. Everything else identical.",
+    "pisca": "SAME image, same pose, same framing, pixel-aligned. Only CLOSE BOTH EYES (a blink, curved closed lids). Everything else identical.",
+}
+
+# mãos em 1ª pessoa (olhos do personagem), no mesmo traço — geradas junto com o elenco pelo gerar_lote.py
+MAOS = {
+    "cearense": {
+        "pele": "warm light-brown skin, a short coral-red t-shirt sleeve",
+        "itens": {
+            "mao-garrafa": "First-person point of view: the viewer's own RIGHT hand and bare forearm coming from the bottom right corner, holding an open transparent plastic soda bottle (PET, no label, no text) full of bright yellow liquid, the open top of the bottle pointing up toward the top center of the image, as if about to drink from it. The bottle fills about 60% of the image height.",
+            "mao-fosforo": "First-person point of view: the viewer's own two hands at the bottom of the image: the left hand holds a small red matchbox, the right hand holds a wooden match just struck on its side, a small bright orange flame burning at the match tip, in the center of the image.",
+        },
+        "rostos": {"mao-fosforo": {"apagado": "SAME image, same hands, same framing, pixel-aligned. Only change the match: the flame just went OUT, the tip is blackened and a thin curl of grey smoke rises from it. Everything else identical."}},
+    },
 }
 
 
-def roda(pedido, nome):
+def pose_prompt(v):
+    """Pose pode ser texto ou {"prompt":..., "fundo": "magenta"} → (prompt, fundo)."""
+    return (v["prompt"], v.get("fundo", "verde")) if isinstance(v, dict) else (v, "verde")
+
+
+def com_fundo(prompt, fundo):
+    """Pede o fundo magenta (em vez do verde do ESTILO) quando o desenho tem coisa verde."""
+    if fundo == "magenta":
+        return prompt + " IMPORTANT: the background is solid flat pure MAGENTA #FF00FF everywhere (not green)."
+    return prompt
+
+
+def roda(pedido, nome, paralelo=5):
     d = AQUI / "_codex" / nome
     d.mkdir(parents=True, exist_ok=True)
     (d / "pedido.json").write_text(json.dumps(pedido, ensure_ascii=False, indent=1), encoding="utf-8")
-    subprocess.run([sys.executable, "-I", str(GERAR), str(d / "pedido.json"), "--saida", str(d)],
+    subprocess.run([sys.executable, "-I", str(GERAR), str(d / "pedido.json"), "--saida", str(d), "--paralelo", str(paralelo)],
                    env={**__import__("os").environ, "PYTHONUTF8": "1"}, timeout=3600)
     return d
 
 
-def tira_verde(arq, saida):
+def tira_verde(arq, saida, cor="verde"):
+    """Recorta o fundo chapado. cor="magenta" para desenhos com coisa verde (folhas, jambu, árvore)."""
     im = np.array(Image.open(arq).convert("RGBA")).astype(np.int16)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
-    excesso = g - np.maximum(r, b)
-    a = np.clip((150 - excesso) * (255 / 90), 0, 255)
-    # tira o verde que vaza na borda (despill)
-    g2 = np.where(excesso > 0, np.maximum(r, b) + excesso * 0.15, g)
-    im[..., 1] = g2
+    if cor == "magenta":
+        excesso = np.minimum(r, b) - g
+        a = np.clip((150 - excesso) * (255 / 90), 0, 255)
+        tira = np.where(excesso > 0, excesso * 0.85, 0)
+        im[..., 0] = r - tira
+        im[..., 2] = b - tira
+    else:
+        excesso = g - np.maximum(r, b)
+        a = np.clip((150 - excesso) * (255 / 90), 0, 255)
+        # tira o verde que vaza na borda (despill)
+        im[..., 1] = np.where(excesso > 0, np.maximum(r, b) + excesso * 0.15, g)
     im[..., 3] = a
     out = Image.fromarray(im.clip(0, 255).astype(np.uint8))
     caixa = out.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
@@ -159,11 +258,11 @@ def main():
     faltam = {k: v for k, v in cfg["poses"].items() if not (dest / f"{k}.png").exists()}
     if faltam:
         d = roda({"estilo": estilo, "formato": "9:16", "referencias": [str(base)],
-                  "cenas": [{"id": k, "prompt": v + " Keep EXACTLY the same character design, colors, outfit, proportions and drawing style as the attached reference."}
+                  "cenas": [{"id": k, "prompt": com_fundo(pose_prompt(v)[0], pose_prompt(v)[1]) + " Keep EXACTLY the same character design, colors, outfit, proportions and drawing style as the attached reference."}
                             for k, v in faltam.items()]}, f"{quem}-poses")
         for k in faltam:
             if (d / f"{k}.png").exists():
-                tira_verde(d / f"{k}.png", dest / f"{k}.png")
+                tira_verde(d / f"{k}.png", dest / f"{k}.png", pose_prompt(faltam[k])[1])
                 print("ok", k, flush=True)
             else:
                 print("FALHOU", k, flush=True)

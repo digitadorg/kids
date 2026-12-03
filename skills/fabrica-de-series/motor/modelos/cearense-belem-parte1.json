@@ -1,0 +1,736 @@
+{
+ "titulo": "Cearense em Belém — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "parte": "PARTE 1",
+ "ducking": 9,
+ "pan_min": 0.12,
+ "celular_anda": true,
+ "mov_forte": true,
+ "jcut": true,
+ "lista_fica": true,
+ "pausas": [
+  {
+   "depois_de": "tarde.",
+   "seg": 0.4
+  },
+  {
+   "depois_de": "suco.",
+   "seg": 0.5
+  },
+  {
+   "depois_de": "Mata.",
+   "seg": 1.0
+  },
+  {
+   "depois_de": "Apaga.",
+   "seg": 1.4
+  },
+  {
+   "depois_de": "avô.",
+   "vez": 2,
+   "seg": 0.5
+  }
+ ],
+ "cenas": [
+  {
+   "fala": "Belém. Quatro da tarde.",
+   "set": "belem",
+   "cam": "bl_chega",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "16:00",
+    "lugar": "BELÉM · PARÁ"
+   },
+   "chave": "Belém.",
+   "sons": [
+    "chuva_pinga"
+   ]
+  },
+  {
+   "fala": "Você é cearense.",
+   "set": "cozinha",
+   "cam": "cz_voce_frente",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "base",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "chave": "cearense."
+  },
+  {
+   "fala": "Na casa da avó dela.",
+   "set": "cozinha",
+   "cam": "cz_ombro_avo",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "costas",
+     "x": 0.55,
+     "z": -0.15
+    },
+    {
+     "q": "avo",
+     "spr": "sacola",
+     "x": -0.9,
+     "z": -0.75
+    }
+   ],
+   "chave": "avó"
+  },
+  {
+   "fala": "Ela sai gritando:",
+   "set": "cozinha",
+   "cam": "cz_avo_baixo",
+   "atores": [
+    {
+     "q": "avo",
+     "spr": "sai",
+     "x": -1.25,
+     "z": -0.2
+    }
+   ],
+   "chave": "gritando:",
+   "sons": [
+    "passos_chinelo"
+   ]
+  },
+  {
+   "fala": "Tucupi no fogo às quatro e vinte!",
+   "set": "cozinha",
+   "cam": "cz_avo_close",
+   "atores": [
+    {
+     "q": "avo",
+     "spr": "ordem",
+     "fala": true,
+     "x": -1.25,
+     "z": -0.2
+    }
+   ],
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "16:00",
+    "lugar": "BELÉM · PARÁ",
+    "alerta": "FOGO ÀS 16:20"
+   },
+   "chave": "Tucupi",
+   "sons": [
+    "porta_bate"
+   ]
+  },
+  {
+   "fala": "Você nem sabe o que é tucupi.",
+   "set": "cozinha",
+   "cam": "cz_voce_close",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "confuso",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "chave": "tucupi."
+  },
+  {
+   "fala": "Duas garrafas amarelas.",
+   "set": "cozinha",
+   "cam": "cz_ombro_geladeira",
+   "geladeira": "aberta",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "costas",
+     "x": 1.0,
+     "z": 0.12
+    }
+   ],
+   "chave": "amarelas.",
+   "sons": [
+    "geladeira_abre"
+   ]
+  },
+  {
+   "fala": "Uma é suco.",
+   "set": "cozinha",
+   "cam": "cz_garrafas",
+   "geladeira": "aberta",
+   "chave": "suco.",
+   "sons": [
+    "geladeira_zumbe"
+   ]
+  },
+  {
+   "fala": "Seu primeiro instinto: provar.",
+   "set": "cozinha",
+   "cam": "cz_pov",
+   "mao": {
+    "spr": "cearense/mao-garrafa",
+    "mov": "bebe"
+   },
+   "chave": "provar.",
+   "sons": [
+    "tampa_abre"
+   ]
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "cozinha",
+   "cam": "cz_voce_soco",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "garrafa-boca",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Cheira primeiro.",
+   "set": "cozinha",
+   "cam": "cz_voce_close",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "cheira",
+     "x": 0.55,
+     "z": -0.15,
+     "muda": [
+      {
+       "aos": 0.75,
+       "spr": "cheira-franze"
+      }
+     ]
+    }
+   ],
+   "chave": "Cheira",
+   "sons": [
+    "fungada"
+   ]
+  },
+  {
+   "fala": "Você conhece esse cheiro.",
+   "set": "cozinha",
+   "cam": "cz_voce_lento",
+   "luz": "vira_lembranca",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "lembra",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "chave": "cheiro."
+  },
+  {
+   "fala": "Ceará. Farinhada do seu avô.",
+   "set": "farinha",
+   "cam": "cf_longe",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "avo_ce",
+     "spr": "rodo",
+     "x": -0.45,
+     "z": -0.95
+    }
+   ],
+   "hud": {
+    "dia": "2010",
+    "hora": "07:00",
+    "lugar": "SERTÃO DO CEARÁ"
+   },
+   "chave": "Ceará.",
+   "sons": [
+    "rodo",
+    "fogo_lenha"
+   ]
+  },
+  {
+   "fala": "Da prensa, escorria isso.",
+   "set": "farinha",
+   "cam": "cf_prensa",
+   "luz": "lembranca",
+   "chave": "isso.",
+   "sons": [
+    "pingos_balde"
+   ]
+  },
+  {
+   "fala": "Manipueira.",
+   "set": "farinha",
+   "cam": "cf_balde",
+   "balde": true,
+   "luz": "lembranca",
+   "chave": "Manipueira.",
+   "sons": [
+    "pingos_balde"
+   ]
+  },
+  {
+   "fala": "Ele gritava: não deixa o bode beber!",
+   "set": "farinha",
+   "cam": "cf_avo_baixo",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "avo_ce",
+     "spr": "grita",
+     "fala": true,
+     "x": 0.1,
+     "z": -0.3
+    }
+   ],
+   "chave": "bode",
+   "sons": [
+    "bode"
+   ]
+  },
+  {
+   "fala": "Mata.",
+   "set": "farinha",
+   "cam": "cf_bode",
+   "luz": "lembranca",
+   "silencio": true,
+   "atores": [
+    {
+     "q": "bode",
+     "spr": "cheira",
+     "x": 0.75,
+     "z": -0.55
+    }
+   ],
+   "chave": "Mata.",
+   "chave_cor": "ver"
+  },
+  {
+   "fala": "O tucupi vem dela.",
+   "set": "cozinha",
+   "cam": "cz_pov",
+   "mao": {
+    "spr": "cearense/mao-garrafa",
+    "mov": "segura"
+   },
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "16:15",
+    "lugar": "BELÉM · PARÁ",
+    "alerta": "FOGO ÀS 16:20"
+   },
+   "chave": "tucupi",
+   "sons": [
+    "tampa_fecha"
+   ]
+  },
+  {
+   "fala": "Segundo instinto: jogar fora.",
+   "set": "cozinha",
+   "cam": "cz_pia",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "pia",
+     "x": 0.05,
+     "z": -1.2
+    }
+   ],
+   "chave": "fora.",
+   "sons": [
+    "torneira"
+   ]
+  },
+  {
+   "fala": "ERRADO de novo.",
+   "set": "cozinha",
+   "cam": "cz_voce_soco",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "careta",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "No sertão, vai pro chão.",
+   "set": "farinha",
+   "cam": "cf_chao",
+   "poca": true,
+   "atores": [
+    {
+     "q": "bode",
+     "spr": "base",
+     "x": 0.85,
+     "z": -0.1
+    }
+   ],
+   "hud": {
+    "dia": "2010",
+    "hora": "07:00",
+    "lugar": "SERTÃO DO CEARÁ"
+   },
+   "chave": "chão.",
+   "sons": [
+    "derrama_chao"
+   ]
+  },
+  {
+   "fala": "No Pará, vai pro fogo.",
+   "set": "cozinha",
+   "cam": "cz_panela_cima",
+   "panela": true,
+   "ferve": "forte",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "16:20",
+    "lugar": "BELÉM · PARÁ",
+    "alerta": "FOGO ÀS 16:20"
+   },
+   "chave": "fogo.",
+   "sons": [
+    "fervura"
+   ]
+  },
+  {
+   "fala": "Regra um: cru é veneno. Fervido é tempero.",
+   "set": "cozinha",
+   "cam": "cz_fogao",
+   "fogo": true,
+   "regra": {
+    "n": "REGRA Nº 1",
+    "t": "CRU É VENENO, FERVIDO É TEMPERO",
+    "sub": "O VENENO SAI NO VAPOR"
+   },
+   "lista": "TUCUPI EM CASA",
+   "lista_add": {
+    "t": "PROVAR CRU",
+    "ok": false
+   },
+   "chave": "tempero.",
+   "sons": [
+    "fervura"
+   ],
+   "sub": [
+    {
+     "aos": 2.6,
+     "cam": "cz_voce_frente",
+     "atores": [
+      {
+       "q": "cearense",
+       "spr": "alivio",
+       "x": 0.55,
+       "z": -0.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Quarenta minutos de fervura.",
+   "set": "cozinha",
+   "cam": "cz_relogio",
+   "relogio": "16:20",
+   "lista_add": {
+    "t": "JOGAR FORA",
+    "ok": false
+   },
+   "chave": "Quarenta",
+   "sons": [
+    "relogio"
+   ]
+  },
+  {
+   "fala": "Quatro e vinte. Fósforo.",
+   "set": "cozinha",
+   "cam": "cz_pov_fosforo",
+   "mao": {
+    "spr": "cearense/mao-fosforo",
+    "mov": "fosforo"
+   },
+   "lista_add": {
+    "t": "FERVER 40 MINUTOS",
+    "ok": true
+   },
+   "chave": "Fósforo.",
+   "sons": [
+    "fosforo"
+   ]
+  },
+  {
+   "fala": "Apaga.",
+   "set": "cozinha",
+   "cam": "cz_pov_fosforo",
+   "silencio": true,
+   "mao": {
+    "spr": "cearense/mao-fosforo",
+    "mov": "fosforo",
+    "muda": [
+     {
+      "aos": 0.12,
+      "spr": "cearense/mao-fosforo-apagado"
+     }
+    ]
+   },
+   "chave": "Apaga.",
+   "chave_cor": "ver",
+   "sons": [
+    "fosforo_apaga"
+   ],
+   "sub": [
+    {
+     "aos": 0.95,
+     "cam": "cz_voce_close",
+     "mao": null,
+     "atores": [
+      {
+       "q": "cearense",
+       "spr": "tenso",
+       "x": 0.55,
+       "z": -0.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Acende.",
+   "set": "cozinha",
+   "cam": "cz_chama",
+   "fogo": true,
+   "lista_add": {
+    "t": "BICHO E CRIANÇA LONGE",
+    "sub": "DO TUCUPI CRU",
+    "ok": true
+   },
+   "chave": "Acende.",
+   "sons": [
+    "fosforo",
+    "gas_acende"
+   ],
+   "sub": [
+    {
+     "aos": 0.75,
+     "cam": "cz_voce_frente",
+     "fogo": false,
+     "atores": [
+      {
+       "q": "cearense",
+       "spr": "alivio",
+       "x": 0.55,
+       "z": -0.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Cinco em ponto. A avó volta.",
+   "set": "cozinha",
+   "cam": "cz_relogio",
+   "relogio": "17:00",
+   "transicao": "escuro",
+   "ferve": true,
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "17:00",
+    "lugar": "BELÉM · PARÁ"
+   },
+   "chave": "volta.",
+   "sons": [
+    "relogio",
+    "passos_chinelo",
+    "sacola"
+   ],
+   "sub": [
+    {
+     "aos": 1.05,
+     "cam": "cz_avo_porta",
+     "atores": [
+      {
+       "q": "avo",
+       "spr": "volta",
+       "x": -1.25,
+       "z": -0.2,
+       "muda": [
+        {
+         "aos": 0.75,
+         "spr": "cheira"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Égua! Quem te ensinou?",
+   "set": "cozinha",
+   "cam": "cz_avo_close",
+   "ferve": true,
+   "atores": [
+    {
+     "q": "avo",
+     "spr": "surpresa",
+     "fala": true,
+     "x": -1.25,
+     "z": -0.2
+    }
+   ],
+   "chave": "Égua!"
+  },
+  {
+   "fala": "O bode do seu avô.",
+   "set": "cozinha",
+   "cam": "cz_voce_frente",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "sorri",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "chave": "bode",
+   "sons": [
+    "risada_homem"
+   ]
+  },
+  {
+   "fala": "Primeira cuia: com jambu.",
+   "set": "cozinha",
+   "cam": "cz_avo_entrega",
+   "atores": [
+    {
+     "q": "avo",
+     "spr": "entrega",
+     "x": -1.25,
+     "z": -0.2
+    }
+   ],
+   "chave": "jambu.",
+   "sons": [
+    "cuia"
+   ],
+   "sub": [
+    {
+     "aos": 1.0,
+     "cam": "cz_cuia",
+     "cuia": true,
+     "atores": []
+    }
+   ]
+  },
+  {
+   "fala": "Jambu treme a boca.",
+   "set": "cozinha",
+   "cam": "cz_voce_medio",
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "cuia",
+     "x": 0.55,
+     "z": -0.15
+    }
+   ],
+   "chave": "treme"
+  },
+  {
+   "fala": "Um: com jambu. A boca treme na frente de todos. Dois: sem jambu. A avó se ofende.",
+   "set": "cozinha",
+   "cam": "cz_voto",
+   "lista_fim": true,
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "costas",
+     "x": 0.55,
+     "z": -0.15
+    },
+    {
+     "q": "avo",
+     "spr": "desconfia",
+     "x": -0.7,
+     "z": -0.85
+    }
+   ],
+   "enquete": {
+    "titulo1": "COM OU",
+    "titulo2": "SEM JAMBU?",
+    "opcoes": [
+     {
+      "t": "COM JAMBU",
+      "sub": "A BOCA TREME NA FRENTE DE TODOS"
+     },
+     {
+      "t": "SEM JAMBU",
+      "sub": "A AVÓ PODE SE OFENDER"
+     }
+    ],
+    "palavras": [
+     "Um:",
+     "Dois:"
+    ]
+   },
+   "sub": [
+    {
+     "aos": 3.3,
+     "cam": "cz_voce_close",
+     "atores": [
+      {
+       "q": "cearense",
+       "spr": "cuia",
+       "x": 0.55,
+       "z": -0.15
+      }
+     ]
+    },
+    {
+     "aos": 5.6,
+     "cam": "cz_avo_close2",
+     "atores": [
+      {
+       "q": "avo",
+       "spr": "desconfia",
+       "x": -0.7,
+       "z": -0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Comenta 1 ou 2.",
+   "set": "cozinha",
+   "cam": "cz_voto2",
+   "enquete_fica": true,
+   "atores": [
+    {
+     "q": "cearense",
+     "spr": "costas",
+     "x": 0.55,
+     "z": -0.15
+    },
+    {
+     "q": "avo",
+     "spr": "desconfia",
+     "x": -0.7,
+     "z": -0.85
+    }
+   ],
+   "fim": {
+    "texto": "PARTE 2",
+    "sub": "SIGA PRA VER A PARTE 2"
+   },
+   "chave": "2."
+  }
+ ]
+}

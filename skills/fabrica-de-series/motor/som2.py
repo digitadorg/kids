@@ -77,6 +77,27 @@ def amb_corredor(d):
     return (s + grilo + tique).astype(np.float32)
 
 
+def amb_farinha(d):
+    """Casa de farinha no sertão: fogo de lenha estalando + vento seco + cigarras ao longe."""
+    n = int(d * SR); t = np.arange(n) / SR
+    fogo = fx("a:foley-fogo-lenha"); fogo = np.tile(fogo, n // max(1, len(fogo)) + 2)[:n] * 0.5 if len(fogo) > 100 else np.zeros(n, np.float32)
+    vento = pb(ruido(n), 400) * 0.18
+    cigarra = (np.sin(2 * np.pi * 5200 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 38 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.25 * t))).astype(np.float32) * 0.01
+    return (fogo + vento + cigarra).astype(np.float32)
+
+
+def amb_belem(d):
+    """Belém logo depois da chuva: gotas caindo das mangueiras, cidade ao longe, passarinhos."""
+    n = int(d * SR)
+    s = pb(ruido(n), 350) * 0.35
+    gotas = fx("f:liquidos/liquidos-065-liquid-water-drips-ambience-01.wav")
+    if len(gotas) > 100: s += np.tile(gotas, n // len(gotas) + 2)[:n] * 0.9
+    for i in rng.integers(0, max(1, n - 9000), int(d * 1.2)):
+        k = np.arange(int(rng.uniform(0.06, 0.14) * SR)); f = rng.uniform(2400, 3800)
+        s[i:i + len(k)] += np.sin(2 * np.pi * (f + 600 * np.sin(2 * np.pi * 12 * k / SR)) * k / SR) * env(len(k), 0.01, 0.03) * 0.07
+    return s.astype(np.float32)
+
+
 def musica_abafada(d):
     n = int(d * SR); t = np.arange(n) / SR; s = np.zeros(n, np.float32)
     bpm = 96; beat = 60 / bpm
@@ -152,7 +173,8 @@ def main():
 
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
-    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor}
+    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -161,7 +183,7 @@ def main():
         jc = 0.35 if rot.get("jcut", False) and i > 0 and cenas[i - 1]["set"] != c["set"] else 0.0
         a, b = int(max(0, c["ini"] - jc) * SR), int(c["t1"] * SR)
         amb = (cache["casa"] if c.get("hora") == "manha" else cache.get(c["set"], cache["igreja"]))[a:b]
-        poe(amb * env(len(amb), max(0.02, jc), 0.02), c["ini"] - jc, -8 if c["set"] not in ("igreja", "igreja_real") else -4)
+        poe(amb * env(len(amb), max(0.02, jc), 0.02), c["ini"] - jc, -8 if c["set"] not in ("igreja", "igreja_real", "belem", "farinha") else -4)
         if c["set"] == "corredor" and i < iPara and not c.get("tela"):
             m = musica[a:b]; poe(m * env(len(m), 0.02, 0.02), c["ini"], -6 if c.get("cam", "").startswith("porta") else -12)
         if c.get("luz") in ("lembranca", "vira_lembranca"):
@@ -258,6 +280,43 @@ def main():
             poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + (t1 - ini) * 0.45, -6)
         if c.get("cam") == "q_porta_fora" and "sentada-estende" in [a.get("spr") for a in c.get("atores", [])]:
             poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.0 * SR)], ini + 0.1, -10)
+    # ---- Cearense em Belém: som de cada objeto no tempo da ação
+    def corta(x, seg): n_ = min(len(x), int(seg * SR)); return x[:n_] * env(n_, 0.005, min(0.15, seg / 3))
+    for c in cenas:
+        ini, t1 = c["ini"], c["t1"]; dur = t1 - ini; sn = set(c.get("sons", []))
+        if "chuva_pinga" in sn:
+            for j in range(int(dur / 0.45)): poe(fx("f:liquidos/liquidos-064-liquid-water-dripping-single-01.wav"), ini + 0.2 + j * 0.45 + rng.uniform(0, 0.15), -10)
+        if "passos_chinelo" in sn: poe(fx("a:foley-chinelo"), ini + 0.05, -3)
+        if "porta_bate" in sn: poe(fx("f:foley/foley-128-door-small-bedroom-door-closing-mic-in-hallway.wav"), ini + dur * 0.7, -6)
+        if "geladeira_abre" in sn: poe(fx("a:foley-geladeira-abre"), ini + 0.05, 0)
+        if "geladeira_zumbe" in sn:
+            tt = np.arange(int(dur * SR)) / SR; h = (np.sin(2 * np.pi * 60 * tt) * 0.12 + np.sin(2 * np.pi * 120 * tt) * 0.05).astype(np.float32); poe(h * env(len(h), 0.05, 0.1), ini, -6)
+            poe(fx("f:foley/foley-026-bottles-rattle-glass-empty-01.wav"), ini + 0.15, -14)
+        if "tampa_abre" in sn: poe(fx("f:foley/foley-025-bottle-plastic-unscrew-open-01.wav"), ini + 0.2, -2)
+        if "tampa_fecha" in sn: poe(corta(fx("f:foley/foley-019-bottle-cap-screwing-on-glass-bottle-01.wav"), 1.2), ini + 0.25, -4)
+        if "fungada" in sn: poe(fx("a:foley-fungada"), ini + 0.1, 0)
+        if "rodo" in sn: poe(corta(fx("f:foley/foley-273-movement-wood-drag-through-dirt-01.wav"), dur), ini + 0.1, -8)
+        if "fogo_lenha" in sn: poe(corta(fx("a:foley-fogo-lenha"), dur), ini, -4)
+        if "pingos_balde" in sn:
+            for j in range(int(dur / 0.55) + 1): poe(fx("f:liquidos/liquidos-058-liquid-water-dripping-into-water-in-plastic-bu.wav")[: int(0.5 * SR)], ini + 0.15 + j * 0.55, -4)
+        if "bode" in sn:
+            wb = next((w for w in c["ws"] if w["w"].lower().startswith("bode")), None); poe(fx("a:foley-bode"), (wb["f"] + 0.05) if wb else ini + 1.5, -4)
+        if "torneira" in sn: poe(corta(fx("f:liquidos/liquidos-015-liquid-water-bottle-glass-liquid-soda-ice-pour.wav"), 0.9), ini + dur * 0.55, -4)
+        if "derrama_chao" in sn: poe(fx("f:liquidos/liquidos-078-liquid-water-liquid-splash-on-floor-01.wav"), ini + 0.1, -2)
+        if "fervura" in sn: poe(corta(fx("f:liquidos/liquidos-033-liquid-water-bubbling-in-metal-bowl-fast-long.wav"), dur), ini, -3)
+        if "relogio" in sn:
+            for j in range(int(dur) + 1): poe(tique_relogio(), ini + 0.25 + j, -2)
+        if "fosforo" in sn: poe(fx("a:foley-fosforo"), ini + (0.05 if "gas_acende" in sn else dur * 0.55), 0)
+        if "fosforo_apaga" in sn:
+            k_ = int(0.35 * SR); pf = pb(pa(ruido(k_), 300), 2500) * np.exp(-np.arange(k_) / (0.08 * SR)) * 0.4; poe(pf.astype(np.float32), ini + 0.12, -2)
+        if "gas_acende" in sn: poe(fx("a:foley-gas-acende"), ini + 0.25, 0)
+        if "sacola" in sn: poe(fx("f:foley/foley-174-hay-straw-movement-pushed-01.wav"), ini + 1.2, -6)
+        if "risada_homem" in sn: poe(fx("a:foley-risada-homem"), ini + 0.2, -4)
+        if "cuia" in sn: poe(corta(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav"), 0.7), ini + 0.3, -8)
+        for sb in c.get("sub", []):
+            if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)
+        if c.get("fogo") or c.get("ferve"):  # fervura baixinha sempre que a panela está no fogo
+            if "fervura" not in sn: poe(corta(fx("f:liquidos/liquidos-033-liquid-water-bubbling-in-metal-bowl-fast-long.wav"), dur), ini, -12)
     # banda do louvor: toca nos planos de louvor/festa da igreja (some no silêncio e na lembrança), com entrada e saída suaves
     if any(c.get("luz_culto") in ("louvor", "festa") for c in cenas):
         mus = fx("a:foley-louvor-banda"); mus = np.tile(mus, N // max(1, len(mus)) + 2)[:N]

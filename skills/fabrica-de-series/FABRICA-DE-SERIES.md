@@ -10,6 +10,7 @@
 | Domingo · Parte 2 (46 s) | `videos/s3-b-domingo-p2` | **o melhor**: quarto pintado pelo Codex, corte a cada 2,01 s, painel VOCÊ ESCOLHEU, silêncio com relógio, abraço |
 | Domingo · Parte 3 (1:32) | `videos/s3-b-domingo-p3` | escolha 2, líder também riu, mãe passa o celular, coral de 2014 (plantar e pagar), 47 planos |
 | A pia · Parte 1 (1:06) | `videos/s3-a-pia-v3` | 28 planos, marido entrando andando, POV, versículo narrado inteiro |
+| Cearense em Belém · Parte 1 (1:16) | `videos/s4-tucupi-p1` | **padrão atual (seção 9)**: estilo P2/P3 + boca/piscar/troca de expressão + câmera vindo de longe, de cima, de baixo, 1ª/2ª/3ª pessoa |
 Comparar tudo lado a lado: `videos/comparar.html` (servidor "comparar-videos" do `.claude/launch.json`).
 Referências externas medidas quadro a quadro: Day 23 (`TITI-AI/referencias/day23-ig-*`) e "Your Trainer Arc" (`referencias/yt-*`).
 
@@ -66,12 +67,24 @@ Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo d
 
 ## 8. Campos do roteiro (motor cena2)
 `set` (casa/corredor/igreja/quarto) · `cam` (ver CAMS no cena2.js) · `atores: [{q, spr, x, z, anda:{de,para}, fala}]` · `tela` (celular na mão) · `acao` (porta_abre, chave, vibra, quase_bate + `bate`, macaneta, musica_para) · `pes` · `sub` · `pausas` · `escolha` · `regras_anteriores` · `parte` · `capa` · `hud` · `timer` · `lista`/`lista_add` · `carimbo` · `regra` · `versiculo` · `enquete`/`enquete_fica` · `fim` · `produto` · `luz` · `porta_aberta` · `silencio` · `chave` (palavra colorida).
+Novos no Cearense em Belém: ator `muda` (troca de expressão) · `mao` (mão em 1ª pessoa) · `chave_cor: "ver"` · `hud.alerta` (linha vermelha fixa no HUD) · cozinha: `geladeira: "aberta"`, `panela`, `cuia`, `fogo` (+`fogo_aos`), `ferve` (true/"forte"), `relogio: "16:20"` · farinha: `balde`, `poca` · `sons`: chuva_pinga, passos_chinelo, porta_bate, geladeira_abre, geladeira_zumbe, tampa_abre/fecha, fungada, rodo, fogo_lenha, pingos_balde, bode, torneira, derrama_chao, fervura, relogio, fosforo, fosforo_apaga, gas_acende, sacola, risada_homem, cuia.
 Novos na Parte 3: `relogio_min` (minuto do relógio do quarto) · `lista_fica` (lista ✓/✗ continua depois da regra) · `ducking` (dB que o fundo desce quando a narradora fala; 9 na P3) · `pan_min` (câmera sempre anda de lado; 0.12) · `celular_anda` (celular na mão aproxima e desliza) · `brilho` no ator (tira estouro do bloom) · `pausas[].vez` (palavra repetida na fala).
 Duração: ~11 letras/s de voz. Para 1:30–2:00, escrever ~1.050–1.300 letras (a P3 tem 1.070 letras = 1:32).
 Lições acumuladas: `maquina/LICOES.md`. Técnica medida: `maquina/TECNICA-DAY23.md`.
 
 
-## 9. Nível 2 (03/12/2026): boneco articulado + mundo hiper-realista (teste em `videos/_teste-igreja`)
+## 9. PADRÃO ATUAL (autor, 03/12/2026): estilo P2/P3 + rosto que mexe + ângulos da P4
+Depois da Domingo P4 o autor decidiu: **voltar ao estilo da P2/P3** (cenário pintado pelo Codex, personagem = desenho do Codex) e só somar
+(1) **expressão no rosto** e (2) **variedade de ângulos/câmera**. Mundo hiper-realista e boneco articulado de corpo inteiro (seção 10) ficam de fora.
+Primeiro episódio nesse padrão: **Cearense em Belém · Parte 1** (`videos/s4-tucupi-p1`, nicho curiosidade regional, sem versículo e sem produto).
+- **Elenco inteiro num lote só:** `python -I motor3d/elenco/gerar_lote.py <quem1> <quem2> ...` (3 rodadas do Codex: bases → poses + mãos em 1ª pessoa → ROSTOS).
+  Personagem novo = entrada em `ELENCO` (`gerar_elenco.py`) com `"rostos": {"<pose>": ["a","o","e","pisca"]}` e, se a pose tem coisa verde (folha, jambu), `{"fundo": "magenta", "prompt": ...}`. Mãos em `MAOS`.
+- **Rosto no motor (sozinho, sem campo novo):** `<pose>-pisca` = pisca a cada ~3,6 s; `<pose>-a/-o/-e` + `"fala": true` = a boca segue a vogal de cada palavra da narradora (fecha entre palavras); `"muda": [{"aos": 0.75, "spr": "cheira-franze"}]` (ou `"palavra": "x"`) = troca de expressão SEM corte, com um "assentar".
+- **Cenários de vários lugares juntos:** `python -I motor3d/elenco/gerar_cenario.py <set1> <set2> ... --paralelo 3` (cada set tem `"luz"` própria; objeto com verde usa `"fundo": "magenta"`).
+- **Ângulos:** de longe vindo e aparecendo (set exterior com fundo pintado + árvores recortadas em camadas; câmera com `alvoDe`, `ordem: true`, `sem_afasta: true`, `curva: "sai"`), de cima (`objCima`: panela/cuia/balde deitados, só aparecem no plano de cima), de baixo, 1ª pessoa (`"mao": {"spr": "cearense/mao-garrafa", "mov": "bebe"|"segura"|"fosforo"}`), 2ª pessoa (de frente pro "você"), 3ª pessoa (por cima do ombro: desenho `costas` na frente).
+- **Voz mais apertada sem regravar:** `python -I motor3d/aperta_voz.py videos/<slug> --max 0.28 --tempo 1.04` (encurta os respiros de ~0,5 s da ElevenLabs) e DEPOIS `pausa_voz.py`.
+
+## 10. Nível 2 (03/12/2026): boneco articulado + mundo hiper-realista (teste em `videos/_teste-igreja`) — NÃO é o padrão
 - **Boneco articulado:** `python -I motor3d/elenco/gerar_rig.py <quem>` (Codex: pose A + boca a/o/e + pisca + sorri + tenso + costas) → `python -I motor3d/elenco/rig_prep.py <quem> --ver` (juntas + partes; conferir `rig/_juntas.jpg`). No roteiro: `{"q":"lucas16","rig":true,"acao":"canta","canta":true,"expr":"sorri","fala":true,"y":0.6}`. Ações em `motor3d/boneco.js` (ACOES). Já prontos: lucas16, diego.
 - **Igreja hiper-realista:** set `igreja_real` (módulo do Codex em `motor3d/mundo/`), câmeras `ig_*` (cima, baixo, lado, panorâmica/grua, 1ª pessoa = olhos do Lucas, 2ª = olhos da mãe, 3ª = por cima do ombro, closes), `luz_culto` (entrada/louvor/silencio/festa), `telao: "letra"` + `"letra": [...]`, `"plateia": {"ocupacao": 0.72}`, `plateia_ri`. Fotos das câmeras: `node motor3d/mundo/fotos.js`.
 - **Cortes naturais:** `"transicao": "chicote"` | `"escuro"`; `"jcut": true` no som.
