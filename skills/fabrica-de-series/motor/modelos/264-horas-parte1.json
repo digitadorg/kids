@@ -1,0 +1,588 @@
+{
+ "titulo": "264 horas acordado — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "parte": "PARTE 1",
+ "ducking": 9,
+ "pan_min": 0.16,
+ "mov_forte": true,
+ "jcut": true,
+ "lista_fica": true,
+ "pausas": [
+  {
+   "depois_de": "manhã.",
+   "seg": 0.3
+  },
+  {
+   "depois_de": "tudo.",
+   "seg": 0.4
+  },
+  {
+   "depois_de": "segundinho.",
+   "seg": 0.6
+  },
+  {
+   "depois_de": "gente.",
+   "seg": 0.6
+  },
+  {
+   "depois_de": "cinco.",
+   "seg": 1.8
+  }
+ ],
+ "cenas": [
+  {
+   "fala": "Dia onze. Três da manhã.",
+   "set": "rua",
+   "cam": "ru_chega",
+   "hud": {
+    "dia": "DIA 11",
+    "hora": "03:00",
+    "lugar": "SAN DIEGO · 1964",
+    "alerta": "252 H ACORDADO"
+   },
+   "chave": "onze.",
+   "sons": [
+    "noite"
+   ]
+  },
+  {
+   "fala": "Você tem dezessete anos.",
+   "set": "lab",
+   "cam": "lb_voce_frente",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "base",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "dezessete"
+  },
+  {
+   "fala": "E não dorme há duzentas e cinquenta e duas horas.",
+   "set": "lab",
+   "cam": "lb_ombro_cientista",
+   "atores": [
+    {
+     "q": "cientista",
+     "spr": "costas",
+     "x": -0.35,
+     "z": 0.55
+    },
+    {
+     "q": "voce17",
+     "spr": "base",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "horas.",
+   "sons": [
+    "lapis"
+   ]
+  },
+  {
+   "fala": "Faltam doze pro recorde mundial.",
+   "set": "lab",
+   "cam": "lb_relogio",
+   "relogio": "03:00",
+   "hud": {
+    "dia": "DIA 11",
+    "hora": "03:00",
+    "lugar": "SAN DIEGO · 1964",
+    "alerta": "RECORDE EM 12 H"
+   },
+   "chave": "recorde",
+   "sons": [
+    "relogio"
+   ]
+  },
+  {
+   "fala": "Se dormir, perde tudo.",
+   "set": "lab",
+   "cam": "lb_voce_close",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "tenso",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "tudo.",
+   "chave_cor": "ver"
+  },
+  {
+   "fala": "Seu primeiro instinto: fechar o olho. Só um segundinho.",
+   "set": "lab",
+   "cam": "lb_voce_lento",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "cochila",
+     "x": 0.3,
+     "z": -0.2,
+     "muda": [
+      {
+       "palavra": "segundinho",
+       "spr": "cochila-fecha"
+      }
+     ]
+    }
+   ],
+   "chave": "segundinho.",
+   "sub": [
+    {
+     "aos": 2.3,
+     "cam": "lb_voce_close",
+     "atores": [
+      {
+       "q": "voce17",
+       "spr": "cochila",
+       "x": 0.3,
+       "z": -0.2,
+       "muda": [
+        {
+         "palavra": "segundinho",
+         "spr": "cochila-fecha"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "lab",
+   "cam": "lb_voce_soco",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "susto",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Seu cérebro dorme sozinho.",
+   "set": "lab",
+   "cam": "lb_pov",
+   "microssono": true,
+   "chave": "sozinho.",
+   "sons": [
+    "microssono"
+   ]
+  },
+  {
+   "fala": "De olho aberto.",
+   "set": "lab",
+   "cam": "lb_voce_close",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "vazio",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "aberto."
+  },
+  {
+   "fala": "Microssono.",
+   "set": "lab",
+   "cam": "lb_voce_cima",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "vazio",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "Microssono."
+  },
+  {
+   "fala": "Dia quatro. Foi lá que começou.",
+   "set": "rua",
+   "cam": "ru_longe",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "homem_placa",
+     "spr": "base",
+     "x": 1.2,
+     "z": 0.8
+    }
+   ],
+   "hud": {
+    "dia": "DIA 4",
+    "hora": "02:40",
+    "lugar": "SAN DIEGO · 1964"
+   },
+   "chave": "quatro.",
+   "sons": [
+    "noite"
+   ]
+  },
+  {
+   "fala": "A placa da esquina virou gente.",
+   "set": "rua",
+   "cam": "ru_placa",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "homem_placa",
+     "spr": "base",
+     "x": 1.2,
+     "z": 0.8,
+     "muda": [
+      {
+       "palavra": "virou",
+       "spr": "base-vivo"
+      }
+     ]
+    }
+   ],
+   "chave": "gente.",
+   "chave_cor": "ver",
+   "sons": [
+    "placa_viva"
+   ]
+  },
+  {
+   "fala": "Andou atrás de você.",
+   "set": "rua",
+   "cam": "ru_baixo",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "olha-tras",
+     "x": 0.2,
+     "z": 2.4
+    },
+    {
+     "q": "homem_placa",
+     "anda": {
+      "de": [
+       2.7,
+       0.1
+      ],
+      "para": [
+       1.1,
+       1.5
+      ]
+     }
+    }
+   ],
+   "chave": "você.",
+   "sons": [
+    "passos_metal"
+   ]
+  },
+  {
+   "fala": "Você jurava que era um jogador famoso.",
+   "set": "rua",
+   "cam": "ru_jogador",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "jogador",
+     "x": 0.2,
+     "z": 2.4
+    }
+   ],
+   "chave": "famoso.",
+   "sons": [
+    "torcida"
+   ]
+  },
+  {
+   "fala": "Regra um: o cérebro dorme sem pedir licença.",
+   "set": "lab",
+   "cam": "lb_voce_frente",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "cochila",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "hud": {
+    "dia": "DIA 11",
+    "hora": "03:05",
+    "lugar": "SAN DIEGO · 1964",
+    "alerta": "RECORDE EM 12 H"
+   },
+   "regra": {
+    "n": "REGRA Nº 1",
+    "t": "O CÉREBRO DORME SEM PEDIR LICENÇA",
+    "sub": "MICROSSONO: SEGUNDOS DORMINDO DE OLHO ABERTO"
+   },
+   "lista": "SONO NO LIMITE",
+   "lista_add": {
+    "t": "SÓ UM SEGUNDINHO",
+    "ok": false
+   },
+   "chave": "licença.",
+   "sub": [
+    {
+     "aos": 2.6,
+     "cam": "lb_fliperama",
+     "atores": []
+    }
+   ]
+  },
+  {
+   "fala": "O cientista pede: conta de sete em sete.",
+   "set": "lab",
+   "cam": "lb_cientista_baixo",
+   "atores": [
+    {
+     "q": "cientista",
+     "spr": "fala",
+     "fala": true,
+     "x": -0.8,
+     "z": -0.6
+    }
+   ],
+   "lista_add": {
+    "t": "DIRIGIR COM SONO",
+    "sub": "MICROSSONO NO VOLANTE",
+    "ok": false
+   },
+   "chave": "sete.",
+   "sub": [
+    {
+     "aos": 1.7,
+     "cam": "lb_cientista_close",
+     "atores": [
+      {
+       "q": "cientista",
+       "spr": "fala",
+       "fala": true,
+       "x": -0.8,
+       "z": -0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Cem. Noventa e três. Oitenta e seis.",
+   "set": "lab",
+   "cam": "lb_voce_close",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "conta",
+     "fala": true,
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "Cem.",
+   "sub": [
+    {
+     "aos": 1.7,
+     "cam": "lb_voce_frente",
+     "atores": [
+      {
+       "q": "voce17",
+       "spr": "conta",
+       "x": 0.3,
+       "z": -0.2,
+       "fala": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Setenta e nove. Setenta e dois. Sessenta e cinco.",
+   "set": "lab",
+   "cam": "lb_ombro_cientista",
+   "silencio": true,
+   "atores": [
+    {
+     "q": "cientista",
+     "spr": "costas",
+     "x": -0.35,
+     "z": 0.55
+    },
+    {
+     "q": "voce17",
+     "spr": "conta",
+     "fala": true,
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "chave": "cinco.",
+   "sons": [
+    "relogio"
+   ],
+   "sub": [
+    {
+     "aos": 2.2,
+     "cam": "lb_cientista_close",
+     "atores": [
+      {
+       "q": "cientista",
+       "spr": "anota",
+       "x": -0.8,
+       "z": -0.6
+      }
+     ]
+    },
+    {
+     "aos": 3.4,
+     "cam": "lb_relogio",
+     "atores": []
+    }
+   ]
+  },
+  {
+   "fala": "Você esqueceu o que estava fazendo.",
+   "set": "lab",
+   "cam": "lb_voce_cima",
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "vazio",
+     "x": 0.3,
+     "z": -0.2
+    }
+   ],
+   "lista_add": {
+    "t": "SONO NO VOLANTE? PARA",
+    "sub": "E DORME",
+    "ok": true
+   },
+   "chave": "esqueceu"
+  },
+  {
+   "fala": "Doze horas.",
+   "set": "lab",
+   "cam": "lb_relogio",
+   "relogio": "03:06",
+   "lista_add": {
+    "t": "DORMIR 7 HORAS OU MAIS",
+    "sub": "ADULTO",
+    "ok": true
+   },
+   "chave": "Doze",
+   "sons": [
+    "relogio"
+   ]
+  },
+  {
+   "fala": "Um: aguenta até o recorde. Seu cérebro pode desligar. Dois: dorme agora. Perde por doze horas.",
+   "set": "lab",
+   "cam": "lb_voto",
+   "lista_fim": true,
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "costas",
+     "x": 0.3,
+     "z": -0.2
+    },
+    {
+     "q": "cientista",
+     "spr": "base",
+     "x": -0.8,
+     "z": -0.6
+    }
+   ],
+   "enquete": {
+    "titulo1": "AGUENTA OU",
+    "titulo2": "DORME AGORA?",
+    "opcoes": [
+     {
+      "t": "AGUENTA ATÉ O RECORDE",
+      "sub": "O CÉREBRO PODE DESLIGAR"
+     },
+     {
+      "t": "DORME AGORA",
+      "sub": "PERDE O RECORDE POR 12 HORAS"
+     }
+    ],
+    "palavras": [
+     "Um:",
+     "Dois:"
+    ]
+   },
+   "sub": [
+    {
+     "aos": 1.6,
+     "cam": "lb_voce_soco",
+     "atores": [
+      {
+       "q": "voce17",
+       "spr": "cochila",
+       "x": 0.3,
+       "z": -0.2
+      }
+     ]
+    },
+    {
+     "aos": 3.2,
+     "cam": "lb_voce_close",
+     "atores": [
+      {
+       "q": "voce17",
+       "spr": "cochila",
+       "x": 0.3,
+       "z": -0.2
+      }
+     ]
+    },
+    {
+     "aos": 5.4,
+     "cam": "lb_cientista_close",
+     "atores": [
+      {
+       "q": "cientista",
+       "spr": "anota",
+       "x": -0.8,
+       "z": -0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Comenta 1 ou 2.",
+   "set": "lab",
+   "cam": "lb_voto2",
+   "enquete_fica": true,
+   "atores": [
+    {
+     "q": "voce17",
+     "spr": "costas",
+     "x": 0.3,
+     "z": -0.2
+    },
+    {
+     "q": "cientista",
+     "spr": "base",
+     "x": -0.8,
+     "z": -0.6
+    }
+   ],
+   "fim": {
+    "texto": "PARTE 2",
+    "sub": "SIGA PRA VER A PARTE 2"
+   },
+   "chave": "2."
+  }
+ ]
+}

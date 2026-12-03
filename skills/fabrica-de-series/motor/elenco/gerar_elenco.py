@@ -175,6 +175,47 @@ ELENCO = {
         },
         "rostos": {},
     },
+    # ---------------- Série "264 horas acordado" (03/12/2026) — traços ICÔNICOS (silhueta que se reconhece de longe)
+    "voce17": {
+        "desc": ("an invented 17-year-old teenage boy in 1964 with an ICONIC look: hair standing straight up in wild spikes as if electrified, "
+                 "huge round bloodshot eyes with enormous dark PURPLE bags under them, pale skin with freckles, a bright yellow-and-black horizontally "
+                 "striped sweater, rolled-up blue jeans, red sneakers, one sock fallen down; thin and gangly"),
+        "base": "standing facing the viewer, shoulders slumped, a tired wobbly smile, mouth closed, swaying slightly",
+        "poses": {
+            "costas": "Same character seen exactly FROM BEHIND (back view): the spiky hair, the striped sweater on his back, his heels. Arms down.",
+            "tenso": "Same character facing the viewer, fists clenched near his chest, eyes forced wide open, teeth gritted, a blue sweat drop, fighting to stay awake, mouth closed.",
+            "cochila": "Same character facing the viewer, head drooping to one side, eyelids HALF closed and heavy, arms hanging limp, about to fall asleep standing, mouth slightly open.",
+            "susto": "Same character facing the viewer jolting awake in shock: eyes popping wide open, hair even more spiked, arms flung out, small shock lines around his head, mouth open in a gasp.",
+            "vazio": "Same character facing the viewer with a totally blank empty stare: eyes wide open but unfocused and glassy, tiny pupils, mouth hanging slightly open, arms limp.",
+            "conta": "Same character facing the viewer, holding up one hand counting on his fingers, concentrating hard, eyebrows tense, mouth closed.",
+            "olha-tras": "Same character seen from behind at three-quarter, turning his head back over his shoulder toward the viewer with terrified wide eyes, mouth open.",
+            "jogador": "Same character in an imaginary American football pose: holding a brown football high in one hand, the other fist raised, chest out, a crazy proud triumphant grin, eyes shining (a delusion of being a famous player).",
+        },
+        "rostos": {"base": ["pisca"], "tenso": ["pisca"], "conta": ["a", "o", "e", "pisca"],
+                   "cochila": {"fecha": "SAME image, same pose, same framing, pixel-aligned. Only change the eyes: now FULLY CLOSED, asleep. Everything else identical."}},
+    },
+    "cientista": {
+        "desc": ("an invented 1960s sleep scientist with an ICONIC look: very tall and thin, a huge oversized white lab coat, giant perfectly round "
+                 "glasses that shine with white reflections, a tall swoosh of grey hair, a bow tie, a big silver stopwatch hanging from his neck, "
+                 "holding a wooden clipboard"),
+        "base": "standing facing the viewer, holding the clipboard against his chest, serious calm face, mouth closed",
+        "poses": {
+            "fala": "Same character facing the viewer, pointing a pencil at the viewer, eyebrows up, giving an instruction, mouth closed.",
+            "anota": "Same character facing the viewer, looking down writing on the clipboard with a pencil, concentrated, worried eyebrows, mouth closed.",
+            "costas": "Same character seen exactly FROM BEHIND (back view): the tall grey hair, the back of the big white lab coat. Arms down.",
+        },
+        "rostos": {"fala": ["a", "o", "e", "pisca"], "anota": ["pisca"]},
+    },
+    "homem_placa": {
+        "desc": ("an ICONIC creepy-cute street sign creature: a bright yellow diamond-shaped pedestrian-crossing street sign (with a black walking "
+                 "person pictogram, NO letters, NO text) on a tall thin grey metal pole"),
+        "base": "just the street sign standing still on its pole, a normal object, no face, no arms",
+        "poses": {
+            "anda-1": "The SAME street sign but ALIVE: the black pictogram turned into a face with two big glowing white eyes and a thin smile, two long thin grey metal arms, the pole split into two long thin legs, walking to the LEFT, left leg forward, creepy and funny.",
+            "anda-2": "The SAME living street sign creature (glowing white eyes, thin smile, long thin metal arms and legs) walking to the LEFT, legs passing each other (contact pose).",
+        },
+        "rostos": {"base": {"vivo": "SAME image, same framing, pixel-aligned. Now the sign is ALIVE: two big glowing white eyes and a thin creepy smile appear on the yellow sign, and two long thin grey metal arms come out of the sides waving. Everything else identical."}},
+    },
 }
 
 # variações da MESMA imagem só mudando o rosto (a textura troca no mesmo lugar, sem pulo) — "expressão no rosto"

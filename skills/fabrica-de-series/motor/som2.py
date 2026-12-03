@@ -174,7 +174,7 @@ def main():
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
     AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
-           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem}
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -313,6 +313,14 @@ def main():
         if "sacola" in sn: poe(fx("f:foley/foley-174-hay-straw-movement-pushed-01.wav"), ini + 1.2, -6)
         if "risada_homem" in sn: poe(fx("a:foley-risada-homem"), ini + 0.2, -4)
         if "cuia" in sn: poe(corta(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav"), 0.7), ini + 0.3, -8)
+        # ---- 264 horas acordado
+        if "lapis" in sn: poe(corta(fx("f:aleatorios/aleatorios-042-lapis.mp3"), dur), ini + 0.2, -6)
+        if "microssono" in sn: poe(corta(carrega(E / "drone-suspense/drone-swell-suspense-01.wav"), dur), ini, -6)
+        if "placa_viva" in sn:
+            wv = next((w for w in c["ws"] if w["w"].lower().startswith("virou")), None); poe(fx("f:foley/foley-233-metal-scrape-on-wood-squeak-01.wav"), (wv["i"] if wv else ini + 0.8), -2)
+        if "passos_metal" in sn:
+            for j in range(int(dur / 0.42) + 1): poe(fx("f:foley/foley-210-metal-pieces-plastic-tub-metal-rattles-single.wav")[: int(0.4 * SR)], ini + 0.1 + j * 0.42, -4)
+        if "torcida" in sn: x = pb(fx("f:aleatorios/aleatorios-039-gritos-estadio.mp3"), 1800); poe(corta(x, dur), ini + 0.1, -6)
         for sb in c.get("sub", []):
             if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)
         if c.get("fogo") or c.get("ferve"):  # fervura baixinha sempre que a panela está no fogo

@@ -66,8 +66,33 @@ SETS = {
             {"id": "ceu-cidade", "formato": "16:9", "prompt": "Wide panoramic painting of the city of Belém do Pará, Brazil, in the late afternoon right after a tropical rain: dramatic sky with breaking dark rain clouds and golden sun rays, huge round green mango trees lining the streets, colorful old colonial houses with terracotta roofs and Portuguese tiles, a few modern apartment towers in the distance, the wide brown river bay shining on the horizon, wet streets reflecting the light. No people, no text."},
         ],
         "objetos": [
-            {"id": "casa", "prompt": "The front of a small single-storey old house in Belém do Pará: walls painted pale pink, white window frames, a band of blue-and-white Portuguese tiles at the bottom, a dark wooden front door, a window with open wooden shutters and warm yellow light inside, a terracotta roof edge, a wet sidewalk strip at the bottom with a small puddle. Front view. Object only."},
+            {"id": "casa", "fundo": "magenta", "prompt": "The front of a small single-storey old house in Belém do Pará: walls painted pale pink, white window frames, a band of blue-and-white Portuguese tiles at the bottom, a dark wooden front door, a window with open wooden shutters and warm yellow light inside, a terracotta roof edge, a wet sidewalk strip at the bottom with a small puddle. Front view. Object only."},
             {"id": "mangueira", "fundo": "magenta", "prompt": "A huge old mango tree with a dense round dark-green crown full of leaves and a few hanging green-and-red mangoes, a thick twisted trunk, wet leaves shining. Object only."},
+        ],
+    },
+    # ---------------- Série "264 horas acordado" (03/12/2026)
+    "lab_1964": {
+        "luz": "night, cold blue moonlight from the window mixed with warm yellow desk-lamp light and colorful glow from a pinball machine",
+        "texturas": [
+            {"id": "parede-fundo", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the back wall of a small improvised 1964 sleep-experiment room in a family house at night: pale green-grey painted wall, a big blackboard with chalk drawings of wavy brain-wave lines and a crescent moon doodle (no letters, no numbers), a pegboard with cables and an old reel-to-reel tape recorder on a shelf, a few retro science posters with abstract atom drawings (no text), a calendar grid with many days crossed out in red (no numbers). The wall fills the ENTIRE image edge to edge: no floor, no ceiling."},
+            {"id": "parede-lado", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the side wall of the same 1964 room at night: pale green-grey wall with a window in the center showing a dark blue night sky, palm tree silhouettes and the distant lights of a small 1960s American coastal city, half-open venetian blinds, a dusty radio on a small shelf. The wall fills the ENTIRE image edge to edge: no floor, no ceiling."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of a 1960s black-and-white checkered linoleum floor, slightly worn, a few crumpled paper balls and a fallen pencil. Flat texture, fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "fliperama", "fundo": "magenta", "prompt": "A 1960s pinball machine seen from the front three-quarter view, glowing colorful lights on the backglass with abstract stars and rockets (no text, no numbers), chrome legs. Object only."},
+            {"id": "relogio", "prompt": "A round 1960s school wall clock with a black frame, seen exactly from the front, the numbers 1 to 12 on a white face, NO clock hands at all. Object only."},
+            {"id": "mesa", "fundo": "magenta", "prompt": "A metal 1960s desk seen from the front, with a glowing green-shaded desk lamp, a pile of papers, three empty coffee mugs, an old telephone and a box of electronic equipment with knobs and dials. Object only."},
+        ],
+    },
+    "rua_1964": {
+        "luz": "deep blue night at 3 a.m., foggy, a single warm street lamp, mysterious and a little creepy",
+        "texturas": [
+            {"id": "ceu-cidade", "formato": "16:9", "prompt": "Wide panoramic painting of an empty street in a small 1960s Southern California coastal city at 3 a.m.: tall palm trees, small houses with dark windows, a closed diner with an unlit sign shape (no letters), two rounded 1960s cars parked, wet asphalt, low fog, a starry dark blue sky with a thin moon, the dark ocean far away. No people, no text."},
+        ],
+        "objetos": [
+            {"id": "casa", "fundo": "magenta", "prompt": "The front of a small 1960s California suburban house at night: pastel walls, a flat roof, a big front window with warm yellow light inside and the silhouette of a lamp, a small lawn strip and a mailbox at the bottom. Front view. Object only."},
+            {"id": "poste", "prompt": "A tall old-fashioned street lamp post with a glowing warm yellow lamp at the top and a pool of light shape, thin and elegant. Object only."},
+            {"id": "palmeira", "fundo": "magenta", "prompt": "A tall thin palm tree with a curved trunk and a crown of leaves, seen at night with dark blue shading. Object only."},
         ],
     },
 }

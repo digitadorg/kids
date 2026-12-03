@@ -505,6 +505,59 @@ if (rot.cenas.some((c) => c.set === "belem")) {
   d.poeira = poeira(g, [0.5, 2.5, 6], [8, 5, 12], 160, 0xcfe0ff); // gotinhas no ar depois da chuva
 }
 
+// ---------- relógio de parede genérico (desenho do Codex sem ponteiros; os ponteiros são do motor)
+function relogioParede(pai, tx, x, y, z, ry, h = 0.34) {
+  const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = ry; pai.add(gr);
+  if (tx) { const w = h * tx.image.width / tx.image.height; gr.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.25 }))); }
+  const pont = [0.22, 0.32, 0.35].map((f, k) => { const comp = h * f, pg = new THREE.Group(); pg.position.z = 0.006 + k * 0.002; gr.add(pg); caixa(k === 2 ? 0.004 : 0.012, comp, 0.002, M(k === 2 ? 0xd62b2b : 0x1b1b1b), pg, 0, comp / 2 - 0.012, 0, false); return pg; });
+  return pont;
+}
+function animaRelogio(pont, hora, t, anda = 0) {
+  const hh = hora.split(":").map(Number), min = hh[1] + anda;
+  pont[0].rotation.z = -(((hh[0] % 12) + min / 60) / 12) * Math.PI * 2; pont[1].rotation.z = -(min / 60) * Math.PI * 2; pont[2].rotation.z = -((Math.floor(t) % 60) / 60) * Math.PI * 2;
+}
+
+// ---------- LABORATÓRIO 1964 (quarto do experimento, madrugada) — "264 horas acordado"
+if (rot.cenas.some((c) => c.set === "lab")) {
+  const { g, d } = novoSet("lab", 900);
+  const S = "lab_1964";
+  const [tFundo, tLado, tChao, tFlip, tRel, tMesa] = await Promise.all([texP(S, "parede-fundo", ...recorteRx(4.0, 2.7)), texP(S, "parede-lado", ...recorteRx(3.6, 2.7)), texP(S, "chao"), texP(S, "fliperama"), texP(S, "relogio"), texP(S, "mesa")]);
+  plano(4.0, 3.6, matP(tChao, 0.08, 0x333333), g, 0, 0, 0, 0, -Math.PI / 2).receiveShadow = true;
+  plano(4.0, 3.6, M(0x151820), g, 0, 2.7, 0, 0, Math.PI / 2);
+  plano(4.0, 2.7, matP(tFundo, 0.22, 0x5a6a62), g, 0, 1.35, -1.8).receiveShadow = true;
+  plano(3.6, 2.7, matP(tLado, 0.22, 0x5a6a62), g, -2.0, 1.35, 0, Math.PI / 2).receiveShadow = true;
+  plano(3.6, 2.7, M(0x4a5852), g, 2.0, 1.35, 0, -Math.PI / 2).receiveShadow = true;
+  plano(4.0, 2.7, M(0x4a5852), g, 0, 1.35, 1.8, Math.PI);
+  d.flip = objP(g, tFlip, 1.55, 1.3, -1.3, -0.45, 0.3);
+  d.mesa = objP(g, tMesa, 1.15, -1.25, -1.4, 0.2, 0.26);
+  d.pont = relogioParede(g, tRel, 1.985, 1.95, 0.5, -Math.PI / 2, 0.36);
+  g.add(new THREE.HemisphereLight(0x5a6ab8, 0x1a1420, 0.95));
+  d.lua = new THREE.SpotLight(0x9fb4ff, 14, 9, 0.6, 0.6, 1.2); d.lua.position.set(-2.6, 2.1, 0.0); d.lua.target.position.set(0.6, 0, -0.2); g.add(d.lua); g.add(d.lua.target);
+  d.lua.castShadow = true; d.lua.shadow.mapSize.set(1024, 1024); d.lua.shadow.bias = -0.0015;
+  feixe(g, [-1.95, 1.7, 0.0], [0.4, 0.0, -0.3], 0.55, 0x9fb4ff, 0.05);
+  luzPonto(g, 0xffc27a, 1.6, 3.2, -1.2, 1.35, -1.05);
+  d.flipLuz = luzPonto(g, 0xff5fd2, 1.0, 2.2, 1.2, 1.2, -0.9);
+  d.poeira = poeira(g, [0, 1.3, -0.3], [3, 1.8, 2.4], 180, 0xc8d6ff);
+}
+
+// ---------- RUA de San Diego 1964 de madrugada (vindo de longe + lembrança da placa)
+if (rot.cenas.some((c) => c.set === "rua")) {
+  const { g, d } = novoSet("rua", 1000);
+  const S = "rua_1964";
+  const [tCeu, tCasa, tPoste, tPalm] = await Promise.all([texP(S, "ceu-cidade"), texP(S, "casa"), texP(S, "poste"), texP(S, "palmeira")]);
+  if (tCeu) plano(150, 84, new THREE.MeshBasicMaterial({ map: tCeu, toneMapped: true, fog: false }), g, 0, 18, -46);
+  plano(150, 80, M(0x23262e, { roughness: 0.3, metalness: 0.2 }), g, 0, 0, -6, 0, -Math.PI / 2).receiveShadow = true;
+  plano(14, 2.2, M(0x5a5850, { roughness: 0.8 }), g, 0, 0.003, 1.4, 0, -Math.PI / 2).receiveShadow = true;
+  d.casa = objP(g, tCasa, 3.2, 0, 0, 0, 0.36);
+  for (const [x, z, h] of [[-2.4, 1.0, 4.0], [3.4, -3.0, 4.2]]) objP(g, tPoste, h, x, z, 0, 0.5);
+  for (const [x, z, h] of [[-4.6, -2.0, 8], [4.9, -4.5, 9], [-10, -12, 10], [9, -14, 11], [7, 10, 9], [-7, 12, 9]]) objP(g, tPalm, h, x, z, 0, 0.3);
+  g.add(new THREE.HemisphereLight(0x4a5aa8, 0x101018, 0.8));
+  d.lua = new THREE.DirectionalLight(0x9fb4ff, 1.4); d.lua.position.set(-8, 12, 6); g.add(d.lua);
+  luzPonto(g, 0xffc27a, 3.0, 6, -2.4, 3.6, 1.2); luzPonto(g, 0xffc27a, 2.2, 6, 3.4, 3.8, -2.8);
+  d.poeira = poeira(g, [0.5, 1.8, 2.5], [8, 3, 8], 200, 0xb8c8ff);
+  d.nevoa = new THREE.FogExp2(0x1a2240, 0.035);
+}
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -538,7 +591,7 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6 };
 const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
@@ -919,6 +972,26 @@ const CAMS = {
   cf_avo_baixo: { de: [0.25, 0.75, 0.75], para: [0.2, 0.8, 0.5], alvo: [0.1, 1.35, -0.3], fov: 52, pan: 0.06 },          // 1ª pessoa do menino, de baixo
   cf_bode: { de: [0.62, 0.78, 0.95], para: [0.56, 0.66, 0.7], alvo: [0.48, 0.33, -0.55], fov: 48, pan: 0.05 },
   cf_chao: { de: [-0.25, 1.15, 1.4], para: [-0.1, 0.95, 1.15], alvo: [0.4, 0.12, 0.05], fov: 46, pan: 0.08 },
+  // ---- 264 HORAS: LAB (você em x 0.3 z -0.2; cientista em x -0.8 z -0.6; fliperama x 1.3; relógio parede direita z 0.5)
+  lb_voce_frente: { de: [0.38, 1.36, 1.35], para: [0.34, 1.34, 1.1], alvo: [0.3, 1.28, -0.2], fov: 40, pan: 0.08 },
+  lb_voce_close: { de: [0.22, 1.36, 1.15], para: [0.27, 1.35, 0.98], alvo: [0.3, 1.3, -0.2], fov: 38, pan: 0.05 },
+  lb_voce_soco: { de: [0.3, 1.34, 0.9], para: [0.3, 1.34, 0.86], alvo: [0.3, 1.32, -0.2], fov: 40, tremor: 2, pan: 0.02 },
+  lb_voce_lento: { de: [0.62, 1.42, 1.5], para: [0.3, 1.36, 0.95], alvo: [0.3, 1.32, -0.2], fov: 38, pan: 0.18, ordem: true },
+  lb_voce_cima: { de: [0.6, 2.5, 0.85], para: [0.48, 2.3, 0.6], alvo: [0.3, 1.0, -0.2], fov: 46, pan: 0.08 },
+  lb_ombro_cientista: { de: [-0.95, 2.05, 1.75], para: [-0.82, 1.98, 1.5], alvo: [0.3, 1.1, -0.2], fov: 46, pan: 0.1 },
+  lb_cientista_baixo: { de: [-0.55, 0.45, 0.6], para: [-0.62, 0.55, 0.4], alvo: [-0.8, 1.5, -0.6], fov: 50, pan: 0.1 },
+  lb_cientista_close: { de: [-0.62, 1.56, 0.75], para: [-0.69, 1.55, 0.55], alvo: [-0.8, 1.48, -0.6], fov: 40, pan: 0.05 },
+  lb_relogio: { de: [0.85, 1.82, 0.28], para: [1.5, 1.93, 0.47], alvo: [1.985, 1.95, 0.5], fov: 36, pan: 0.06, ordem: true },
+  lb_pov: { de: [0.05, 1.52, 0.45], para: [0.42, 1.42, -0.1], alvo: [1.3, 1.0, -1.3], fov: 50, pan: 0.16 },
+  lb_fliperama: { de: [0.65, 1.3, -0.2], para: [0.85, 1.2, -0.5], alvo: [1.3, 1.05, -1.3], fov: 42, pan: 0.08 },
+  lb_voto: { de: [1.35, 1.9, 1.4], para: [0.72, 1.58, 0.6], alvo: [-0.8, 1.25, -0.6], fov: 48, pan: 0.18 },
+  lb_voto2: { de: [1.35, 2.15, 1.45], para: [1.2, 2.0, 1.2], alvo: [-0.2, 1.0, -0.5], fov: 52, pan: 0.1 },
+  // ---- RUA 1964 (casa em z 0; placa em x 1.2 z 0.8; você em x 0.2 z 2.4)
+  ru_chega: { de: [0.2, 14, 34], para: [0.8, 1.85, 3.6], alvoDe: [10, 12, -46], alvo: [0.77, 1.75, 0], fov: 50, ordem: true, sem_afasta: true, pan: 0, curva: "sai" },
+  ru_longe: { de: [-3.2, 2.7, 6.2], para: [0.4, 2.2, 5.4], alvo: [1.2, 1.6, 0.8], fov: 50, pan: 0.16, ordem: true },
+  ru_placa: { de: [0.45, 1.95, 3.1], para: [0.62, 1.9, 2.65], alvo: [1.2, 1.85, 0.8], fov: 42, pan: 0.06 },
+  ru_baixo: { de: [-0.65, 0.5, 4.5], para: [-0.5, 0.6, 4.1], alvo: [1.2, 1.6, 1.0], fov: 52, pan: 0.1 },
+  ru_jogador: { de: [0.5, 0.5, 3.7], para: [0.42, 0.6, 3.4], alvo: [0.2, 1.35, 2.4], fov: 48, pan: 0.08 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -1047,6 +1120,8 @@ window.renderAt = function (t) {
   const setNome = c.set; const S = SETS[setNome];
   for (const [n, s] of Object.entries(SETS)) s.g.visible = n === setNome;
   scene.background = new THREE.Color(0x000000);
+  if (!scene.fog) scene.fog = new THREE.FogExp2(0x1a2240, 0);   // neblina fica SEMPRE ligada (ligar/desligar troca o shader e piscava branco)
+  scene.fog.density = (S.d && S.d.nevoa) ? S.d.nevoa.density : 0; if (S.d && S.d.nevoa) scene.fog.color.copy(S.d.nevoa.color);
   const off = S.g.position;
   // câmera
   const nomeCam = (APELIDOS[setNome] && APELIDOS[setNome][c.cam]) || c.cam;
@@ -1158,7 +1233,8 @@ window.renderAt = function (t) {
       m.position.set(off.x + a.x, a.y || 0, off.z + a.z);
       if (a.deitado) { m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, a.giro || 0, 0); m.scale.set(1 + resp * 0.004, 1 + resp * 0.008, 1);
         const hh = m.geometry.parameters.height / 2, gg = a.giro || 0; m.position.x += Math.sin(gg) * hh; m.position.z += Math.cos(gg) * hh; }  // centro do desenho no centro da cama
-      else { m.rotation.order = "XYZ"; m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), balanco); }
+      else { const vx = camera.position.x - m.position.x, vz = camera.position.z - m.position.z, el = Math.atan2(camera.position.y - m.position.y - 1.0, Math.hypot(vx, vz));
+        m.rotation.order = "YXZ"; m.rotation.set(-Math.max(0, el - 0.45) * 0.9, Math.atan2(vx, vz), balanco); }
       continue;
     }
     const A = ator(a.q); A.m.visible = true;
@@ -1257,6 +1333,10 @@ window.renderAt = function (t) {
     const ferve = c.ferve ?? (fogoOn || !!c.panela);
     d.vapor.visible = !!ferve; if (ferve) animaVapor(d.vapor, t, c.ferve === "forte" ? 1.3 : 1);
   }
+  if (setNome === "lab") {
+    animaRelogio(d.pont, c.relogio || (estadoAte(t, "hud") || {}).hora || "03:00", t);
+    d.flipLuz.color.setHSL((t * 0.15) % 1, 0.9, 0.6); d.flipLuz.intensity = 0.8 + 0.3 * Math.abs(Math.sin(t * 3.1));
+  }
   if (setNome === "farinha") {
     animaGotas(d.gotas, t); d.gotas.visible = !c.balde;
     if (d.balde) d.balde.visible = !!c.balde; d.fundoBalde.visible = !!c.balde;
@@ -1282,12 +1362,14 @@ window.renderAt = function (t) {
   luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : setNome.endsWith("_real") ? 0.06 : (setNome === "cozinha" || setNome === "farinha") ? 0.2 : 0.12;
   composer.render();
   overlays(t, c); legenda(t, c);
+  if (c.microssono) { const f = ((t - c.ini) % 1.25) / 1.25, pis = f < 0.42 ? Math.sin(f / 0.42 * Math.PI) : 0;
+    $("escuro").style.opacity = Math.max(+$("escuro").style.opacity || 0, 0.96 * Math.pow(pis, 0.6)).toFixed(3); }
   // "escuro": passagem de tempo (escurece no fim da cena anterior e clareia no começo desta)
   { const cb = cenas[c.i], px = cenas[c.i + 1]; let e = 0;
     if (cb.transicao === "escuro") e = Math.max(e, 1 - easeOut(clamp((t - cb.ini) / 0.45)));
     if (px && px.transicao === "escuro") e = Math.max(e, clamp((t - (px.ini - 0.35)) / 0.35));
     if (e > 0) $("escuro").style.opacity = Math.max(+$("escuro").style.opacity || 0, e).toFixed(3); } desenhaGrao(Math.floor(t * 30));
-  $("flash").style.opacity = c.carimbo ? (0.5 * (1 - clamp(tc / 0.15))).toFixed(3) : 0;
+  $("flash").style.opacity = c.carimbo ? (0.22 * (1 - clamp(tc / 0.2))).toFixed(3) : 0;
   return true;
 };
 
