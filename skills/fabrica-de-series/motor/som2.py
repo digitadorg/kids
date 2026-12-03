@@ -98,6 +98,18 @@ def amb_belem(d):
     return s.astype(np.float32)
 
 
+def amb_cabine(d):
+    """Cabine de avião a hélice: ronco grave constante + chiado de ar."""
+    n = int(d * SR); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 92 * t) * 0.12 + np.sin(2 * np.pi * 184 * t) * 0.04 + pb(ruido(n), 500) * 0.35).astype(np.float32)
+
+
+def amb_vento(d):
+    """Vento forte lá no alto (tempestade/queda)."""
+    n = int(d * SR); t = np.arange(n) / SR
+    return (pb(ruido(n), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t)) * 0.8).astype(np.float32)
+
+
 def musica_abafada(d):
     n = int(d * SR); t = np.arange(n) / SR; s = np.zeros(n, np.float32)
     bpm = 96; beat = 60 / bpm
@@ -174,7 +186,7 @@ def main():
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
     AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
-           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor}
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -320,6 +332,20 @@ def main():
             wv = next((w for w in c["ws"] if w["w"].lower().startswith("virou")), None); poe(fx("f:foley/foley-233-metal-scrape-on-wood-squeak-01.wav"), (wv["i"] if wv else ini + 0.8), -2)
         if "passos_metal" in sn:
             for j in range(int(dur / 0.42) + 1): poe(fx("f:foley/foley-210-metal-pieces-plastic-tub-metal-rattles-single.wav")[: int(0.4 * SR)], ini + 0.1 + j * 0.42, -4)
+        # ---- Caiu do céu
+        if "trovao" in sn or "raio" in sn: poe(carrega(E / "impacto/impacto-cinematico-grande-01.wav"), ini + (0.05 if "raio" in sn else 0.4), -4 if "raio" in sn else -8); poe(pb(ruido(int(2.2 * SR)), 180) * env(int(2.2 * SR), 0.05, 1.5) * 1.6, ini + 0.1, -4)
+        if "explosao" in sn: poe(carrega(E / "impacto/impacto-cinematico-grande-01.wav"), ini + 0.9, 0); poe(pb(ruido(int(1.5 * SR)), 900) * env(int(1.5 * SR), 0.01, 1.2) * 1.2, ini + 0.9, -2)
+        if "vento_queda" in sn or "vento_alto" in sn: w = carrega(E / "swoosh/swoosh-vento-cinematico-01.wav"); poe(corta(np.tile(w, 6), dur), ini, -4 if "vento_queda" in sn else -10)
+        if "agua_passos" in sn:
+            for j in range(int(dur / 0.5) + 1): poe(fx("f:liquidos/liquidos-077-liquid-water-hands-splashing-in-water-01.wav")[: int(0.4 * SR)], ini + 0.1 + j * 0.5, -8)
+        if "moscas" in sn:
+            tt = np.arange(int(dur * SR)) / SR; z = np.sign(np.sin(2 * np.pi * (210 + 20 * np.sin(2 * np.pi * 7 * tt)) * tt)) * 0.05; poe(pb(z.astype(np.float32), 2500) * env(len(z), 0.2, 0.3), ini, -6)
+        if "aviao_longe" in sn:
+            tt = np.arange(int(dur * SR)) / SR; z = (np.sin(2 * np.pi * 70 * tt) * 0.2 + pb(ruido(len(tt)), 300) * 0.5) * np.sin(np.pi * tt / dur); poe(z.astype(np.float32), ini, -6)
+        if "rio" in sn: poe(corta(fx("f:liquidos/liquidos-073-liquid-water-flowing-through-pipe-04.wav"), dur), ini, -10)
+        if "vozes" in sn: poe(corta(fx("f:aleatorios/aleatorios-056-pessoas-falando-no-fundo.mp3"), dur * 0.6), ini + dur * 0.4, -14)
+        if "remo" in sn:
+            for j in range(int(dur / 0.9) + 1): poe(fx("f:liquidos/liquidos-071-liquid-water-dunk-01.wav")[: int(0.5 * SR)], ini + 0.2 + j * 0.9, -8)
         if "torcida" in sn: x = pb(fx("f:aleatorios/aleatorios-039-gritos-estadio.mp3"), 1800); poe(corta(x, dur), ini + 0.1, -6)
         for sb in c.get("sub", []):
             if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)

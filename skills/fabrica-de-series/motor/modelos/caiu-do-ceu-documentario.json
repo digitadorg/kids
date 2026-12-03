@@ -1,0 +1,596 @@
+{
+ "titulo": "Caiu do céu e viveu — caso real",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "parte": "CASO REAL",
+ "ducking": 9,
+ "pan_min": 0.26,
+ "mov_forte": true,
+ "jcut": true,
+ "pausas": [
+  {
+   "depois_de": "raio.",
+   "seg": 0.4
+  },
+  {
+   "depois_de": "poltrona.",
+   "seg": 1.5
+  },
+  {
+   "depois_de": "responde.",
+   "seg": 0.8
+  },
+  {
+   "depois_de": "eles.",
+   "seg": 0.8
+  }
+ ],
+ "cenas": [
+  {
+   "fala": "Véspera de Natal de mil novecentos e setenta e um. Peru.",
+   "set": "ceu",
+   "cam": "ce_chega",
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "VOO 508",
+    "lugar": "LIMA → PUCALLPA · PERU"
+   },
+   "chave": "Natal",
+   "sons": [
+    "vento_alto"
+   ],
+   "sub": [
+    {
+     "aos": 2.6,
+     "cam": "ce_aviao_longe"
+    }
+   ]
+  },
+  {
+   "fala": "Um avião com noventa e duas pessoas.",
+   "set": "aviao",
+   "cam": "av_corredor",
+   "chave": "noventa",
+   "sons": [
+    "cabine"
+   ]
+  },
+  {
+   "fala": "Juliane tem dezessete anos. Janela, ao lado da mãe.",
+   "set": "aviao",
+   "cam": "av_juliane",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "aviao",
+     "x": -0.3,
+     "z": -0.3
+    },
+    {
+     "q": "mae_jul",
+     "spr": "base",
+     "x": 0.32,
+     "z": -0.3
+    }
+   ],
+   "chave": "dezessete",
+   "sons": [
+    "cabine"
+   ],
+   "sub": [
+    {
+     "aos": 1.7,
+     "cam": "av_dois"
+    }
+   ]
+  },
+  {
+   "fala": "No meio do voo, uma tempestade.",
+   "set": "aviao",
+   "cam": "av_janela",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "aviao",
+     "x": -0.3,
+     "z": -0.3
+    },
+    {
+     "q": "mae_jul",
+     "spr": "base",
+     "x": 0.32,
+     "z": -0.3
+    }
+   ],
+   "chave": "tempestade.",
+   "sons": [
+    "cabine",
+    "trovao"
+   ]
+  },
+  {
+   "fala": "Um raio.",
+   "set": "ceu",
+   "cam": "ce_aviao",
+   "raio": "forte",
+   "chave": "raio.",
+   "chave_cor": "ver",
+   "sons": [
+    "raio"
+   ]
+  },
+  {
+   "fala": "O avião se parte no ar.",
+   "set": "aviao",
+   "cam": "av_juliane",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "medo",
+     "x": -0.3,
+     "z": -0.3
+    },
+    {
+     "q": "mae_jul",
+     "spr": "medo",
+     "x": 0.32,
+     "z": -0.3
+    }
+   ],
+   "chave": "parte",
+   "chave_cor": "ver",
+   "sons": [
+    "explosao",
+    "vento_alto"
+   ],
+   "sub": [
+    {
+     "aos": 1.0,
+     "cam": "ce_aviao_perto",
+     "raio": "forte",
+     "atores": [],
+     "set": "ceu"
+    }
+   ]
+  },
+  {
+   "fala": "E ela cai. Três quilômetros. Presa na poltrona.",
+   "set": "ceu",
+   "cam": "ce_queda",
+   "queda": true,
+   "silencio": true,
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "caindo",
+     "x": 0,
+     "z": 0,
+     "y": 0
+    }
+   ],
+   "chave": "quilômetros.",
+   "sons": [
+    "vento_queda"
+   ],
+   "sub": [
+    {
+     "aos": 1.6,
+     "cam": "ce_queda_cima"
+    },
+    {
+     "aos": 3.3,
+     "cam": "ce_queda_longe"
+    }
+   ]
+  },
+  {
+   "fala": "Acorda no chão da Amazônia. Sozinha.",
+   "set": "selva",
+   "cam": "sl_acorda_cima",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "acorda",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "Sozinha.",
+   "sons": [
+    "selva_viva"
+   ],
+   "sub": [
+    {
+     "aos": 1.9,
+     "cam": "sl_longe"
+    }
+   ]
+  },
+  {
+   "fala": "Clavícula quebrada. Sem óculos. Um sapato só.",
+   "set": "selva",
+   "cam": "sl_close",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "acorda",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "só.",
+   "sub": [
+    {
+     "aos": 1.4,
+     "cam": "sl_rosto_sent"
+    },
+    {
+     "aos": 2.5,
+     "cam": "sl_pes"
+    }
+   ]
+  },
+  {
+   "fala": "Chama a mãe. Ninguém responde.",
+   "set": "selva",
+   "cam": "sl_chama",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "chama",
+     "fala": true,
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "Ninguém",
+   "chave_cor": "ver",
+   "sons": [
+    "grito_eco"
+   ],
+   "sub": [
+    {
+     "aos": 1.2,
+     "cam": "sl_longe",
+     "atores": [
+      {
+       "q": "juliane",
+       "spr": "chama",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Aí lembra do que o pai ensinou:",
+   "set": "selva",
+   "cam": "sl_pai",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "pai_jul",
+     "spr": "base",
+     "x": 0.6,
+     "z": -0.6
+    }
+   ],
+   "chave": "pai"
+  },
+  {
+   "fala": "Achou água? Segue a água. Rio leva até gente.",
+   "set": "selva",
+   "cam": "sl_pai_close",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "pai_jul",
+     "spr": "base",
+     "fala": true,
+     "x": 0.6,
+     "z": -0.6
+    }
+   ],
+   "chave": "água.",
+   "sub": [
+    {
+     "aos": 1.9,
+     "cam": "sl_agua_cima",
+     "luz": null,
+     "atores": []
+    }
+   ]
+  },
+  {
+   "fala": "Ela anda dentro do riacho.",
+   "set": "selva",
+   "cam": "sl_riacho",
+   "atores": [
+    {
+     "q": "juliane",
+     "anda": {
+      "de": [
+       0.9,
+       1.0
+      ],
+      "para": [
+       -0.7,
+       1.0
+      ]
+     },
+     "y": -0.12
+    }
+   ],
+   "hud": {
+    "dia": "DIA 2",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "riacho.",
+   "sons": [
+    "agua_passos"
+   ]
+  },
+  {
+   "fala": "Dias. Só um saquinho de balas pra comer.",
+   "set": "selva",
+   "cam": "sl_close",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "balas",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "hud": {
+    "dia": "DIA 5",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "balas",
+   "sons": [
+    "selva_viva"
+   ],
+   "sub": [
+    {
+     "aos": 1.5,
+     "cam": "sl_balas_cima",
+     "balas": true,
+     "atores": []
+    }
+   ]
+  },
+  {
+   "fala": "A ferida do braço enche de larvas.",
+   "set": "selva",
+   "cam": "sl_rosto",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "braco",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "hud": {
+    "dia": "DIA 7",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "larvas.",
+   "chave_cor": "ver",
+   "sons": [
+    "moscas"
+   ]
+  },
+  {
+   "fala": "Aviões passam por cima. Ninguém vê.",
+   "set": "selva",
+   "cam": "sl_copa",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "ceu",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "vê.",
+   "sons": [
+    "aviao_longe"
+   ],
+   "sub": [
+    {
+     "aos": 1.5,
+     "cam": "sl_close_baixo"
+    }
+   ]
+  },
+  {
+   "fala": "No nono dia: uma cabana. Um barco.",
+   "set": "selva",
+   "cam": "sl_cabana",
+   "cabana": true,
+   "hud": {
+    "dia": "DIA 9",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "cabana.",
+   "sons": [
+    "rio"
+   ]
+  },
+  {
+   "fala": "Ela espera. No dia seguinte, madeireiros chegam.",
+   "set": "selva",
+   "cam": "sl_cansada",
+   "cabana": true,
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "cansada",
+     "x": 1.0,
+     "z": -1.2
+    }
+   ],
+   "hud": {
+    "dia": "DIA 10",
+    "hora": "SELVA",
+    "lugar": "AMAZÔNIA · PERU"
+   },
+   "chave": "madeireiros",
+   "sons": [
+    "rio",
+    "vozes"
+   ],
+   "sub": [
+    {
+     "aos": 1.5,
+     "cam": "sl_madeireiros",
+     "atores": [
+      {
+       "q": "madeireiros",
+       "spr": "base",
+       "x": -0.6,
+       "z": -0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Gasolina na ferida. Onze horas de canoa.",
+   "set": "selva",
+   "cam": "sl_canoa",
+   "canoa": true,
+   "cabana": true,
+   "chave": "canoa.",
+   "sons": [
+    "remo",
+    "rio"
+   ]
+  },
+  {
+   "fala": "Ela sobreviveu. Das noventa e duas pessoas, só ela.",
+   "set": "selva",
+   "cam": "sl_heroi",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "só",
+   "sons": [
+    "selva_viva"
+   ],
+   "sub": [
+    {
+     "aos": 1.4,
+     "cam": "sl_longe"
+    }
+   ]
+  },
+  {
+   "fala": "Outros sobreviveram à queda. Morreram esperando resgate.",
+   "set": "selva",
+   "cam": "sl_poltronas",
+   "poltronas": true,
+   "chave": "esperando",
+   "chave_cor": "ver",
+   "sons": [
+    "selva_viva"
+   ]
+  },
+  {
+   "fala": "A mãe estava entre eles.",
+   "set": "aviao",
+   "cam": "av_mae",
+   "luz": "lembranca",
+   "atores": [
+    {
+     "q": "mae_jul",
+     "spr": "base",
+     "x": 0.32,
+     "z": -0.3
+    }
+   ],
+   "chave": "mãe"
+  },
+  {
+   "fala": "Hoje, Juliane é bióloga. E cuida da mesma floresta.",
+   "set": "selva",
+   "cam": "sl_heroi",
+   "atores": [
+    {
+     "q": "juliane_adulta",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "hud": {
+    "dia": "HOJE",
+    "hora": "BIÓLOGA",
+    "lugar": "PERU"
+   },
+   "chave": "bióloga.",
+   "sub": [
+    {
+     "aos": 1.8,
+     "cam": "sl_longe",
+     "atores": [
+      {
+       "q": "juliane_adulta",
+       "spr": "base",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Regra da selva: perdido? Segue a água.",
+   "set": "selva",
+   "cam": "sl_riacho",
+   "regra": {
+    "n": "REGRA DA SELVA",
+    "t": "PERDIDO? SEGUE A ÁGUA",
+    "sub": "RIO LEVA ATÉ GENTE"
+   },
+   "chave": "água.",
+   "sons": [
+    "rio"
+   ]
+  },
+  {
+   "fala": "E você? Ficava esperando o resgate, ou andava? Comenta.",
+   "set": "selva",
+   "cam": "sl_rosto",
+   "atores": [
+    {
+     "q": "juliane",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "fim": {
+    "texto": "E VOCÊ?",
+    "sub": "ESPERAVA O RESGATE OU ANDAVA? COMENTA"
+   },
+   "chave": "andava?"
+  }
+ ]
+}

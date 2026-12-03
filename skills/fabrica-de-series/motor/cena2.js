@@ -558,6 +558,63 @@ if (rot.cenas.some((c) => c.set === "rua")) {
   d.nevoa = new THREE.FogExp2(0x1a2240, 0.035);
 }
 
+// ---------- AVIÃO 1971 por dentro (documentário "Caiu do céu e viveu")
+if (rot.cenas.some((c) => c.set === "aviao")) {
+  const { g, d } = novoSet("aviao", 1100);
+  const S = "aviao_1971";
+  const [tParede, tChao, tPolt] = await Promise.all([texP(S, "parede-fundo", ...recorteRx(4.0, 2.2)), texP(S, "chao"), texP(S, "poltronas")]);
+  plano(4.0, 4.0, matP(tChao, 0.12, 0x6a4a30), g, 0, 0, 0.6, 0, -Math.PI / 2).receiveShadow = true;
+  plano(4.0, 2.2, matP(tParede, 0.3, 0xcfc6b0), g, 0, 1.1, -0.9).receiveShadow = true;
+  plano(4.0, 4.0, M(0xb8ad96), g, 0, 2.2, 0.6, 0, Math.PI / 2);
+  for (const [x, z] of [[-1.55, -0.32], [1.2, -0.32]]) objP(g, tPolt, 1.15, x, z, 0, 0.3);
+  g.add(new THREE.HemisphereLight(0xd8d0c0, 0x2a2430, 0.9));
+  luzPonto(g, 0xffd9a0, 1.2, 3, -0.3, 1.9, 0.0); luzPonto(g, 0xffd9a0, 1.0, 3, 0.4, 1.9, 0.0);
+  d.relampago = luzPonto(g, 0xbfd4ff, 0, 6, -0.4, 1.3, -0.6);
+  d.poeira = poeira(g, [0, 1.2, 0], [3, 1.4, 2], 90, 0xfff0d0);
+}
+
+// ---------- CÉU com tempestade (o avião se parte; a queda presa na poltrona)
+if (rot.cenas.some((c) => c.set === "ceu")) {
+  const { g, d } = novoSet("ceu", 1200);
+  const S = "ceu_tempestade";
+  const [tCeu, tAviao, tNuvem] = await Promise.all([texP(S, "ceu"), texP(S, "aviao"), texP(S, "nuvem")]);
+  if (tCeu) plano(160, 90, new THREE.MeshBasicMaterial({ map: tCeu, fog: false }), g, 0, 8, -44);
+  d.fundo = new THREE.Color(0x1a1230);
+  d.aviao = objP(g, tAviao, 3.2, 0, -14, 0, 0.45, 0);
+  d.nuvens = [];
+  for (let i = 0; i < 26; i++) { const lado = hash(i + 1) < 0.5 ? -1 : 1; const m = objP(g, tNuvem, 2.5 + hash(i) * 3, lado * (2.2 + hash(i + 5) * 5), -7 + hash(i + 2) * 6, 0, 0.5, 0); if (m) { m.userData.y0 = (hash(i + 3) - 0.5) * 24; m.material.transparent = true; m.material.opacity = 0.9; d.nuvens.push(m); } }
+  g.add(new THREE.HemisphereLight(0x8a7ad8, 0x10101a, 1.0));
+  d.relampago = luzPonto(g, 0xd8e4ff, 0, 40, 3, 6, -8);
+  d.poeira = poeira(g, [0, 0.5, 0], [8, 6, 8], 260, 0xb8c8ff);
+}
+
+// ---------- SELVA amazônica (riacho, cabana, canoa, poltronas caídas)
+if (rot.cenas.some((c) => c.set === "selva")) {
+  const { g, d } = novoSet("selva", 1300);
+  const S = "selva";
+  const [tFundo, tChao, tAgua, tArv, tCab, tCanoa, tBalas, tPolt] = await Promise.all([texP(S, "parede-fundo"), texP(S, "chao"), texP(S, "agua"), texP(S, "arvore"), texP(S, "cabana"), texP(S, "canoa"), texP(S, "balas"), texP("aviao_1971", "poltronas")]);
+  if (tChao) { tChao.wrapS = tChao.wrapT = THREE.RepeatWrapping; tChao.repeat.set(4, 4); }
+  plano(14, 14, matP(tChao, 0.1, 0x3a2a18), g, 0, 0, 0, 0, -Math.PI / 2).receiveShadow = true;
+  plano(14, 6.5, matP(tFundo, 0.3, 0x204020), g, 0, 3.0, -3.2);
+  plano(14, 6.5, matP(tFundo, 0.25, 0x204020), g, -4.5, 3.0, 0, Math.PI / 2);
+  plano(14, 6.5, matP(tFundo, 0.25, 0x204020), g, 4.5, 3.0, 0, -Math.PI / 2);
+  plano(14, 6.5, matP(tFundo, 0.25, 0x204020), g, 0, 3.0, 5.5, Math.PI);
+  if (tAgua) { tAgua.wrapS = tAgua.wrapT = THREE.RepeatWrapping; tAgua.repeat.set(6, 1); }
+  d.agua = plano(12, 1.3, new THREE.MeshStandardMaterial({ map: tAgua, emissive: 0xffffff, emissiveMap: tAgua, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.05 }), g, 0, 0.03, 1.0, 0, -Math.PI / 2);
+  for (const [x, z, h] of [[-2.6, -2.2, 6], [2.9, -2.4, 6.5], [-3.6, 2.6, 6], [4.2, 1.0, 6], [-1.6, -2.9, 5.5], [-2.8, 4.6, 5.5], [-3.9, -0.4, 6.2]]) objP(g, tArv, h, x, z, 0, 0.32);
+  d.cabana = objP(g, tCab, 2.4, 1.6, -1.8, -0.2, 0.32); if (d.cabana) d.cabana.visible = false;
+  d.canoa = objP(g, tCanoa, 0.9, 2.5, 1.05, 0, 0.36); if (d.canoa) d.canoa.visible = false;
+  d.balas = objCima(g, tBalas, 0.34, 0.35, 0.02, -0.3, 0.4);
+  d.poltronas = objP(g, tPolt, 1.1, 0.3, -0.6, 0.3, 0.26); if (d.poltronas) { d.poltronas.rotation.z = 0.25; d.poltronas.visible = false; }
+  g.add(new THREE.HemisphereLight(0xcfe8b0, 0x1a2a14, 1.0));
+  d.sol = new THREE.DirectionalLight(0xfff0c0, 2.0); d.sol.position.set(-2, 7, 1); d.sol.target.position.set(0.3, 0, 0); g.add(d.sol); g.add(d.sol.target);
+  d.sol.castShadow = true; d.sol.shadow.mapSize.set(2048, 2048); Object.assign(d.sol.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20 });
+  d.poeira = poeira(g, [0, 1.4, 0], [6, 2.5, 5], 260, 0xf0ffd0);
+  d.nevoa = new THREE.FogExp2(0x2a4030, 0.06);
+  d.fundo = new THREE.Color(0x1c3a22);
+  if (tFundo) plano(14, 14, matP(tFundo, 0.22, 0x204020), g, 0, 6.2, 0, 0, Math.PI / 2);   // copa por cima (olhando pra cima não fica preto)
+}
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -591,8 +648,8 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6 };
-const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75 };
+const ALT_POSE = { aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -992,6 +1049,39 @@ const CAMS = {
   ru_placa: { de: [0.45, 1.95, 3.1], para: [0.62, 1.9, 2.65], alvo: [1.2, 1.85, 0.8], fov: 42, pan: 0.06 },
   ru_baixo: { de: [-0.65, 0.5, 4.5], para: [-0.5, 0.6, 4.1], alvo: [1.2, 1.6, 1.0], fov: 52, pan: 0.1 },
   ru_jogador: { de: [0.5, 0.5, 3.7], para: [0.42, 0.6, 3.4], alvo: [0.2, 1.35, 2.4], fov: 48, pan: 0.08 },
+  // ---- CAIU DO CÉU: AVIÃO (Juliane x -0.3 z -0.3; mãe x 0.32), CÉU (avião em z -14; queda em 0,0,0), SELVA (Juliane em 0,0)
+  av_corredor: { de: [1.6, 1.6, 2.2], para: [1.1, 1.5, 1.6], alvo: [-0.3, 0.8, -0.5], fov: 50, pan: 0.16 },
+  av_juliane: { de: [-0.22, 1.0, 1.05], para: [-0.27, 0.98, 0.8], alvo: [-0.3, 0.85, -0.3], fov: 40, pan: 0.08, tremor: 1.5 },
+  av_dois: { de: [0.1, 1.08, 1.75], para: [0.03, 1.02, 1.4], alvo: [0.0, 0.8, -0.3], fov: 44, pan: 0.12 },
+  av_janela: { de: [-0.55, 1.78, 0.25], para: [-0.62, 1.72, 0.0], alvo: [-0.7, 1.45, -0.9], fov: 42, pan: 0.1 },
+  av_mae: { de: [0.38, 1.0, 1.05], para: [0.34, 0.98, 0.8], alvo: [0.32, 0.85, -0.3], fov: 40, pan: 0.08 },
+  ce_chega: { de: [0, 26, 40], para: [0, 6, 8], alvoDe: [0, 0, -44], alvo: [0, 1.4, -14], fov: 50, ordem: true, sem_afasta: true, pan: 0, curva: "sai" },
+  ce_aviao_longe: { de: [-7, 3, 6], para: [-3.5, 2.2, 1.5], alvo: [0, 1.4, -14], fov: 46, pan: 0.16 },
+  ce_aviao: { de: [2.4, 2.4, -4.5], para: [1.2, 2.0, -7], alvo: [0, 1.4, -14], fov: 44, tremor: 2, pan: 0.16 },
+  ce_aviao_perto: { de: [-1.8, 1.9, -8.5], para: [-0.9, 1.7, -10], alvo: [0, 1.4, -14], fov: 44, tremor: 3, pan: 0.16 },
+  ce_queda: { de: [0.7, -2.4, 1.7], para: [0.4, -1.6, 1.3], alvo: [0, 0.7, 0], fov: 56, tremor: 2.5, pan: 0.16 },
+  ce_queda_cima: { de: [0.6, 3.0, 1.3], para: [0.3, 2.4, 1.0], alvo: [0, 0.7, 0], fov: 52, tremor: 2, pan: 0.16 },
+  ce_queda_longe: { de: [3.5, 1.6, 6.5], para: [2.2, 1.2, 4.5], alvo: [0, 0.7, 0], fov: 48, pan: 0.16 },
+  sl_acorda_cima: { de: [0.6, 2.4, 1.3], para: [0.35, 2.0, 0.85], alvo: [0, 0.4, 0], fov: 46, pan: 0.12 },
+  sl_longe: { de: [2.6, 3.6, 6.2], para: [1.6, 2.8, 4.6], alvo: [0, 0.6, 0], fov: 50, pan: 0.16, ordem: true },
+  sl_close: { de: [0.22, 1.0, 1.45], para: [0.1, 0.95, 1.2], alvo: [0, 0.72, 0], fov: 40, pan: 0.1 },
+  sl_rosto_sent: { de: [0.15, 0.85, 1.05], para: [0.08, 0.84, 0.9], alvo: [0, 0.78, 0], fov: 38, pan: 0.08 },
+  sl_chama: { de: [0.22, 1.3, 1.55], para: [0.1, 1.28, 1.25], alvo: [0, 1.2, 0], fov: 40, pan: 0.1 },
+  sl_rosto: { de: [0.18, 1.3, 1.3], para: [0.1, 1.28, 1.1], alvo: [0, 1.24, 0], fov: 38, pan: 0.08 },
+  sl_pes: { de: [0.45, 0.28, 1.0], para: [0.3, 0.22, 0.75], alvo: [0, 0.1, 0], fov: 44, pan: 0.1 },
+  sl_pai: { de: [1.0, 1.05, 0.95], para: [0.85, 0.98, 0.65], alvo: [0.6, 0.8, -0.6], fov: 44, pan: 0.1 },
+  sl_pai_close: { de: [0.78, 1.0, 0.6], para: [0.72, 0.98, 0.42], alvo: [0.6, 0.95, -0.6], fov: 40, pan: 0.06 },
+  sl_agua_cima: { de: [0.15, 1.7, 1.35], para: [0.05, 1.25, 1.12], alvo: [0, 0.03, 1.0], fov: 44, pan: 0.1, foco: 1.3 },
+  sl_riacho: { de: [1.0, 1.15, 3.2], para: [-0.7, 1.0, 2.7], alvo: [-0.2, 0.7, 1.0], fov: 48, pan: 0.16, ordem: true },
+  sl_balas_cima: { de: [0.42, 1.05, -0.05], para: [0.38, 0.75, -0.19], alvo: [0.35, 0.02, -0.3], fov: 42, pan: 0.06, foco: 0.72 },
+  sl_copa: { de: [0.35, 0.4, 1.3], para: [0.22, 0.5, 1.05], alvo: [0, 2.6, -0.6], fov: 60, pan: 0.16 },
+  sl_close_baixo: { de: [0.28, 0.7, 1.3], para: [0.2, 0.8, 1.05], alvo: [0, 1.4, 0], fov: 46, pan: 0.12 },
+  sl_cabana: { de: [-0.6, 1.7, 2.8], para: [0.1, 1.5, 2.0], alvo: [1.6, 1.1, -1.8], fov: 48, pan: 0.16 },
+  sl_cansada: { de: [0.55, 0.95, 0.3], para: [0.68, 0.92, 0.05], alvo: [1.0, 0.7, -1.2], fov: 42, pan: 0.1 },
+  sl_madeireiros: { de: [-0.25, 0.45, 1.35], para: [-0.32, 0.55, 1.1], alvo: [-0.6, 1.2, -0.4], fov: 50, pan: 0.12 },
+  sl_canoa: { de: [1.6, 1.4, 3.4], para: [0.4, 1.3, 3.1], alvo: [0, 0.4, 1.0], fov: 48, pan: 0.16 },
+  sl_heroi: { de: [0.75, 0.32, 1.8], para: [0.2, 0.55, 1.05], alvo: [0, 1.25, 0], fov: 48, pan: 0.2, ordem: true },
+  sl_poltronas: { de: [1.0, 1.25, 1.4], para: [0.75, 1.0, 0.95], alvo: [0.3, 0.5, -0.6], fov: 46, pan: 0.14 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -1047,7 +1137,7 @@ function overlays(t, c) {
   if (hud) {
     const [hh, mm] = hud.hora.split(":");
     $("hud").querySelector(".d span").textContent = hud.dia;
-    $("hud").querySelector(".h").innerHTML = `${hh}:${mm}`;
+    $("hud").querySelector(".h").innerHTML = mm === undefined ? hh : `${hh}:${mm}`;
     $("hud").querySelector(".l").textContent = hud.lugar;
   }
   // cronômetro
@@ -1119,7 +1209,7 @@ window.renderAt = function (t) {
   const tc = t - c.ini, u = clamp(tc / c.dur);
   const setNome = c.set; const S = SETS[setNome];
   for (const [n, s] of Object.entries(SETS)) s.g.visible = n === setNome;
-  scene.background = new THREE.Color(0x000000);
+  scene.background = (S.d && S.d.fundo) || new THREE.Color(0x000000);
   if (!scene.fog) scene.fog = new THREE.FogExp2(0x1a2240, 0);   // neblina fica SEMPRE ligada (ligar/desligar troca o shader e piscava branco)
   scene.fog.density = (S.d && S.d.nevoa) ? S.d.nevoa.density : 0; if (S.d && S.d.nevoa) scene.fog.color.copy(S.d.nevoa.color);
   const off = S.g.position;
@@ -1200,7 +1290,7 @@ window.renderAt = function (t) {
       m.visible = true;
       const bob = andando ? Math.abs(Math.sin(tc * 3.6 * Math.PI)) * 0.025 : 0;
       m.scale.set(1, 1 - bob * 0.3, 1);
-      m.position.set(off.x + x, bob, off.z + z);
+      m.position.set(off.x + x, bob + (a.y || 0), off.z + z);
       m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0);
       continue;
     }
@@ -1234,7 +1324,7 @@ window.renderAt = function (t) {
       if (a.deitado) { m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, a.giro || 0, 0); m.scale.set(1 + resp * 0.004, 1 + resp * 0.008, 1);
         const hh = m.geometry.parameters.height / 2, gg = a.giro || 0; m.position.x += Math.sin(gg) * hh; m.position.z += Math.cos(gg) * hh; }  // centro do desenho no centro da cama
       else { const vx = camera.position.x - m.position.x, vz = camera.position.z - m.position.z, el = Math.atan2(camera.position.y - m.position.y - 1.0, Math.hypot(vx, vz));
-        m.rotation.order = "YXZ"; m.rotation.set(-Math.max(0, el - 0.45) * 0.9, Math.atan2(vx, vz), balanco); }
+        m.rotation.order = "YXZ"; m.rotation.set(-Math.max(0, el - 0.45) * 0.9, Math.atan2(vx, vz), balanco + (c.queda ? Math.sin(t * 1.6) * 0.3 : 0)); }
       continue;
     }
     const A = ator(a.q); A.m.visible = true;
@@ -1333,6 +1423,21 @@ window.renderAt = function (t) {
     const ferve = c.ferve ?? (fogoOn || !!c.panela);
     d.vapor.visible = !!ferve; if (ferve) animaVapor(d.vapor, t, c.ferve === "forte" ? 1.3 : 1);
   }
+  // relâmpago (c.raio: pisca de vez em quando; "forte": clarão grande no começo)
+  let rel = 0;
+  if (c.raio) { const f = (tc + 0.4) % 1.7; rel = f < 0.08 ? 1 : f > 0.16 && f < 0.22 ? 0.6 : 0; if (c.raio === "forte" && tc < 0.25) rel = 1; }
+  if (d && d.relampago) d.relampago.intensity = rel * (setNome === "ceu" ? 22 : 3.5);
+  window._raio = rel;
+  if (setNome === "ceu") {
+    const cai = !!c.queda; if (d.aviao) d.aviao.visible = !cai;
+    if (d.aviao && !cai) { d.aviao.position.y = 1.4 + Math.sin(t * 1.3) * 0.05 + (c.raio === "forte" ? Math.sin(t * 40) * 0.04 : 0); d.aviao.rotation.z = c.raio === "forte" ? -0.08 * clamp(tc / c.dur) : 0; }
+    for (const m of d.nuvens) { const y = cai ? ((m.userData.y0 + tc * 7 + 12) % 24) - 12 : m.userData.y0 * 0.3 + 2; m.position.y = y; m.visible = cai; }
+  }
+  if (setNome === "selva") {
+    if (d.agua) d.agua.material.map.offset.x = -t * 0.06;
+    if (d.cabana) d.cabana.visible = !!c.cabana; if (d.balas) d.balas.visible = !!c.balas; if (d.poltronas) d.poltronas.visible = !!c.poltronas;
+    if (d.canoa) { d.canoa.visible = !!c.canoa; if (c.canoa) { d.canoa.position.x = 2.3 - 3.2 * clamp(tc / c.dur); d.canoa.position.y = 0.45 + Math.sin(t * 2.2) * 0.015; } }
+  }
   if (setNome === "lab") {
     animaRelogio(d.pont, c.relogio || (estadoAte(t, "hud") || {}).hora || "03:00", t);
     d.flipLuz.color.setHSL((t * 0.15) % 1, 0.9, 0.6); d.flipLuz.intensity = 0.8 + 0.3 * Math.abs(Math.sin(t * 3.1));
@@ -1369,7 +1474,7 @@ window.renderAt = function (t) {
     if (cb.transicao === "escuro") e = Math.max(e, 1 - easeOut(clamp((t - cb.ini) / 0.45)));
     if (px && px.transicao === "escuro") e = Math.max(e, clamp((t - (px.ini - 0.35)) / 0.35));
     if (e > 0) $("escuro").style.opacity = Math.max(+$("escuro").style.opacity || 0, e).toFixed(3); } desenhaGrao(Math.floor(t * 30));
-  $("flash").style.opacity = c.carimbo ? (0.22 * (1 - clamp(tc / 0.2))).toFixed(3) : 0;
+  $("flash").style.opacity = c.carimbo ? (0.22 * (1 - clamp(tc / 0.2))).toFixed(3) : ((window._raio || 0) * 0.05).toFixed(3);
   return true;
 };
 

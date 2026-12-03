@@ -95,6 +95,41 @@ SETS = {
             {"id": "palmeira", "fundo": "magenta", "prompt": "A tall thin palm tree with a curved trunk and a crown of leaves, seen at night with dark blue shading. Object only."},
         ],
     },
+    # ---------------- Documentário "Caiu do céu e viveu" (03/12/2026)
+    "aviao_1971": {
+        "luz": "dim stormy light inside an airplane cabin, cold blue flashes of lightning through the windows, warm reading lights",
+        "texturas": [
+            {"id": "parede-fundo", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the side wall of a 1971 propeller airliner cabin seen from the aisle: a row of oval windows showing a dark stormy sky with lightning, beige plastic wall panels, overhead luggage bins with small reading lights, a curtain at the end. The wall fills the ENTIRE image edge to edge: no floor, no seats."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of a 1970s airplane cabin aisle carpet with an orange and brown geometric pattern. Flat texture, fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "poltronas", "prompt": "A row of three empty blue 1970s airplane seats seen from the front, with seat belts, headrest covers. Object only."},
+        ],
+    },
+    "ceu_tempestade": {
+        "luz": "dark stormy night sky with dramatic purple and blue clouds and bright lightning",
+        "texturas": [
+            {"id": "ceu", "formato": "16:9", "prompt": "Wide dramatic painting of a huge thunderstorm above the Amazon rainforest at dusk: towering dark purple and blue clouds, bright branching lightning bolts, heavy rain curtains, far below a tiny green carpet of jungle and a winding river. No aircraft, no text."},
+        ],
+        "objetos": [
+            {"id": "aviao", "prompt": "A 1970s four-propeller white and blue airliner flying, side view, a bright lightning bolt striking its right wing, a burst of fire and the wing starting to break off, debris. Object only."},
+            {"id": "nuvem", "prompt": "A big fluffy dark grey-purple storm cloud with soft lighter edges. Object only."},
+        ],
+    },
+    "selva": {
+        "luz": "humid green rainforest light, soft sunbeams through the canopy, mist",
+        "texturas": [
+            {"id": "parede-fundo", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view of a dense Amazon rainforest wall: giant tree trunks with buttress roots, lianas, huge leaves, ferns, mist and soft sunbeams, a few colorful birds far away. Fills the ENTIRE image edge to edge, no sky at the bottom."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of the Amazon rainforest floor: wet brown fallen leaves, roots, small ferns, mud. Flat texture, fills the entire image."},
+            {"id": "agua", "formato": "1:1", "prompt": "TOP-DOWN orthographic view of a shallow brown-green jungle stream water surface with small ripples, a few floating leaves, light reflections. Seamless flat texture, fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "arvore", "fundo": "magenta", "prompt": "A tall Amazon rainforest tree with a thick trunk, buttress roots, lianas hanging and a dense green crown. Object only."},
+            {"id": "cabana", "fundo": "magenta", "prompt": "A small rustic wooden lumberjack hut on stilts with a palm-leaf roof at a jungle riverbank, a wooden boat tied in front of it, a red gasoline can on the steps. Front view. Object only."},
+            {"id": "canoa", "fundo": "magenta", "prompt": "A long wooden river canoe seen from the side with three lumberjacks in straw hats rowing, and a girl lying wrapped in a blanket in the middle. Object only."},
+            {"id": "balas", "fundo": "magenta", "prompt": "TOP-DOWN view of a tiny open paper bag of colorful round hard candies on a big green leaf. Object only."},
+        ],
+    },
 }
 
 

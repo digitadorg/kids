@@ -216,6 +216,54 @@ ELENCO = {
         },
         "rostos": {"base": {"vivo": "SAME image, same framing, pixel-aligned. Now the sign is ALIVE: two big glowing white eyes and a thin creepy smile appear on the yellow sign, and two long thin grey metal arms come out of the sides waving. Everything else identical."}},
     },
+    # ---------------- Documentário "Caiu do céu e viveu" (03/12/2026) — caso real de 1971, desenho NÃO é retrato da pessoa real
+    "juliane": {
+        "desc": ("a 17-year-old teenage girl in 1971 with an ICONIC look: shoulder-length light-brown hair held back by a bright white headband, "
+                 "big round glasses, a short sleeveless sky-blue party minidress with a small white collar, one white sandal on her left foot "
+                 "and the right foot bare, slim, determined brave face"),
+        "base": "standing facing the viewer, calm gentle face, arms relaxed, mouth closed",
+        "poses": {
+            "aviao": "Same character sitting in a 1970s airplane window seat with a seat belt (the blue airplane seat IS drawn), smiling, holding a small wrapped Christmas present on her lap, looking to the side at the window.",
+            "medo": "Same character sitting in the same blue airplane seat with the seat belt, gripping the armrests, eyes wide in terror, hair flying, a blue sweat drop, mouth open.",
+            "caindo": "Same character still strapped into a ROW OF THREE blue airplane seats (all three seats drawn), falling through the sky, seen from slightly below, the seats tilted and spinning, her hair and dress blown upward by the wind, eyes closed, unconscious, a few torn cloth straps fluttering. Dramatic.",
+            "acorda": "Same character sitting on the ground, dazed, glasses GONE, a hand holding her broken left shoulder, a small cut on her forehead, the dress dirty and torn, squinting, confused, mouth slightly open.",
+            "chama": "Same character WITHOUT glasses, dirty torn dress, standing, both hands cupped around her mouth, calling out loudly, worried eyebrows, mouth closed.",
+            "anda-1": "Same character WITHOUT glasses, dirty torn dress, walking to the LEFT in SIDE VIEW, holding her hurt left arm against her body, left leg forward, mid-stride, exhausted but determined.",
+            "anda-2": "Same character WITHOUT glasses, dirty torn dress, walking to the LEFT in SIDE VIEW, holding her hurt left arm, legs passing each other (contact pose), exhausted but determined.",
+            "balas": "Same character WITHOUT glasses, dirty torn dress, sitting on a rock, looking sadly at a tiny paper bag of colorful candies in her hands.",
+            "braco": "Same character WITHOUT glasses, dirty torn dress, standing, looking at a swollen wound on her right upper arm with pain and disgust, wincing.",
+            "ceu": "Same character WITHOUT glasses, dirty torn dress, standing, looking UP at the sky, one arm raised high waving desperately, mouth open shouting.",
+            "cansada": "Same character WITHOUT glasses, dirty torn dress, sitting on the ground leaning against a wooden post, exhausted, eyes half closed, breathing, but a tiny hopeful smile.",
+        },
+        "rostos": {"base": ["pisca"], "chama": ["a", "o", "e"], "acorda": ["pisca"], "cansada": ["pisca"], "braco": ["pisca"]},
+    },
+    "juliane_adulta": {
+        "desc": ("the same girl grown up: a woman in her 40s, the same shoulder-length light-brown hair with a white headband, big round glasses, "
+                 "a khaki field biologist shirt with many pockets, cargo trousers, boots, binoculars around her neck, a warm wise smile"),
+        "base": "standing facing the viewer holding a small notebook, calm and proud, mouth closed",
+        "poses": {},
+        "rostos": {"base": ["pisca"]},
+    },
+    "mae_jul": {
+        "desc": ("a German-Peruvian ornithologist mother in her 40s in 1971: short wavy dark-blond hair, kind eyes, a mustard yellow blouse, "
+                 "a small bird-shaped brooch"),
+        "base": "sitting in a blue 1970s airplane aisle seat with a seat belt (the seat IS drawn), smiling, turned slightly toward her right, mouth closed",
+        "poses": {"medo": "Same character sitting in the same blue airplane seat, holding the armrest tight, scared, looking up, mouth open."},
+        "rostos": {},
+    },
+    "pai_jul": {
+        "desc": ("a German biologist father in his 40s in 1971: tall, a short beard, a safari hat, a khaki shirt with rolled sleeves, kind serious eyes"),
+        "base": "kneeling, pointing with one finger at something on the ground beside him (a stream, NOT drawn), looking at the viewer, teaching, mouth closed",
+        "poses": {},
+        "rostos": {"base": ["a", "o", "e", "pisca"]},
+    },
+    "madeireiros": {
+        "desc": ("three Peruvian lumberjacks in 1971 standing together: straw hats, simple shirts with rolled sleeves, rubber boots, one holding an axe on his shoulder, "
+                 "surprised and kind faces"),
+        "base": "the three men standing side by side facing the viewer, surprised, one pointing forward, all in one group",
+        "poses": {},
+        "rostos": {},
+    },
 }
 
 # variações da MESMA imagem só mudando o rosto (a textura troca no mesmo lugar, sem pulo) — "expressão no rosto"
