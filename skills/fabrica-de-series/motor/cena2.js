@@ -768,7 +768,11 @@ window.renderAt = function (t) {
   const nomeCam = (APELIDOS[setNome] && APELIDOS[setNome][c.cam]) || c.cam;
   const cam = CAMS[nomeCam] || CAMS.casa_abre;
   const k = ease(u);
-  const p = V(...cam.de).lerp(V(...cam.para), k);
+  // mov_forte: o "afasta" do motor não pode anular a aproximação da câmera (o plano parecia parado na régua):
+  // nesses planos começa no enquadramento fechado (para) e abre até o aberto (de) + afasta
+  let camDe = cam.de, camPara = cam.para;
+  if (rot.mov_forte && c.i % 3 !== 1 && V(...cam.para).distanceTo(V(...cam.alvo)) < V(...cam.de).distanceTo(V(...cam.alvo))) { camDe = cam.para; camPara = cam.de; }
+  const p = V(...camDe).lerp(V(...camPara), k);
   const alvo = V(...cam.alvo);
   // movimento de série: anda de lado e afasta (alternando por cena), como no Day 23 / Shorts
   const dirV = alvo.clone().sub(p).normalize(); const lat = new THREE.Vector3().crossVectors(dirV, V(0, 1, 0)).normalize();

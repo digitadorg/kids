@@ -17,7 +17,7 @@ Referências medidas quadro a quadro: `TITI-AI/referencias/yt-cP_c-swfRIc` (Shor
 | Personagem não "pula" de pose | entrada com assentamento (antecipação), respiração, balanço, piscar, boca; poses intermediárias pedidas ao Codex quando o movimento aparece na tela |
 
 ## Checklist antes de entregar (QA)
-1. Rodar `medir_quadros.py` e comparar com a referência (corte ≤ 2,5 s, pan ≥ 30%, escuro 30–50%, sons ≥ 8/10 s).
+1. Rodar `medir_quadros.py` e comparar com a referência (corte ≤ 2,5 s, **câmera mexendo ≥ 83% dos planos** (nível da Domingo P2 — nenhum número abaixo do episódio anterior; consistência), pan ≥ 30%, escuro 30–50%, sons ≥ 8/10 s). Em episódio novo usar `"mov_forte": true`, `"pan_min": 0.12`, `"celular_anda": true`.
 2. Ver TODOS os planos (planos.jpg) e os quadros-chave em tamanho cheio: tela do celular legível? rosto cortado? algo tapando a câmera?
 3. Continuidade: a pose bate com a história (se sentou, continua sentada).
 4. Nada de plano vazio: toda cena tem algo se mexendo (pés, luz, poeira, ator, objeto).
