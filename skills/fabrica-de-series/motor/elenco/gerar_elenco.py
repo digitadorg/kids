@@ -44,6 +44,10 @@ ELENCO = {
             "anda-2": "Same character walking to the RIGHT, side view, legs passing each other (contact pose), arms close to the body, mid-stride, worried face.",
             "sentada-perfil": "Same character sitting (the seat is NOT drawn), SIDE VIEW facing RIGHT, hands resting on her knees, patient, worried, gentle face, profile.",
             "lagrima": "Same character facing the viewer, eyes full of tears, one tear running down her cheek, a hand on her chest, heartbroken but gentle.",
+            # Parte 3
+            "sentada-estende": "Same character sitting (the seat is NOT drawn), SIDE VIEW facing RIGHT, her right arm stretched forward offering a smartphone with the lit screen facing forward, calm, gentle, trusting face, profile.",
+            "sentada-brava": "Same character sitting (the seat is NOT drawn), facing the viewer, gripping a smartphone in her right hand, angry frown, eyebrows down, jaw tight, ready to answer the call and fight.",
+            "sentada-sorri": "Same character sitting (the seat is NOT drawn), facing the viewer, eyes wet with tears, a soft proud smile, both hands resting on her knees.",
         },
     },
     "lucas6": {
@@ -51,6 +55,12 @@ ELENCO = {
                  "with a red collar, small black shoes"),
         "base": "standing facing the viewer, singing joyfully and loudly with his mouth wide open, eyes squeezed happily, hands together in front of his chest",
         "poses": {"fala": "SAME image, same pose. Only change the mouth: half open, a different singing syllable, eyes open and happy. Keep everything else identical."},
+    },
+    "lider6": {
+        "desc": ("a 7-year-old Brazilian boy, light tan skin, chubby round face with freckles, straight light-brown hair with a bowl cut, a big "
+                 "gap between his front teeth, wearing a white church choir robe with a red collar, small black shoes"),
+        "base": "standing facing the viewer, singing VERY loudly and off-key with total confidence: head tilted back, mouth wide open, eyes squeezed shut, arms spread wide",
+        "poses": {"fala": "SAME image, same pose. Only change the mouth: a different loud singing syllable, mouth stretched sideways. Keep everything else identical."},
     },
     "coral_a": {
         "desc": ("a 6-year-old Brazilian girl, light tan skin, brown hair in two puffy pigtails, rosy cheeks, wearing a white church choir "
@@ -74,6 +84,11 @@ ELENCO = {
             "mostra-celular": "Same character sitting (the seat is NOT drawn), facing the viewer, holding a smartphone out toward the viewer with the dark screen facing the viewer, eyes red and full of tears about to fall, lips trembling.",
             "perfil": "Same character sitting (the seat is NOT drawn), SIDE VIEW facing LEFT, head down, holding a smartphone in his lap, sad, profile.",
             "chora": "Same character sitting (the seat is NOT drawn), facing the viewer, crying, tears running down, one hand covering his eyes, shoulders shaking.",
+            # Parte 3
+            "assustado": "Same character sitting (the seat is NOT drawn), facing the viewer, holding a smartphone in his lap, FROZEN in shock: eyes wide open, small pupils, mouth slightly open, a blue sweat drop on his temple, shoulders up.",
+            "viva-voz": "Same character sitting (the seat is NOT drawn), facing the viewer, holding a smartphone flat in front of his mouth with both hands (speakerphone call, the screen faces up), nervous, eyebrows tense, listening carefully.",
+            "sorriso": "Same character sitting (the seat is NOT drawn), facing the viewer, eyes still a little red, a small shy almost-smile, shoulders relaxed, holding a smartphone in his lap.",
+            "olha-lado": "Same character sitting (the seat is NOT drawn), three-quarter view turned to the RIGHT, looking up to someone at his right, unsure, asking with his eyes, holding a smartphone against his chest.",
         },
     },
     "marido": {

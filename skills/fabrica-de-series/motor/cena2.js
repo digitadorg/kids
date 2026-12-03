@@ -377,8 +377,8 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66 };
-const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06 };
+const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -482,6 +482,39 @@ function telaLider(c, t) {
   c.fillStyle = "#e53935"; c.beginPath(); c.arc(95, 620, 40, 0, 7); c.fill(); c.fillStyle = "#43a047"; c.beginPath(); c.arc(265, 620, 40 * pul, 0, 7); c.fill();
   c.fillStyle = "#fff"; c.font = F(36); c.fillText("✕", 95, 633); c.fillText("✆", 265, 633); c.textAlign = "left";
 }
+// ---- Parte 3: chamada em viva-voz, vídeo antigo do coral, mensagem do líder
+let fotoCoral = null;
+try { fotoCoral = await new Promise((ok, err) => { const im = new Image(); im.onload = () => ok(im); im.onerror = err; im.src = "/motor3d/cenarios/quarto_filho/video-coral.png"; }); } catch (e) {}
+function telaChamada(c, t) {
+  const gg = c.createLinearGradient(0, 0, 0, 740); gg.addColorStop(0, "#14303a"); gg.addColorStop(1, "#0b141a"); c.fillStyle = gg; c.fillRect(0, 0, 360, 740);
+  c.textAlign = "center"; c.fillStyle = "#c9b393"; c.beginPath(); c.arc(180, 200, 62, 0, 7); c.fill(); c.fillStyle = "#5a3d2c"; c.font = F(60); c.fillText("D", 180, 222);
+  c.fillStyle = "#fff"; c.font = F(36); c.fillText("Pr. Diego", 180, 330);
+  const s = 4 + Math.floor(t); c.fillStyle = "#25d366"; c.font = F(26, 500); c.fillText(`0:${String(s).padStart(2, "0")}`, 180, 370);
+  for (let i = 0; i < 14; i++) { const hh = 4 + 26 * Math.abs(Math.sin(i * 1.3 + t * 5)) * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.7))); c.fillStyle = "#4b6a73"; c.fillRect(82 + i * 14, 440 - hh / 2, 7, hh); }
+  const bt = [["🔊", "#f2f2f2", "#111"], ["🎤", "#2a3942", "#fff"], ["✕", "#e53935", "#fff"]];
+  bt.forEach(([ic, bg, fg], i) => { const x = 80 + i * 100; c.fillStyle = bg; c.beginPath(); c.arc(x, 620, 36, 0, 7); c.fill(); c.fillStyle = fg; c.font = F(30); c.fillText(ic, x, 632); });
+  c.fillStyle = "#aebac1"; c.font = F(16, 500); c.fillText("viva-voz", 80, 680); c.textAlign = "left";
+}
+function telaVideoCoral(c, t, dur) {
+  topoChat(c, "Pr. Diego", "online", "#1f2c34");
+  bolha(c, 14, 120, 320, 420, "#fff");
+  c.save(); c.beginPath(); c.roundRect(24, 130, 300, 360, 12); c.clip();
+  if (fotoCoral) { const z = 1 + clamp(t / 3) * 0.06; c.drawImage(fotoCoral, 174 - 150 * z, 310 - 180 * z, 300 * z, 360 * z); }
+  else { c.fillStyle = "#3a2f4a"; c.fillRect(24, 130, 300, 360); }
+  c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(24, 130, 300, 360);
+  const k = clamp(t / 0.5); c.fillStyle = `rgba(255,255,255,${0.9 * (1 - k * 0.6)})`; c.beginPath(); c.arc(174, 310, 34, 0, 7); c.fill(); c.fillStyle = "#111"; c.beginPath(); c.moveTo(164, 292); c.lineTo(164, 328); c.lineTo(192, 310); c.closePath(); c.fill();
+  c.restore();
+  c.fillStyle = "#fff"; c.font = F(18, 500); c.fillText("🎥 0:41", 34, 476);
+  c.fillStyle = "#e9edef"; c.font = F(22, 600); c.fillText("coral_2014.mp4", 28, 524);
+}
+function telaMsgLider(c, modo, t, dur) {
+  topoChat(c, "Pr. Diego", modo === "msg_lider" && t < dur * 0.45 ? "digitando..." : "online", "#1f2c34");
+  bolha(c, 14, 112, 200, 150, "#fff"); if (fotoCoral) { c.save(); c.beginPath(); c.roundRect(22, 120, 184, 134, 10); c.clip(); c.drawImage(fotoCoral, 22, 100, 184, 184 * fotoCoral.height / fotoCoral.width); c.restore(); }
+  const z = modo === "msg_lider_zoom" ? 1.25 : 1; const on = modo === "msg_lider_zoom" || t > dur * 0.45;
+  if (on) { const k = modo === "msg_lider_zoom" ? 1 : easeOut(clamp((t - dur * 0.45) / 0.25)); c.save(); c.globalAlpha = k; c.translate(14, 290); c.scale(z, z);
+    bolha(c, 0, 0, 250, 70, "#fff"); c.fillStyle = "#ffffff"; c.font = F(28); c.fillText("Canta comigo às 9?", 14, 46); c.restore(); }
+  else { bolha(c, 14, 290, 90, 44, "#fff"); for (let i = 0; i < 3; i++) { c.fillStyle = "#aebac1"; c.beginPath(); c.arc(38 + i * 20, 312 + Math.sin(t * 8 + i) * 3, 6, 0, 7); c.fill(); } }
+}
 function telaCama(tx, modo, t) {
   const c = tx.userData.ctx; c.fillStyle = "#0c0e14"; c.fillRect(0, 0, 360, 740);
   if (modo === "lider") telaLider(c, t);
@@ -510,6 +543,9 @@ function tela(modo, tc, dur) {
     }
   } else if (modo.startsWith("jovens_")) { telaJovens(c, modo, tc, dur);
   } else if (modo === "lider_chamando") { telaLider(c, tc);
+  } else if (modo === "chamada_viva") { telaChamada(c, tc);
+  } else if (modo === "video_coral") { telaVideoCoral(c, tc, dur);
+  } else if (modo.startsWith("msg_lider")) { telaMsgLider(c, modo, tc, dur);
   } else if (modo === "filho_chega") {
     const gg = c.createLinearGradient(0, 0, 0, 740); gg.addColorStop(0, "#1c2440"); gg.addColorStop(1, "#3b2a3f"); c.fillStyle = gg; c.fillRect(0, 0, 360, 740);
     c.fillStyle = "#fff"; c.textAlign = "center"; c.font = F(96, 500); c.fillText("23:58", 180, 170);
@@ -603,6 +639,16 @@ const CAMS = {
   // igreja
   igreja_corredor: { de: [0.3, 1.35, -1.0], para: [0.05, 1.0, -2.55], alvo: [0, 0.7, -4.25], fov: 46 },
   coral_close: { de: [0.18, 0.86, -3.3], para: [0.05, 0.82, -3.48], alvo: [0, 0.8, -4.2], fov: 40, pan: 0.08 },
+  // Parte 3
+  coral_dois: { de: [0.05, 0.86, -2.6], para: [0.0, 0.82, -2.9], alvo: [0.0, 0.68, -4.2], fov: 48, pan: 0.1 },
+  coral_lucas: { de: [-0.18, 0.86, -3.35], para: [-0.24, 0.82, -3.5], alvo: [-0.3, 0.8, -4.2], fov: 40, pan: 0.06 },
+  coral_lider: { de: [0.48, 0.85, -3.12], para: [0.4, 0.83, -3.28], alvo: [0.32, 0.76, -4.2], fov: 42, pan: 0.06 },
+  q_mae_s_close: { de: [-0.95, 1.1, 0.82], para: [-1.07, 1.05, 0.55], alvo: [-1.15, 0.98, -0.32], fov: 40, pan: 0.06 },
+  q_mae_s_soco: { de: [-1.12, 1.03, 0.42], para: [-1.13, 1.02, 0.36], alvo: [-1.15, 0.99, -0.32], fov: 40, tremor: 2, pan: 0.02 },
+  q_porta_fora: { de: [-0.45, 1.4, 2.95], para: [-0.55, 1.34, 2.55], alvo: [-0.75, 0.72, -0.4], fov: 46, pan: 0.08 },
+  q_lucas_close2: { de: [-0.24, 1.05, 0.74], para: [-0.33, 1.0, 0.5], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
+  q_lucas_perfil2: { de: [-0.02, 1.07, 0.74], para: [-0.19, 1.02, 0.48], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
+  q_mae_s_perfil: { de: [-0.86, 1.08, 1.06], para: [-1.02, 1.03, 0.76], alvo: [-1.15, 0.92, -0.32], fov: 42, pan: 0.06 },
 };
 const APELIDOS = { quarto: { celular_mao: "celular_quarto" }, casa: { celular_mao: "celular_casa", mae_voto: "mae_voto", produto: "produto_casa", mae_rosto: "mae_rosto" }, corredor: { celular_mao: "celular_corredor", mae_rosto: "mae_rosto_corr", mae_rosto_soco: "mae_rosto_soco_corr", mae_voto: "mae_voto_corr", produto: "produto_corr" } };
 
@@ -611,7 +657,7 @@ const APELIDOS = { quarto: { celular_mao: "celular_quarto" }, casa: { celular_ma
 // =====================================================================================
 const $ = (id) => document.getElementById(id);
 const mostra = (id, sim) => $(id).classList.toggle("oculto", !sim);
-const VERMELHAS = new Set(["molhada", "chão.", "enviar.", "plateia.", "pregar.", "parede.", "igreja.", "dois"]);
+const VERMELHAS = new Set(["vergonha", "molhada", "chão.", "enviar.", "plateia.", "pregar.", "parede.", "igreja.", "dois"]);
 function legenda(t, c) {
   const el = $("legenda");
   if (c.enquete || c.enquete_fica || c.carimbo || t < (rot.capa?.ate || 0) || c.regra && t - c.ini < 2.4) { el.innerHTML = ""; return; }
@@ -670,11 +716,11 @@ function overlays(t, c) {
   const hudH = $("hud").offsetHeight || 170;
   $("regras").style.top = 58 + hudH + 8 + "px";
   // lista
-  const iL = acha((x) => x.lista); const listaOn = iL >= 0 && t >= cenas[iL].ini + 0.25 && (iR < 0 || c.i < iR) && !lembr && !c.versiculo;
+  const iL = acha((x) => x.lista); const listaOn = iL >= 0 && t >= cenas[iL].ini + 0.25 && (iR < 0 || c.i < iR || iL > iR || rot.lista_fica) && !grande && !lembr && !c.versiculo && !c.enquete && !c.enquete_fica && !fimOn;
   mostra("lista", listaOn);
   if (listaOn) {
     const itens = cenas.filter((x) => x.lista_add && t >= x.ini + 0.35).map((x) => ({ ...x.lista_add, t0: x.ini + 0.35 }));
-    $("lista").style.top = 58 + hudH + 12 + "px";
+    $("lista").style.top = 58 + hudH + 12 + ($("regras").offsetHeight ? $("regras").offsetHeight + 10 : 0) + "px";
     $("lista").innerHTML = `<div class="tit">${cenas[iL].lista}</div>` + itens.map((it) => { const k = easeOut(clamp((t - it.t0) / 0.3));
       return `<div class="it ${it.ok ? "ok" : "no"}" style="opacity:${k};transform:translateX(${(1 - k) * -40}px)"><i>${it.ok ? "✓" : "✗"}</i><span>${it.t}${it.sub ? `<small>${it.sub}</small>` : ""}</span></div>`; }).join("");
   }
@@ -727,7 +773,7 @@ window.renderAt = function (t) {
   // movimento de série: anda de lado e afasta (alternando por cena), como no Day 23 / Shorts
   const dirV = alvo.clone().sub(p).normalize(); const lat = new THREE.Vector3().crossVectors(dirV, V(0, 1, 0)).normalize();
   const lado = (c.i + (c._sub || 0)) % 2 ? 1 : -1, km = ease(u) - 0.5;
-  const pan = cam.pan ?? 0.26;
+  const pan = Math.max(cam.pan ?? 0.26, rot.pan_min || 0);
   p.addScaledVector(lat, lado * pan * km); alvo.addScaledVector(lat, lado * pan * 0.45 * km);
   if (c.i % 3 !== 1) p.addScaledVector(dirV, -0.22 * ease(u));
   // câmera na mão: tremor lento + vibração fina
@@ -743,7 +789,8 @@ window.renderAt = function (t) {
   cel.visible = ehCel;
   if (ehCel) {
     const vibM = c.acao === "vibra" && (tc % 0.9) < 0.5;
-    cel.position.set(0.02 + Math.sin(t * 1.3) * 0.002 + (vibM ? Math.sin(t * 150) * 0.003 : 0), -0.01 + Math.sin(t * 1.7) * 0.002, -0.37);
+    const mv = rot.celular_anda ? 1 : 0, ku = ease(u);
+    cel.position.set(0.02 + Math.sin(t * 1.3) * 0.002 + (vibM ? Math.sin(t * 150) * 0.003 : 0) + mv * lado * 0.014 * (ku - 0.5), -0.01 + Math.sin(t * 1.7) * 0.002, -0.37 - mv * 0.035 * (1 - 2 * ku));
     cel.rotation.set(0.12, -0.18, 0.06 + Math.sin(t * 0.9) * 0.01);
     tela(c.tela, tc, c.dur);
   }
@@ -776,7 +823,7 @@ window.renderAt = function (t) {
       if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
       if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
       const m = malhaSpr(a.q, spr); if (!m) continue;
-      m.visible = true; m.material.emissiveIntensity = setNome === "quarto" ? 0.3 : 0.5;
+      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome === "quarto" ? 0.3 : 0.5);
       const resp = Math.sin((t + a.x) * Math.PI * 2 / 3.4);
       const balanco = Math.sin((t + a.z) * 0.9) * 0.012;
       // entrada: pequeno "assentar" no começo da cena (antecipação/overshoot)
@@ -842,11 +889,11 @@ window.renderAt = function (t) {
   if (setNome === "quarto") {
     let ang = 0; if (c.acao === "porta_abre") ang = ease(clamp((tc - 0.1) / 1.1)) * 1.3; else if (c.porta_aberta) ang = 1.3;
     d.porta.rotation.y = -ang; d.luzCorr.intensity = ang / 1.3 * 38;
-    const comCel = (c.atores || []).some((a) => /sentado|perfil|mostra/.test(a.spr || ""));
+    const comCel = (c.atores || []).some((a) => /sentado|perfil|mostra|viva|sorriso|olha/.test(a.spr || ""));
     d.luzCelLucas.intensity = comCel ? 0.3 * (0.92 + 0.08 * ruido(t * 5, 3)) : 0;
     // relógio: 00:0X, ponteiro de segundos dando tique a cada segundo
     const seg = Math.floor(t) % 60;
-    if (d.ponteiros) { d.ponteiros[0].rotation.z = -(0.03) * Math.PI * 2; d.ponteiros[1].rotation.z = -((5 + t / 60) / 60) * Math.PI * 2; d.ponteiros[2].rotation.z = -(seg / 60) * Math.PI * 2;
+    if (d.ponteiros) { d.ponteiros[0].rotation.z = -(0.03) * Math.PI * 2; d.ponteiros[1].rotation.z = -(((rot.relogio_min ?? 5) + t / 60) / 60) * Math.PI * 2; d.ponteiros[2].rotation.z = -(seg / 60) * Math.PI * 2;
       d.ponteiros.forEach((pg) => pg.position.set((d.relCx ?? 0), (d.relCy ?? 0.12), 0.004)); }
     // celular dela vibrando na cama
     const vib = c.acao === "vibra" && (tc % 0.9) < 0.5;

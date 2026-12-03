@@ -235,9 +235,42 @@ def main():
         for sb in c.get("sub", []):
             if sb.get("cam") == "q_relogio":
                 for j in range(3): poe(tique_relogio(), ini + sb["aos"] + j * 1.0 + 0.1, 0)
+        # Parte 3: atender, viva-voz, vídeo do coral, mensagem digitando, braço estendendo o celular
+        if c.get("acao") == "atende": poe(fx("a:foley-celular-atende"), ini + 0.15, -2)
+        if tela == "chamada_viva":
+            ch = pb(pa(ruido(int((t1 - ini) * SR)), 900), 3200) * 0.05; poe(ch * env(len(ch), 0.05, 0.2), ini, -14)
+        if tela == "video_coral": poe(carrega(LIB / "biblioteca-interna/efeitos/ui-clicks/06-click-button-tap.mp3"), ini + 0.35, -6)
+        if tela == "msg_lider":
+            dg = carrega(E / "digitacao/digitacao-smartphone-01.wav"); poe(np.tile(dg, 4)[: int((t1 - ini) * 0.45 * SR)], ini + 0.1, -12)
+            poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + (t1 - ini) * 0.45, -6)
+        if c.get("cam") == "q_porta_fora" and "sentada-estende" in [a.get("spr") for a in c.get("atores", [])]:
+            poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.0 * SR)], ini + 0.1, -10)
+    # coral de crianças: começa no vídeo do celular (som de alto-falante) e enche a igreja na lembrança
+    iv = next((i for i, c in enumerate(cenas) if c.get("tela") == "video_coral"), None)
+    if iv is not None:
+        lemb = [i for i, c in enumerate(cenas) if i > iv and c.get("luz") == "lembranca"]
+        t0, tA = cenas[iv]["ini"] + 0.5, cenas[iv]["t1"]
+        tB = cenas[lemb[-1]]["t1"] if lemb else tA
+        cor = fx("a:foley-coral-criancas"); n = int((tB - t0 + 0.4) * SR)
+        cor = np.tile(cor, n // len(cor) + 2)[:n]
+        k = int((tA - t0) * SR); cel_ = pb(pa(cor[:k], 700), 3500); sala = cor[k:]
+        poe(cel_ * env(len(cel_), 0.05, 0.05), t0, -9)
+        poe(sala * env(len(sala), 0.08, 0.5), tA, -5)
     # 5) voz por cima
     mix *= db(-5)
-    poe(carrega(pasta / "voz/fala.mp3"), 0, 0)
+    # ducking: enquanto a narradora fala o fundo desce ~7 dB (regra: voz ~7 dB acima do fundo); nas pausas o fundo volta
+    vz = carrega(pasta / "voz/fala.mp3")
+    if rot.get("ducking", 7):
+        h = int(0.05 * SR); nb = len(vz) // h
+        rms = np.sqrt(np.mean(vz[: nb * h].reshape(nb, h) ** 2, 1))
+        ativo = (rms > 10 ** (-42 / 20)).astype(np.float32)
+        g = np.ones(nb, np.float32); alvo = db(-rot.get("ducking", 7)); cur = 1.0
+        for j in range(nb):  # desce rápido (0,1 s), sobe devagar (0,4 s)
+            want = alvo if ativo[max(0, j - 1): j + 3].any() else 1.0
+            cur += (want - cur) * (0.6 if want < cur else 0.12); g[j] = cur
+        ganho = np.ones(N, np.float32); ganho[: nb * h] = np.repeat(g, h)
+        mix *= ganho
+    poe(vz, 0, 0)
     mix = np.tanh(mix * 1.1) / 1.1
     est = (np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype(np.int16)
     with wave.open(str(pasta / "_som.wav"), "w") as w:

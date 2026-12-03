@@ -8,6 +8,7 @@
 |---|---|---|
 | Domingo · Parte 1 (1:05) | `videos/s3-b-domingo-v3` | elenco ilustrado no 3D, teatro de sombra (pés atrás da porta), batida/passos/maçaneta |
 | Domingo · Parte 2 (46 s) | `videos/s3-b-domingo-p2` | **o melhor**: quarto pintado pelo Codex, corte a cada 2,01 s, painel VOCÊ ESCOLHEU, silêncio com relógio, abraço |
+| Domingo · Parte 3 (1:32) | `videos/s3-b-domingo-p3` | escolha 2, líder também riu, mãe passa o celular, coral de 2014 (plantar e pagar), 47 planos |
 | A pia · Parte 1 (1:06) | `videos/s3-a-pia-v3` | 28 planos, marido entrando andando, POV, versículo narrado inteiro |
 Comparar tudo lado a lado: `videos/comparar.html` (servidor "comparar-videos" do `.claude/launch.json`).
 Referências externas medidas quadro a quadro: Day 23 (`TITI-AI/referencias/day23-ig-*`) e "Your Trainer Arc" (`referencias/yt-*`).
@@ -65,4 +66,6 @@ Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo d
 
 ## 8. Campos do roteiro (motor cena2)
 `set` (casa/corredor/igreja/quarto) · `cam` (ver CAMS no cena2.js) · `atores: [{q, spr, x, z, anda:{de,para}, fala}]` · `tela` (celular na mão) · `acao` (porta_abre, chave, vibra, quase_bate + `bate`, macaneta, musica_para) · `pes` · `sub` · `pausas` · `escolha` · `regras_anteriores` · `parte` · `capa` · `hud` · `timer` · `lista`/`lista_add` · `carimbo` · `regra` · `versiculo` · `enquete`/`enquete_fica` · `fim` · `produto` · `luz` · `porta_aberta` · `silencio` · `chave` (palavra colorida).
+Novos na Parte 3: `relogio_min` (minuto do relógio do quarto) · `lista_fica` (lista ✓/✗ continua depois da regra) · `ducking` (dB que o fundo desce quando a narradora fala; 9 na P3) · `pan_min` (câmera sempre anda de lado; 0.12) · `celular_anda` (celular na mão aproxima e desliza) · `brilho` no ator (tira estouro do bloom) · `pausas[].vez` (palavra repetida na fala).
+Duração: ~11 letras/s de voz. Para 1:30–2:00, escrever ~1.050–1.300 letras (a P3 tem 1.070 letras = 1:32).
 Lições acumuladas: `maquina/LICOES.md`. Técnica medida: `maquina/TECNICA-DAY23.md`.

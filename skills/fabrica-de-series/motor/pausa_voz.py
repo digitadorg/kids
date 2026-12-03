@@ -19,8 +19,10 @@ def main():
     pal = json.loads((pasta / "voz/palavras.json").read_text(encoding="utf-8"))
     voz = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(pasta / "voz/fala.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                                        capture_output=True).stdout, np.float32)
-    for p in sorted(rot.get("pausas", []), key=lambda p: -next(i for i, w in enumerate(pal) if w["w"] == p["depois_de"])):
-        k = next(i for i, w in enumerate(pal) if w["w"] == p["depois_de"])
+    def acha(p):  # "vez": 2 = a 2ª vez que a palavra aparece (palavra repetida na fala)
+        return [i for i, w in enumerate(pal) if w["w"] == p["depois_de"]][p.get("vez", 1) - 1]
+    for p in sorted(rot.get("pausas", []), key=lambda p: -acha(p)):
+        k = acha(p)
         t = (pal[k]["f"] + pal[k + 1]["i"]) / 2 if k + 1 < len(pal) else pal[k]["f"] + 0.1
         a = int(t * SR)
         voz = np.concatenate([voz[:a], np.zeros(int(p["seg"] * SR), np.float32), voz[a:]])
