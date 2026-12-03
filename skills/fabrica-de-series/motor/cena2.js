@@ -435,7 +435,7 @@ if (rot.cenas.some((c) => c.set === "cozinha")) {
   d.gelZ = -1.72 + 0.295 * wA;                               // centro do corpo (desenho: corpo ocupa ~59% da largura)
   d.gel = objP(g, tGel, 1.72, 1.93, d.gelZ, -Math.PI / 2, 0.34);
   d.fogao = objP(g, tFog, 1.05, -1.22, -1.38, 0, 0.36);
-  d.mesa = objP(g, tMesa, 0.98, -1.5, 1.25, 0.6, 0.34);
+  d.mesa = objP(g, tMesa, 0.98, -1.74, 1.15, Math.PI / 2, 0.34);   // encostada na parede da esquerda: longe das câmeras (a câmera de baixo atravessava a mesa = clarão)
   // relógio de parede (desenho do Codex sem ponteiros; os ponteiros são do motor)
   d.relogio = new THREE.Group(); d.relogio.position.set(1.985, 1.95, 0.95); d.relogio.rotation.y = -Math.PI / 2; g.add(d.relogio);
   if (tRel) { const h = 0.34, w = h * tRel.image.width / tRel.image.height; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tRel, transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveMap: tRel, emissiveIntensity: 0.25 })); d.relogio.add(m); d.relR = h * 0.36; }
