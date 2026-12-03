@@ -1,0 +1,93 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Igreja — teste de câmeras</title>
+<style>html,body{margin:0;background:#19161a;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/_three/build/three.module.js","three/addons/":"/_three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { montaIgrejaReal, animaIgrejaReal, CAMS_IGREJA } from "./igreja_real.js";
+import { suave } from "./anima.js";
+
+try {
+  const W = 1080, H = 1920;
+  const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:"high-performance" });
+  renderer.setSize(W,H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x26222a);
+  const igreja = new THREE.Group();
+  scene.add(igreja);
+  const d = await montaIgrejaReal(THREE,igreja,{renderer});
+  scene.environment = d.envMap;
+  const camera = new THREE.PerspectiveCamera(45,W/H,0.035,65);
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  const bokeh = new BokehPass(scene,camera,{ focus:3, aperture:0.0035, maxblur:0.006 });
+  composer.addPass(bokeh);
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.32,0.6,0.92));
+  composer.addPass(new OutputPass());
+  window.cameras = Object.keys(CAMS_IGREJA);
+  window.foto = (nome,u=0.42,luz_culto) => {
+    const c = CAMS_IGREJA[nome];
+    const look = new THREE.Vector3(...c.alvo);
+    camera.position.set(...c.de).lerp(new THREE.Vector3(...c.para),suave(u));
+    camera.lookAt(look);
+    camera.fov = c.fov;
+    camera.updateProjectionMatrix();
+    bokeh.uniforms.focus.value = c.foco*camera.position.distanceTo(look) /
+      new THREE.Vector3(...c.de).distanceTo(look);
+    const entrada = nome === "ig_close_porta" || nome === "ig_pov_lucas_porta";
+    animaIgrejaReal(d,2.7+u,{cena:{luz_culto:luz_culto ?? (entrada?"entrada":"louvor"),porta_aberta:entrada},tc:1.5+u,u});
+    composer.render(0);
+  };
+  const validar = () => {
+    if (THREE.REVISION !== "170" || !d.envMap?.isTexture) throw Error("Three ou ambiente inválido");
+    if (d.telaoCtx.canvas.width !== 1024 || d.telaoCtx.canvas.height !== 576) throw Error("Telão inválido");
+    const sombras = [];
+    igreja.traverse(m => { if (m.isLight && m.castShadow) sombras.push(m); });
+    if (sombras.length > 3) throw Error("Limite de luzes com sombra excedido");
+    const luzes = ["entrada","louvor","silencio","festa"].map(luz_culto => {
+      animaIgrejaReal(d,0,{cena:{luz_culto}});
+      return [d.sol.intensity,d.recortes[0].intensity,d.luzFria.intensity,d.luzTela.intensity,d.heads[0].l.intensity];
+    });
+    if (!(luzes[0][0] > luzes[1][0] && luzes[1][1] > luzes[0][1] && luzes[1][3] > 0 &&
+      luzes[2][0] === 0 && luzes[2][2] > 0 && luzes[2][3] === 0 && luzes[3][4] > luzes[1][4])) {
+      throw Error("Estados de luz do culto inválidos");
+    }
+    d.tocaMic(0,2);
+    const estado = {cena:{luz_culto:"festa",porta_aberta:true,telao:"letra"},tc:1.2,u:0.4};
+    const amostra = () => {
+      animaIgrejaReal(d,2.2,estado);
+      return JSON.stringify([d.mics[0].rotation.z,d.portaE.rotation.y,d.heads[0].l.target.position,
+        d.poeira.geometry.attributes.position.array[0]]);
+    };
+    const antes = amostra();
+    if (d.portaE.rotation.y >= 0 || d.portaD.rotation.y <= 0 || d.mics[0].rotation.z === 0) throw Error("Portas ou microfone sem movimento");
+    animaIgrejaReal(d,0,{cena:{luz_culto:"silencio"}});
+    if (d.heads.some(h=>h.l.intensity!==0) || d.luzFria.intensity<=0) throw Error("Estado silêncio inválido");
+    if (antes !== amostra()) throw Error("Animação dependente da ordem dos quadros");
+  };
+  validar();
+  window.foto("ig_geral_nave");
+  window.PRONTO = true;
+} catch (erro) {
+  window.FALHA = erro.stack || erro.message;
+  console.error(erro);
+}
+</script>
+</body>
+</html>

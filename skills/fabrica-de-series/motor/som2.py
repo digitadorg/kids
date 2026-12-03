@@ -152,14 +152,16 @@ def main():
 
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
-    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "quarto": amb_corredor}
+    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
     for i, c in enumerate(cenas):
-        a, b = int(c["ini"] * SR), int(c["t1"] * SR)
-        amb = cache[c["set"]][a:b]
-        poe(amb * env(len(amb), 0.02, 0.02), c["ini"], -8 if c["set"] != "igreja" else -4)
+        # J-cut: quando o lugar muda, o ambiente do lugar novo entra 0,35 s ANTES do corte (cruzando com o anterior)
+        jc = 0.35 if rot.get("jcut", False) and i > 0 and cenas[i - 1]["set"] != c["set"] else 0.0
+        a, b = int(max(0, c["ini"] - jc) * SR), int(c["t1"] * SR)
+        amb = cache.get(c["set"], cache["igreja"])[a:b]
+        poe(amb * env(len(amb), max(0.02, jc), 0.02), c["ini"] - jc, -8 if c["set"] not in ("igreja", "igreja_real") else -4)
         if c["set"] == "corredor" and i < iPara and not c.get("tela"):
             m = musica[a:b]; poe(m * env(len(m), 0.02, 0.02), c["ini"], -6 if c.get("cam", "").startswith("porta") else -12)
         if c.get("luz") in ("lembranca", "vira_lembranca"):

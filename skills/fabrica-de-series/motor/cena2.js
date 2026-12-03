@@ -7,6 +7,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { desenha, mao as desenhaMao, ELENCO, CW, CH } from "/motor3d/personagem2.js";
+import { criaBoneco } from "/motor3d/boneco.js";
 
 const W = 1080, H = 1920;
 const PASTA = "/" + new URLSearchParams(location.search).get("v");
@@ -362,6 +363,14 @@ function novoSet(nome, ox) { const g = new THREE.Group(); g.position.set(ox, 0, 
   d.poeira = poeira(g, [0.2, 1.2, -0.3], [2.4, 1.6, 2.2], 220, 0xc8d6ff);
 }
 
+// ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
+let IGR = null;
+if (rot.cenas.some((c) => c.set === "igreja_real")) {
+  IGR = await import("/motor3d/mundo/igreja_real.js");
+  const { g } = novoSet("igreja_real", 400);
+  SETS.igreja_real.d = await IGR.montaIgrejaReal(THREE, g, { M, caixa, cil, plano, malha, textura, rep, luzPonto, feixe, poeira, animaPoeira, renderer });
+}
+
 // =====================================================================================
 //  PERSONAGENS (planos que sempre olham pra câmera)
 // =====================================================================================
@@ -405,6 +414,41 @@ const todosAtores = (c) => [...(c.atores || []), ...(c.sub || []).flatMap((sb) =
 for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.anda) { precisa.add(a.q + "|anda-1"); precisa.add(a.q + "|anda-2"); }
 for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.spr) { precisa.add(a.q + "|" + a.spr); precisa.add(a.q + "|pisca"); precisa.add(a.q + "|fala"); precisa.add(a.q + "|sentada-fala"); }
 await Promise.all([...precisa].map((x) => carregaSpr(...x.split("|"))));
+// ---------- bonecos articulados (a.rig): carregar e montar a linha do tempo de ações de cada um
+const ALT_RIG = { lucas16: 1.62, diego: 1.7 };
+const bonecos = {}, linhaRig = {};
+for (const c of rot.cenas) for (const a of todosAtores(c)) if (a.rig && !bonecos[a.q]) bonecos[a.q] = await criaBoneco(THREE, a.q, a.altura || ALT_RIG[a.q] || 1.6, scene);
+{ const poe = (q, t0, acao) => { const L = (linhaRig[q] ||= []); if (!L.length || L[L.length - 1].acao !== acao) L.push({ t0, acao }); };
+  for (const c of cenas) {
+    const marca = (lista, t0) => { for (const a of lista || []) if (a.rig) { poe(a.q, t0, a.acao || "parado"); for (const x of a.acoes || []) poe(a.q, t0 + x.aos, x.acao); } };
+    marca(c.atores, c.ini); for (const sb of c.sub || []) marca(sb.atores, c.ini + sb.aos);
+  } }
+// ---------- plateia (figurantes sentados nos ASSENTOS da igreja real): de frente ou de costas conforme a câmera
+const plateia = [];
+if (IGR && rot.plateia) {
+  const ALT_FIG = { fig_1: 1.1, fig_2: 1.2, fig_3: 1.16, fig_4: 1.05, fig_5: 1.16, fig_6: 1.2, fig_7: 1.16, fig_8: 0.92 };
+  const figs = Object.keys(ALT_FIG); const geo = {};
+  for (const f of figs) for (const v of ["sentado-frente", "sentado-costas"]) await carregaSpr(f, v);
+  const mk = (f, v) => { const tx = sprTex[f + "/" + v]; if (!tx) return null; const h = ALT_FIG[f], w = h * tx.image.width / tx.image.height, k = f + v;
+    geo[k] ||= (() => { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); return g; })();
+    const m = new THREE.Mesh(geo[k], new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, roughness: 1, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.15 }));
+    m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: 0.5 }); m.visible = false; scene.add(m); return m; };
+  const reserv = new Set([IGR.LUGAR_MAE, IGR.LUGAR_BIA, IGR.LUGAR_CAIO, IGR.LUGAR_GUI]);
+  const ocup = rot.plateia.ocupacao ?? 0.7, ox = SETS.igreja_real.g.position.x;
+  IGR.ASSENTOS.forEach((a, i) => { if (reserv.has(a) || hash(i * 7.13 + 2) > ocup) return; const f = figs[Math.floor(hash(i * 3.31 + 5) * figs.length)];
+    const mF = mk(f, "sentado-frente"), mC = mk(f, "sentado-costas"); if (mF && mC) plateia.push({ mF, mC, x: ox + a.x + (hash(i) - 0.5) * 0.12, z: a.z + 0.06, ph: hash(i * 1.7) * 6.28 }); });
+}
+function animaPlateia(t, c, ativo) {
+  for (const p of plateia) {
+    if (!ativo) { p.mF.visible = p.mC.visible = false; continue; }
+    const frente = camera.position.z < p.z;                  // câmera mais perto do palco que o lugar: vê o rosto
+    const m = frente ? p.mF : p.mC; p.mF.visible = frente; p.mC.visible = !frente;
+    const ri = c.plateia_ri ? Math.abs(Math.sin(t * 2 * Math.PI * 2.4 + p.ph)) * 0.035 : 0;
+    const vx = camera.position.x - p.x, vz = camera.position.z - p.z, el = Math.atan2(camera.position.y - 0.6, Math.hypot(vx, vz));
+    m.rotation.order = "YXZ"; m.position.set(p.x, ri, p.z); m.rotation.set(-Math.max(0, el - 0.45) * 0.9, Math.atan2(vx, vz), Math.sin(t * 0.7 + p.ph) * 0.012);
+  }
+}
+function estadoRig(q, t) { const L = linhaRig[q] || []; let k = 0; for (let i = 0; i < L.length; i++) if (L[i].t0 <= t) k = i; return { acao: L[k]?.acao || "parado", acaoAnt: k > 0 ? L[k - 1].acao : L[k]?.acao, t0: L[k]?.t0 ?? 0 }; }
 
 // celular na mão (fica preso na câmera)
 const telaTx = textura(360, 740, () => {});
@@ -639,6 +683,11 @@ const CAMS = {
   // igreja
   igreja_corredor: { de: [0.3, 1.35, -1.0], para: [0.05, 1.0, -2.55], alvo: [0, 0.7, -4.25], fov: 46 },
   coral_close: { de: [0.18, 0.86, -3.3], para: [0.05, 0.82, -3.48], alvo: [0, 0.8, -4.2], fov: 40, pan: 0.08 },
+  // teste do boneco articulado (igreja antiga)
+  teste_dois: { de: [0.0, 1.25, -1.6], para: [0.0, 1.2, -2.2], alvo: [0, 0.95, -4.0], fov: 44, pan: 0.15 },
+  teste_baixo: { de: [0.25, 0.45, -2.6], para: [0.1, 0.5, -2.95], alvo: [0, 1.2, -4.0], fov: 48, pan: 0.1 },
+  teste_lucas: { de: [-0.55, 1.35, -2.75], para: [-0.5, 1.33, -3.05], alvo: [-0.45, 1.25, -4.0], fov: 40, pan: 0.08 },
+  teste_diego: { de: [0.55, 1.38, -2.75], para: [0.5, 1.36, -3.05], alvo: [0.45, 1.28, -4.0], fov: 40, pan: 0.08 },
   // Parte 3
   coral_dois: { de: [0.05, 0.86, -2.6], para: [0.0, 0.82, -2.9], alvo: [0.0, 0.68, -4.2], fov: 48, pan: 0.1 },
   coral_lucas: { de: [-0.18, 0.86, -3.35], para: [-0.24, 0.82, -3.5], alvo: [-0.3, 0.8, -4.2], fov: 40, pan: 0.06 },
@@ -650,6 +699,7 @@ const CAMS = {
   q_lucas_perfil2: { de: [-0.02, 1.07, 0.74], para: [-0.19, 1.02, 0.48], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
   q_mae_s_perfil: { de: [-0.86, 1.08, 1.06], para: [-1.02, 1.03, 0.76], alvo: [-1.15, 0.92, -0.32], fov: 42, pan: 0.06 },
 };
+if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA);
 const APELIDOS = { quarto: { celular_mao: "celular_quarto" }, casa: { celular_mao: "celular_casa", mae_voto: "mae_voto", produto: "produto_casa", mae_rosto: "mae_rosto" }, corredor: { celular_mao: "celular_corredor", mae_rosto: "mae_rosto_corr", mae_rosto_soco: "mae_rosto_soco_corr", mae_voto: "mae_voto_corr", produto: "produto_corr" } };
 
 // =====================================================================================
@@ -788,6 +838,13 @@ window.renderAt = function (t) {
   if (c.carimbo) { const kq = clamp(tc / 0.25); fov *= 1 - 0.16 * Math.sin(Math.PI * kq); p.x += Math.sin(t * 90) * 0.012 * (1 - kq); }
   camera.fov = fov; camera.updateProjectionMatrix();
   camera.position.copy(p.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(alvo.clone().add(off));
+  // cortes naturais: "chicote" (giro rápido com borrão na entrada desta cena e na saída da anterior)
+  const cenaBase = cenas[c.i], prox = cenas[c.i + 1];
+  let chic = 0;
+  if (cenaBase.transicao === "chicote") { const k = clamp((t - cenaBase.ini) / 0.2); chic = (1 - easeOut(k)) * (c.i % 2 ? 1 : -1); }
+  if (prox && prox.transicao === "chicote") { const k = clamp((t - (prox.ini - 0.16)) / 0.16); chic = -(k * k) * ((c.i + 1) % 2 ? 1 : -1); }
+  if (chic) camera.rotateY(chic * 0.55);
+  window._chicote = Math.abs(chic);
   // celular na mão (inserto)
   const ehCel = !!c.tela;
   cel.visible = ehCel;
@@ -803,9 +860,25 @@ window.renderAt = function (t) {
   bokeh.uniforms.maxblur.value = ehCel ? 0.012 : 0.007;
   // atores
   for (const a of Object.values(atores)) a.m.visible = false;
+  for (const b of Object.values(bonecos)) b.grupo.visible = false;
   for (const m of Object.values(sprMalha)) m.visible = false;
   const lista = ehCel ? [] : (c.atores || []);
   for (const a of lista) {
+    if (a.rig && bonecos[a.q]) {
+      const b = bonecos[a.q]; b.grupo.visible = true;
+      b.grupo.position.set(off.x + a.x, a.y || 0, off.z + a.z);
+      b.grupo.rotation.order = "YXZ";
+      const vx = camera.position.x - b.grupo.position.x, vz = camera.position.z - b.grupo.position.z, vy = camera.position.y - b.grupo.position.y - 1.0;
+      const elev = Math.atan2(vy, Math.hypot(vx, vz));                     // câmera no alto: inclina o desenho pra ela (não vira boneco de papel deitado)
+      b.grupo.rotation.set(-Math.max(0, elev - 0.45) * 0.9, Math.atan2(vx, vz), 0);
+      const fr = a.frente ?? (setNome === "igreja_real" ? [0, 1] : null);   // pra onde o personagem está virado (palco olha pra plateia: +z)
+      const deCostas = fr ? (vx * fr[0] + vz * fr[1]) < -0.15 * Math.hypot(vx, vz) : false;
+      // quem fala: as palavras depois do ":" da fala (ou todas, se não tiver ":")
+      let falas = null;
+      if (a.fala) { const k = c.ws.findIndex((w) => /:$/.test(w.w)); falas = k >= 0 ? c.ws.slice(k + 1) : c.ws; }
+      b.atualiza(t, { ...estadoRig(a.q, t), expr: a.expr, falas, canta: !!a.canta, seed: a.q.length * 1.37 + (a.x || 0), costas: deCostas, brilho: a.brilho ?? (setNome === "igreja_real" ? 0.07 : undefined), micMao: a.mic_mao ?? (setNome !== "igreja_real") });
+      continue;
+    }
     if (!ELENCO[a.q] && !(a.spr && sprTex[a.q + "/" + a.spr]) && !a.anda) continue;
     if (a.anda && sprTex[a.q + "/anda-1"]) {
       const k = ease(clamp(tc / (c.dur * 0.9)));
@@ -846,7 +919,7 @@ window.renderAt = function (t) {
   }
   // por set
   const d = S.d;
-  if (d.poeira) animaPoeira(d.poeira, t);
+  if (d.poeira && setNome !== "igreja_real") animaPoeira(d.poeira, t); // a igreja real anima a própria poeira
   if (setNome === "casa") {
     const ciclo = (t % 1.3) / 1.3; d.gota.position.y = 1.2 - Math.pow(ciclo, 2) * 0.28; d.gota.visible = ciclo < 0.95; d.gota.scale.setScalar(ciclo < 0.15 ? 0.4 + ciclo * 4 : 1);
     const iAbre = acha((x) => x.acao === "porta_abre");
@@ -906,13 +979,28 @@ window.renderAt = function (t) {
     telaCama(d.telaCamaTx, c.acao === "vibra" ? "lider" : "off", t);
     d.livro.visible = !!c.produto;
   }
+  if (setNome === "igreja_real" && IGR) IGR.animaIgrejaReal(S.d, t, { cena: c, tc, u });
+  if (setNome === "igreja_real" && S.d.telaoCtx && c.telao === "letra") { // letra original da série no telão
+    const g2 = S.d.telaoCtx, L = rot.letra || ["Mesmo torto eu vou cantar", "Com alegria vou louvar"], k = Math.floor((t * 0.25) % L.length);
+    const gr = g2.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, "#0d1a3a"); gr.addColorStop(1, "#24123a"); g2.fillStyle = gr; g2.fillRect(0, 0, 1024, 576);
+    g2.fillStyle = "rgba(255,255,255,.95)"; g2.font = "600 64px Oswald"; g2.textAlign = "center"; g2.fillText(L[k], 512, 270); g2.globalAlpha = 0.55; g2.font = "500 46px Oswald"; g2.fillText(L[(k + 1) % L.length], 512, 350); g2.globalAlpha = 1;
+    S.d.telaoTx.needsUpdate = true; }
+  animaPlateia(t, c, setNome === "igreja_real");
+  scene.environment = setNome === "igreja_real" ? S.d.envMap || null : null;
+  renderer.toneMappingExposure = setNome === "igreja_real" ? (rot.exposicao || 1.45) : 1.1;  // sombra na régua 30–55%
+  bloom.strength = setNome === "igreja_real" ? 0.2 : 0.5; bloom.threshold = setNome === "igreja_real" ? 0.96 : 0.9; // palco com refletor estourava os bonecos
   // lembrança roxa
   let roxo = c.luz === "lembranca" ? 1 : 0; if (c.luz === "vira_lembranca") roxo = clamp(u * 1.6 - 0.4);
   $("roxo").style.opacity = (roxo * 0.55).toFixed(3);
-  canvas.style.filter = roxo > 0 ? `saturate(${1 - roxo * 0.5}) contrast(1.05)` : "";
+  canvas.style.filter = (roxo > 0 ? `saturate(${1 - roxo * 0.5}) contrast(1.05) ` : "") + (window._chicote > 0.02 ? `blur(${(window._chicote * 9).toFixed(1)}px)` : "");
   luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : 0.12;
   composer.render();
-  overlays(t, c); legenda(t, c); desenhaGrao(Math.floor(t * 30));
+  overlays(t, c); legenda(t, c);
+  // "escuro": passagem de tempo (escurece no fim da cena anterior e clareia no começo desta)
+  { const cb = cenas[c.i], px = cenas[c.i + 1]; let e = 0;
+    if (cb.transicao === "escuro") e = Math.max(e, 1 - easeOut(clamp((t - cb.ini) / 0.45)));
+    if (px && px.transicao === "escuro") e = Math.max(e, clamp((t - (px.ini - 0.35)) / 0.35));
+    if (e > 0) $("escuro").style.opacity = Math.max(+$("escuro").style.opacity || 0, e).toFixed(3); } desenhaGrao(Math.floor(t * 30));
   $("flash").style.opacity = c.carimbo ? (0.5 * (1 - clamp(tc / 0.15))).toFixed(3) : 0;
   return true;
 };

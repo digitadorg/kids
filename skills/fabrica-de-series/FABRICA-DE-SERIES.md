@@ -69,3 +69,10 @@ Ambiente que nunca para + 1 efeito por corte + **som de cada objeto** no tempo d
 Novos na Parte 3: `relogio_min` (minuto do relógio do quarto) · `lista_fica` (lista ✓/✗ continua depois da regra) · `ducking` (dB que o fundo desce quando a narradora fala; 9 na P3) · `pan_min` (câmera sempre anda de lado; 0.12) · `celular_anda` (celular na mão aproxima e desliza) · `brilho` no ator (tira estouro do bloom) · `pausas[].vez` (palavra repetida na fala).
 Duração: ~11 letras/s de voz. Para 1:30–2:00, escrever ~1.050–1.300 letras (a P3 tem 1.070 letras = 1:32).
 Lições acumuladas: `maquina/LICOES.md`. Técnica medida: `maquina/TECNICA-DAY23.md`.
+
+
+## 9. Nível 2 (03/12/2026): boneco articulado + mundo hiper-realista (teste em `videos/_teste-igreja`)
+- **Boneco articulado:** `python -I motor3d/elenco/gerar_rig.py <quem>` (Codex: pose A + boca a/o/e + pisca + sorri + tenso + costas) → `python -I motor3d/elenco/rig_prep.py <quem> --ver` (juntas + partes; conferir `rig/_juntas.jpg`). No roteiro: `{"q":"lucas16","rig":true,"acao":"canta","canta":true,"expr":"sorri","fala":true,"y":0.6}`. Ações em `motor3d/boneco.js` (ACOES). Já prontos: lucas16, diego.
+- **Igreja hiper-realista:** set `igreja_real` (módulo do Codex em `motor3d/mundo/`), câmeras `ig_*` (cima, baixo, lado, panorâmica/grua, 1ª pessoa = olhos do Lucas, 2ª = olhos da mãe, 3ª = por cima do ombro, closes), `luz_culto` (entrada/louvor/silencio/festa), `telao: "letra"` + `"letra": [...]`, `"plateia": {"ocupacao": 0.72}`, `plateia_ri`. Fotos das câmeras: `node motor3d/mundo/fotos.js`.
+- **Cortes naturais:** `"transicao": "chicote"` | `"escuro"`; `"jcut": true` no som.
+- **Novo cenário hiper-realista:** pedir ao Codex um módulo igual (`motor3d/mundo/<set>_real.js`) com o mesmo contrato (montaX/animaX/CAMS_X) — ver `motor3d/mundo/PEDIDO-IGREJA.md` como modelo.
