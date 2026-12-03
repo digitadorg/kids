@@ -370,6 +370,16 @@ if (rot.cenas.some((c) => c.set === "igreja_real")) {
   const { g } = novoSet("igreja_real", 400);
   SETS.igreja_real.d = await IGR.montaIgrejaReal(THREE, g, { M, caixa, cil, plano, malha, textura, rep, luzPonto, feixe, poeira, animaPoeira, renderer });
 }
+let CASA = null;  // casa hiper-realista (quarto do Lucas, corredor, quarto da mãe, cozinha) — módulo do Codex
+if (rot.cenas.some((c) => c.set === "casa_real")) {
+  CASA = await import("/motor3d/mundo/casa_real.js");
+  const { g } = novoSet("casa_real", 500);
+  SETS.casa_real.d = await CASA.montaCasaReal(THREE, g, { M, caixa, cil, plano, malha, textura, rep, luzPonto, feixe, poeira, animaPoeira, renderer });
+  { const capa = new THREE.TextureLoader().load("/motor3d/capa-livro.jpg"); capa.colorSpace = THREE.SRGBColorSpace; const L0 = CASA.LUGARES_CASA.lucas_sentado;
+    const lv = new THREE.Group(); lv.position.set(L0[0] + 0.25, L0[1] + 0.02, L0[2] - 0.05); lv.rotation.y = 0.45; g.add(lv); lv.visible = false;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.29), [M(0xefe4cc), M(0xefe4cc), new THREE.MeshStandardMaterial({ map: capa, roughness: 0.75, color: 0xb8b8b8 }), M(0xefe4cc), M(0xe9dcc0), M(0xe9dcc0)]);
+    mesh.castShadow = true; lv.add(mesh); SETS.casa_real.d.livroP4 = lv; }
+}
 
 // =====================================================================================
 //  PERSONAGENS (planos que sempre olham pra câmera)
@@ -386,8 +396,8 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06 };
-const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6 };
+const ALT_POSE = { sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -435,7 +445,8 @@ if (IGR && rot.plateia) {
     m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: 0.5 }); m.visible = false; scene.add(m); return m; };
   const reserv = new Set([IGR.LUGAR_MAE, IGR.LUGAR_BIA, IGR.LUGAR_CAIO, IGR.LUGAR_GUI]);
   const ocup = rot.plateia.ocupacao ?? 0.7, ox = SETS.igreja_real.g.position.x;
-  IGR.ASSENTOS.forEach((a, i) => { if (reserv.has(a) || hash(i * 7.13 + 2) > ocup) return; const f = figs[Math.floor(hash(i * 3.31 + 5) * figs.length)];
+  const livres = new Set(rot.plateia.livres || []);
+  IGR.ASSENTOS.forEach((a, i) => { if (reserv.has(a) || livres.has(i) || hash(i * 7.13 + 2) > ocup) return; const f = figs[Math.floor(hash(i * 3.31 + 5) * figs.length)];
     const mF = mk(f, "sentado-frente"), mC = mk(f, "sentado-costas"); if (mF && mC) plateia.push({ mF, mC, x: ox + a.x + (hash(i) - 0.5) * 0.12, z: a.z + 0.06, ph: hash(i * 1.7) * 6.28 }); });
 }
 function animaPlateia(t, c, ativo) {
@@ -529,6 +540,30 @@ function telaLider(c, t) {
 // ---- Parte 3: chamada em viva-voz, vídeo antigo do coral, mensagem do líder
 let fotoCoral = null;
 try { fotoCoral = await new Promise((ok, err) => { const im = new Image(); im.onload = () => ok(im); im.onerror = err; im.src = "/motor3d/cenarios/quarto_filho/video-coral.png"; }); } catch (e) {}
+let fotoCulto = null;
+try { fotoCulto = await new Promise((ok, err) => { const im = new Image(); im.onload = () => ok(im); im.onerror = err; im.src = "/motor3d/cenarios/quarto_filho/foto-culto.png"; }); } catch (e) {}
+function telaP4(c, modo, t, dur) {
+  if (["p4_digita", "p4_enviado", "p4_visto"].includes(modo)) {
+    topoChat(c, "Pr. Diego", modo === "p4_visto" && t > dur * 0.5 ? "online" : "online", "#1f2c34");
+    bolha(c, 14, 112, 270, 70, "#fff"); c.fillStyle = "#ffffff"; c.font = F(28); c.fillText("Canta comigo às 9?", 28, 158);
+    if (modo === "p4_digita") { const txt = "Eu vou.", n = Math.floor(clamp(t / (dur * 0.8)) * txt.length);
+      c.fillStyle = "#2a3942"; c.beginPath(); c.roundRect(14, 470, 332, 56, 28); c.fill(); c.fillStyle = "#e9edef"; c.font = F(26, 500); c.fillText(txt.slice(0, n) + (Math.floor(t * 3) % 2 ? "|" : ""), 32, 507);
+      c.fillStyle = "#1b2329"; c.fillRect(0, 540, 360, 200); for (let r = 0; r < 3; r++) for (let k = 0; k < 10 - r; k++) { c.fillStyle = "#3b4a54"; c.beginPath(); c.roundRect(8 + k * 34.5 + r * 14, 556 + r * 60, 30, 50, 6); c.fill(); } }
+    else { const k = modo === "p4_enviado" ? easeOut(clamp(t / 0.3)) : 1; c.globalAlpha = k; bolha(c, 190, 200, 156, 64, "#d9fdd3"); c.fillStyle = "#fff"; c.font = F(30); c.fillText("Eu vou.", 206, 244); c.globalAlpha = 1;
+      c.fillStyle = modo === "p4_visto" && t > dur * 0.3 ? "#34b7f1" : "#999"; c.font = F(18); c.fillText(modo === "p4_enviado" ? "✓" : "✓✓", 310, 284); }
+  } else if (modo === "p4_grupo" || modo === "p4_video" || modo === "p4_coracoes") {
+    topoChat(c, "JOVENS IBF 🔥", "Pr. Diego, Bia, Caio, Gui +38", "#2a2340");
+    bolha(c, 14, 108, 332, 300, "#fff"); c.fillStyle = "#feca57"; c.font = F(18); c.fillText("Pr. Diego", 28, 132);
+    if (fotoCulto) { c.save(); c.beginPath(); c.roundRect(24, 142, 312, 230, 10); c.clip(); const z = modo === "p4_video" ? 1 + clamp(t / 2) * 0.05 : 1; c.drawImage(fotoCulto, 180 - 156 * z, 257 - 156 * z, 312 * z, 312 * z); c.restore(); }
+    if (modo === "p4_video") { const k = clamp(t / 0.4); c.fillStyle = `rgba(255,255,255,${0.85 * (1 - k * 0.7)})`; c.beginPath(); c.arc(180, 257, 30, 0, 7); c.fill(); }
+    c.fillStyle = "#e9edef"; c.font = F(21, 600); c.fillText("os desafinados de 2014 🎤🎤", 28, 396);
+    if (modo === "p4_coracoes") { const reac = [["Bia", "#f78fb3", "❤️❤️❤️ que lindo"], ["Caio", "#7ed6df", "foi mal, Lucas. ❤️"], ["Gui", "#9b8cf2", "❤️"], ["Mari", "#feca57", "❤️❤️❤️❤️"], ["Pr. Diego", "#feca57", "canta de novo domingo que vem 🙌"]];
+      const n = Math.min(reac.length, 1 + Math.floor(t / 0.32)); for (let i = 0; i < n; i++) { const [nome, cor, txt] = reac[i], y = 424 + i * 62; bolha(c, 14, y, 320, 54, "#fff"); c.fillStyle = cor; c.font = F(15); c.fillText(nome, 28, y + 20); c.fillStyle = "#e9edef"; c.font = F(21, 600); c.fillText(txt, 28, y + 44); } }
+  } else if (modo === "p4_obrigado") {
+    topoChat(c, "Lucas", "online", "#2b3a55"); const k = easeOut(clamp(t / 0.35)); c.globalAlpha = k;
+    bolha(c, 14, 140, 320, 110, "#fff"); c.fillStyle = "#fff"; c.font = F(30); c.fillText("Obrigado por sentar", 28, 186); c.fillText("na frente, mãe. ❤️", 28, 226); c.globalAlpha = 1;
+  }
+}
 function telaChamada(c, t) {
   const gg = c.createLinearGradient(0, 0, 0, 740); gg.addColorStop(0, "#14303a"); gg.addColorStop(1, "#0b141a"); c.fillStyle = gg; c.fillRect(0, 0, 360, 740);
   c.textAlign = "center"; c.fillStyle = "#c9b393"; c.beginPath(); c.arc(180, 200, 62, 0, 7); c.fill(); c.fillStyle = "#5a3d2c"; c.font = F(60); c.fillText("D", 180, 222);
@@ -587,6 +622,7 @@ function tela(modo, tc, dur) {
     }
   } else if (modo.startsWith("jovens_")) { telaJovens(c, modo, tc, dur);
   } else if (modo === "lider_chamando") { telaLider(c, tc);
+  } else if (modo.startsWith("p4_")) { telaP4(c, modo, tc, dur);
   } else if (modo === "chamada_viva") { telaChamada(c, tc);
   } else if (modo === "video_coral") { telaVideoCoral(c, tc, dur);
   } else if (modo.startsWith("msg_lider")) { telaMsgLider(c, modo, tc, dur);
@@ -699,8 +735,21 @@ const CAMS = {
   q_lucas_perfil2: { de: [-0.02, 1.07, 0.74], para: [-0.19, 1.02, 0.48], alvo: [-0.35, 0.94, -0.3], fov: 40, pan: 0.05 },
   q_mae_s_perfil: { de: [-0.86, 1.08, 1.06], para: [-1.02, 1.03, 0.76], alvo: [-1.15, 0.92, -0.32], fov: 42, pan: 0.06 },
 };
-if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA);
-const APELIDOS = { quarto: { celular_mao: "celular_quarto" }, casa: { celular_mao: "celular_casa", mae_voto: "mae_voto", produto: "produto_casa", mae_rosto: "mae_rosto" }, corredor: { celular_mao: "celular_corredor", mae_rosto: "mae_rosto_corr", mae_rosto_soco: "mae_rosto_soco_corr", mae_voto: "mae_voto_corr", produto: "produto_corr" } };
+if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
+  ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
+  ig_caio_close: { de: [-1.45, 1.3, 5.75], para: [-1.5, 1.24, 6.08], alvo: [-1.6, 0.92, 7.2], fov: 40, pan: 0.06 },
+  ig_gui_close: { de: [-3.25, 1.3, 5.75], para: [-3.3, 1.24, 6.08], alvo: [-3.4, 0.92, 7.2], fov: 40, pan: 0.06 },
+  ig_pov_lucas_fundo: { de: [-1.0, 2.05, -8.95], para: [-1.05, 2.0, -8.55], alvo: [-1.7, 0.95, 6.8], fov: 40, pan: 0.05 },
+  ig_celular: { de: [0.9, 1.42, -4.5], para: [0.8, 1.4, -4.75], alvo: [0, 1.0, -6.5], fov: 44 },
+  ig_bia_pe: { de: [-0.7, 1.62, 5.45], para: [-0.8, 1.56, 5.8], alvo: [-1.0, 1.42, 7.2], fov: 42, pan: 0.06 },
+  ig_abraco: { de: [0.55, 1.36, -5.15], para: [0.38, 1.3, -5.5], alvo: [0.05, 1.0, -6.5], fov: 44, pan: 0.06 },
+  ig_pov_lucas_mae: { de: [-0.72, 1.98, -8.95], para: [-0.8, 1.92, -8.45], alvo: [-1.6, 0.92, -5.3], fov: 40, pan: 0.05 },
+  ig_frente_palco: { de: [1.6, 1.3, -3.6], para: [1.2, 1.25, -4.05], alvo: [0, 0.95, -6.5], fov: 46, pan: 0.08 },
+  ig_gui_pe_close: { de: [0.78, 1.42, -5.3], para: [0.62, 1.38, -5.6], alvo: [0.45, 1.3, -6.4], fov: 40, pan: 0.06 },
+  ig_lucas_pe_close: { de: [-0.58, 1.42, -5.4], para: [-0.46, 1.38, -5.7], alvo: [-0.3, 1.3, -6.6], fov: 40, pan: 0.06 },
+});
+if (CASA) Object.assign(CAMS, CASA.CAMS_CASA, { cs_celular: { de: [-1.0, 1.32, 0.62], para: [-1.1, 1.3, 0.5], alvo: [-2.6, 0.95, -0.6], fov: 44 } });
+const APELIDOS = { casa_real: { celular_mao: "cs_celular" }, igreja_real: { celular_mao: "ig_celular" }, quarto: { celular_mao: "celular_quarto" }, casa: { celular_mao: "celular_casa", mae_voto: "mae_voto", produto: "produto_casa", mae_rosto: "mae_rosto" }, corredor: { celular_mao: "celular_corredor", mae_rosto: "mae_rosto_corr", mae_rosto_soco: "mae_rosto_soco_corr", mae_voto: "mae_voto_corr", produto: "produto_corr" } };
 
 // =====================================================================================
 //  LETREIROS (DOM)
@@ -766,7 +815,7 @@ function overlays(t, c) {
   const hudH = $("hud").offsetHeight || 170;
   $("regras").style.top = 58 + hudH + 8 + "px";
   // lista
-  const iL = acha((x) => x.lista); const listaOn = iL >= 0 && t >= cenas[iL].ini + 0.25 && (iR < 0 || c.i < iR || iL > iR || rot.lista_fica) && !grande && !lembr && !c.versiculo && !c.enquete && !c.enquete_fica && !fimOn;
+  const iL = acha((x) => x.lista), iLF = acha((x) => x.lista_fim); const listaOn = iL >= 0 && (iLF < 0 || c.i < iLF) && t >= cenas[iL].ini + 0.25 && (iR < 0 || c.i < iR || iL > iR || rot.lista_fica) && !grande && !lembr && !c.versiculo && !c.enquete && !c.enquete_fica && !fimOn;
   mostra("lista", listaOn);
   if (listaOn) {
     const itens = cenas.filter((x) => x.lista_add && t >= x.ini + 0.35).map((x) => ({ ...x.lista_add, t0: x.ini + 0.35 }));
@@ -827,7 +876,7 @@ window.renderAt = function (t) {
   // movimento de série: anda de lado e afasta (alternando por cena), como no Day 23 / Shorts
   const dirV = alvo.clone().sub(p).normalize(); const lat = new THREE.Vector3().crossVectors(dirV, V(0, 1, 0)).normalize();
   const lado = (c.i + (c._sub || 0)) % 2 ? 1 : -1, km = ease(u) - 0.5;
-  const pan = Math.max(cam.pan ?? 0.26, rot.pan_min || 0);
+  const pan = Math.max(cam.pan ?? 0.26, rot.pan_min || 0, (rot.pan_rel || 0) * p.distanceTo(alvo));  // plano aberto: deslize proporcional à distância
   p.addScaledVector(lat, lado * pan * km); alvo.addScaledVector(lat, lado * pan * 0.45 * km);
   if (c.i % 3 !== 1) p.addScaledVector(dirV, -0.22 * ease(u));
   // câmera na mão: tremor lento + vibração fina
@@ -866,7 +915,9 @@ window.renderAt = function (t) {
   for (const a of lista) {
     if (a.rig && bonecos[a.q]) {
       const b = bonecos[a.q]; b.grupo.visible = true;
-      b.grupo.position.set(off.x + a.x, a.y || 0, off.z + a.z);
+      if (a.anda && a.anda.de) { const ka = ease(clamp(tc / (c.dur * 0.92))), D = a.anda.de, Pp = a.anda.para;
+        b.grupo.position.set(off.x + lerp(D[0], Pp[0], ka), lerp(D[1], Pp[1], ka), off.z + lerp(D[2], Pp[2], ka)); }
+      else b.grupo.position.set(off.x + a.x, a.y || 0, off.z + a.z);
       b.grupo.rotation.order = "YXZ";
       const vx = camera.position.x - b.grupo.position.x, vz = camera.position.z - b.grupo.position.z, vy = camera.position.y - b.grupo.position.y - 1.0;
       const elev = Math.atan2(vy, Math.hypot(vx, vz));                     // câmera no alto: inclina o desenho pra ela (não vira boneco de papel deitado)
@@ -876,7 +927,7 @@ window.renderAt = function (t) {
       // quem fala: as palavras depois do ":" da fala (ou todas, se não tiver ":")
       let falas = null;
       if (a.fala) { const k = c.ws.findIndex((w) => /:$/.test(w.w)); falas = k >= 0 ? c.ws.slice(k + 1) : c.ws; }
-      b.atualiza(t, { ...estadoRig(a.q, t), expr: a.expr, falas, canta: !!a.canta, seed: a.q.length * 1.37 + (a.x || 0), costas: deCostas, brilho: a.brilho ?? (setNome === "igreja_real" ? 0.07 : undefined), micMao: a.mic_mao ?? (setNome !== "igreja_real") });
+      b.atualiza(t, { ...estadoRig(a.q, t), expr: a.expr, falas, canta: !!a.canta, seed: a.q.length * 1.37 + (a.x || 0), costas: deCostas, brilho: a.brilho ?? (setNome.endsWith("_real") ? 0.07 : undefined), micMao: a.mic_mao ?? (setNome !== "igreja_real") });
       continue;
     }
     if (!ELENCO[a.q] && !(a.spr && sprTex[a.q + "/" + a.spr]) && !a.anda) continue;
@@ -900,14 +951,16 @@ window.renderAt = function (t) {
       if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
       if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
       const m = malhaSpr(a.q, spr); if (!m) continue;
-      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome === "quarto" ? 0.3 : 0.5);
+      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : 0.5);
       const resp = Math.sin((t + a.x) * Math.PI * 2 / 3.4);
       const balanco = Math.sin((t + a.z) * 0.9) * 0.012;
       // entrada: pequeno "assentar" no começo da cena (antecipação/overshoot)
       const ent = clamp(tc / 0.35), pulo = Math.sin(ent * Math.PI) * (1 - ent) * 0.06;
       m.scale.set(1 - resp * 0.006 + pulo * 0.3, 1 + resp * 0.012 - pulo * 0.5, 1);
-      m.position.set(off.x + a.x, 0, off.z + a.z);
-      m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), balanco);
+      m.position.set(off.x + a.x, a.y || 0, off.z + a.z);
+      if (a.deitado) { m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, a.giro || 0, 0); m.scale.set(1 + resp * 0.004, 1 + resp * 0.008, 1);
+        const hh = m.geometry.parameters.height / 2, gg = a.giro || 0; m.position.x += Math.sin(gg) * hh; m.position.z += Math.cos(gg) * hh; }  // centro do desenho no centro da cama
+      else { m.rotation.order = "XYZ"; m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), balanco); }
       continue;
     }
     const A = ator(a.q); A.m.visible = true;
@@ -919,7 +972,7 @@ window.renderAt = function (t) {
   }
   // por set
   const d = S.d;
-  if (d.poeira && setNome !== "igreja_real") animaPoeira(d.poeira, t); // a igreja real anima a própria poeira
+  if (d.poeira && !setNome.endsWith("_real")) animaPoeira(d.poeira, t); // a igreja real anima a própria poeira
   if (setNome === "casa") {
     const ciclo = (t % 1.3) / 1.3; d.gota.position.y = 1.2 - Math.pow(ciclo, 2) * 0.28; d.gota.visible = ciclo < 0.95; d.gota.scale.setScalar(ciclo < 0.15 ? 0.4 + ciclo * 4 : 1);
     const iAbre = acha((x) => x.acao === "porta_abre");
@@ -980,20 +1033,22 @@ window.renderAt = function (t) {
     d.livro.visible = !!c.produto;
   }
   if (setNome === "igreja_real" && IGR) IGR.animaIgrejaReal(S.d, t, { cena: c, tc, u });
+  if (setNome === "casa_real" && CASA) { CASA.animaCasaReal(S.d, t, { cena: c, tc, u }); if (S.d.livroP4) S.d.livroP4.visible = !!c.produto; }
   if (setNome === "igreja_real" && S.d.telaoCtx && c.telao === "letra") { // letra original da série no telão
     const g2 = S.d.telaoCtx, L = rot.letra || ["Mesmo torto eu vou cantar", "Com alegria vou louvar"], k = Math.floor((t * 0.25) % L.length);
     const gr = g2.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, "#0d1a3a"); gr.addColorStop(1, "#24123a"); g2.fillStyle = gr; g2.fillRect(0, 0, 1024, 576);
     g2.fillStyle = "rgba(255,255,255,.95)"; g2.font = "600 64px Oswald"; g2.textAlign = "center"; g2.fillText(L[k], 512, 270); g2.globalAlpha = 0.55; g2.font = "500 46px Oswald"; g2.fillText(L[(k + 1) % L.length], 512, 350); g2.globalAlpha = 1;
     S.d.telaoTx.needsUpdate = true; }
   animaPlateia(t, c, setNome === "igreja_real");
-  scene.environment = setNome === "igreja_real" ? S.d.envMap || null : null;
-  renderer.toneMappingExposure = setNome === "igreja_real" ? (rot.exposicao || 1.45) : 1.1;  // sombra na régua 30–55%
-  bloom.strength = setNome === "igreja_real" ? 0.2 : 0.5; bloom.threshold = setNome === "igreja_real" ? 0.96 : 0.9; // palco com refletor estourava os bonecos
+  const REAL = setNome.endsWith("_real");
+  scene.environment = REAL ? S.d.envMap || null : null;
+  renderer.toneMappingExposure = REAL ? (c.exposicao || rot.exposicao || (setNome === "casa_real" ? 1.25 : 1.45)) : 1.1;  // sombra na régua 30–55%
+  bloom.strength = REAL ? 0.2 : 0.5; bloom.threshold = REAL ? 0.96 : 0.9; // palco com refletor estourava os bonecos
   // lembrança roxa
   let roxo = c.luz === "lembranca" ? 1 : 0; if (c.luz === "vira_lembranca") roxo = clamp(u * 1.6 - 0.4);
   $("roxo").style.opacity = (roxo * 0.55).toFixed(3);
   canvas.style.filter = (roxo > 0 ? `saturate(${1 - roxo * 0.5}) contrast(1.05) ` : "") + (window._chicote > 0.02 ? `blur(${(window._chicote * 9).toFixed(1)}px)` : "");
-  luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : 0.12;
+  luzCam.intensity = setNome === "casa" ? 0.5 : setNome === "igreja" ? 0.3 : setNome.endsWith("_real") ? 0.06 : 0.12;
   composer.render();
   overlays(t, c); legenda(t, c);
   // "escuro": passagem de tempo (escurece no fim da cena anterior e clareia no começo desta)

@@ -152,7 +152,7 @@ def main():
 
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
-    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor}
+    AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -160,7 +160,7 @@ def main():
         # J-cut: quando o lugar muda, o ambiente do lugar novo entra 0,35 s ANTES do corte (cruzando com o anterior)
         jc = 0.35 if rot.get("jcut", False) and i > 0 and cenas[i - 1]["set"] != c["set"] else 0.0
         a, b = int(max(0, c["ini"] - jc) * SR), int(c["t1"] * SR)
-        amb = cache.get(c["set"], cache["igreja"])[a:b]
+        amb = (cache["casa"] if c.get("hora") == "manha" else cache.get(c["set"], cache["igreja"]))[a:b]
         poe(amb * env(len(amb), max(0.02, jc), 0.02), c["ini"] - jc, -8 if c["set"] not in ("igreja", "igreja_real") else -4)
         if c["set"] == "corredor" and i < iPara and not c.get("tela"):
             m = musica[a:b]; poe(m * env(len(m), 0.02, 0.02), c["ini"], -6 if c.get("cam", "").startswith("porta") else -12)
@@ -217,7 +217,8 @@ def main():
         if c.get("fim"): poe(carrega(E / "hit-cta/hit-sub-drop-01.wav"), c["ws"][-1]["f"] + 0.3, -4)
         for a in c.get("atores", []):
             if a.get("anda"):
-                ps = fx("a:foley-passos-sapato"); poe(ps, ini - 0.1, 0); poe(fx("a:foley-sacola"), ini + 0.3, -4)
+                ps = fx("a:foley-passos-sapato"); poe(ps, ini - 0.1, 0)
+                if a.get("q") == "marido": poe(fx("a:foley-sacola"), ini + 0.3, -4)
         if c.get("cam") == "sacola": poe(fx("a:foley-sacola"), ini + 0.1, -2)
         if c.get("cam") == "toalha_chao": poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.2 * SR)], ini + 0.15, -8)
         if c.get("escovas"): poe(fx("f:foley/foley-139-glass-bottle-wood-place-bottle-03.wav"), ini + 0.2, -10)
@@ -226,6 +227,16 @@ def main():
         if c.get("pes") == "para":
             ps = pb(fx("a:foley-passos-madeira"), 1400); poe(ps[: int(1.4 * SR)] * env(int(1.4 * SR), 0.01, 0.3), ini, -4)
             poe(fx("f:foley/foley-501-wood-creak-floor-06.wav"), ini + 1.5, -2)
+        if c.get("pes") == "anda":  # passos abafados atrás da porta (Parte 4)
+            ps = pb(fx("a:foley-passos-madeira"), 900); dur_ = min(len(ps), int((t1 - ini) * SR)); poe(ps[:dur_] * env(dur_, 0.05, 0.3), ini, -12)
+        if c.get("vibra") is True: poe(vibra(t1 - ini), ini, -4)
+        sn = set(c.get("sons", []))
+        if "canto_abafado" in sn: x = pb(fx("a:foley-canto-abafado"), 1100); n_ = min(len(x), int((t1 - ini + 0.3) * SR)); poe(x[:n_] * env(n_, 0.1, 0.25), ini, -6)
+        if "nota_torta" in sn: poe(fx("a:foley-nota-torta"), ini + 0.25, -3)
+        if "nota_torta_alta" in sn: poe(fx("a:foley-nota-torta-alta"), ini + 0.15, -2)
+        if "risadinha" in sn: poe(fx("a:foley-risadinha"), ini + 0.2, -2)
+        if "risada_igreja" in sn: poe(fx("a:foley-risada-igreja"), ini + 0.1, -4)
+        if c.get("cam") == "ig_close_porta": poe(rangido(1.2), ini + 0.1, -6)
         if c.get("pes") is True:
             ps = pb(fx("a:foley-passos-madeira"), 1400); dur_ = min(len(ps), int((t1 - ini) * SR)); poe(ps[:dur_] * env(dur_, 0.05, 0.3), ini, -5)
         if i == 0: poe(carrega(E / "swoosh/swoosh-vento-cinematico-01.wav"), 0.0, -12)
@@ -247,6 +258,20 @@ def main():
             poe(carrega(E / "pop/pop-bolha-ui-01.wav"), ini + (t1 - ini) * 0.45, -6)
         if c.get("cam") == "q_porta_fora" and "sentada-estende" in [a.get("spr") for a in c.get("atores", [])]:
             poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.0 * SR)], ini + 0.1, -10)
+    # banda do louvor: toca nos planos de louvor/festa da igreja (some no silêncio e na lembrança), com entrada e saída suaves
+    if any(c.get("luz_culto") in ("louvor", "festa") for c in cenas):
+        mus = fx("a:foley-louvor-banda"); mus = np.tile(mus, N // max(1, len(mus)) + 2)[:N]
+        mask = np.zeros(N, np.float32)
+        for c in cenas:
+            if c.get("luz_culto") in ("louvor", "festa") and not c.get("silencio") and c["set"] == "igreja_real":
+                mask[int(c["ini"] * SR):int(c["t1"] * SR)] = 1.0 if c.get("luz_culto") == "festa" else 0.75
+        k = int(0.35 * SR); ker = np.ones(k, np.float32) / k; mask = np.convolve(mask, ker, mode="same")
+        mix += mus * mask * db(-11)
+    # coral das crianças na lembrança da Parte 4 (campo "sons": ["coral"])
+    cor_ = [c for c in cenas if "coral" in c.get("sons", [])]
+    if cor_:
+        t0, t1_ = cor_[0]["ini"], cor_[-1]["t1"]; cr = fx("a:foley-coral-criancas"); n_ = int((t1_ - t0) * SR)
+        cr = np.tile(cr, n_ // max(1, len(cr)) + 2)[:n_]; poe(cr * env(n_, 0.2, 0.4), t0, -5)
     # coral de crianças: começa no vídeo do celular (som de alto-falante) e enche a igreja na lembrança
     iv = next((i for i, c in enumerate(cenas) if c.get("tela") == "video_coral"), None)
     if iv is not None:

@@ -24,6 +24,26 @@ RIG = {
         "desc": ("a 16-year-old Brazilian teenage boy, warm brown skin, short curly black hair, wearing a dark grey hoodie and black "
                  "sweatpants, white sneakers"),
     },
+    "mae": {
+        "ref": AQUI / "_codex" / "mae-base" / "base.png",
+        "desc": ("a Brazilian woman in her late 30s, warm medium-brown skin, dark brown curly hair tied in a big messy bun with a few loose curls, "
+                 "small gold hoop earrings, a teal long-sleeve cotton top, slate grey soft trousers, white sneakers"),
+    },
+    "bia": {
+        "ref": None,
+        "desc": ("a 16-year-old Brazilian teenage girl, light brown skin, long wavy dark hair with a pink scrunchie, small silver hoop earrings, "
+                 "a lilac cropped sweatshirt over a white t-shirt, light jeans, white sneakers, friendly face"),
+    },
+    "caio": {
+        "ref": None,
+        "desc": ("a 17-year-old Brazilian teenage boy, light skin, short wavy blond-brown hair under a backwards black cap, a small smirk, "
+                 "an oversized green flannel shirt open over a black t-shirt, cargo trousers, black sneakers"),
+    },
+    "gui": {
+        "ref": None,
+        "desc": ("a 16-year-old Brazilian teenage boy, dark brown skin, short black hair with a fade, thin, wearing round glasses and dental braces, "
+                 "a navy blue zip hoodie, grey joggers, white sneakers, shy face"),
+    },
     "diego": {
         "ref": AQUI / "_codex" / "lider6-base" / "base.png",
         "desc": ("the freckled boy from the reference now GROWN UP: a 19-year-old Brazilian young man, light tan skin, the SAME freckles "
@@ -38,6 +58,8 @@ EDITS = {
     "pisca": "SAME image, same pose, same framing, pixel-aligned. Only CLOSE BOTH EYES (a blink, curved lids). Everything else identical.",
     "sorri": "SAME image, same pose, same framing, pixel-aligned. Only change the face: a big warm smile with the mouth open, happy eyes. Everything else identical.",
     "tenso": "SAME image, same pose, same framing, pixel-aligned. Only change the face: nervous and scared, eyebrows up, eyes wide, mouth tight, a small blue sweat drop on the temple. Everything else identical.",
+    "maos-relaxadas": "SAME image, same pose, same framing, pixel-aligned. Only change BOTH HANDS: natural relaxed hands with the fingers softly curled and slightly together, thumb resting naturally, like a real person standing at ease (NOT spread, NOT flat). Everything else identical.",
+    "maos-fechadas": "SAME image, same pose, same framing, pixel-aligned. Only change BOTH HANDS: closed in a gentle fist as if gripping a microphone handle, fingers wrapped, thumb over the fingers. Everything else identical.",
     "costas": "The SAME character seen exactly FROM BEHIND (back view), same A-pose mirrored (arms away from the body, legs apart), same size and same framing, the same clothes seen from the back (back of the head and hair, back of the jacket/hoodie, back of the trousers and heels). Keep exactly the same colors and drawing style.",
 }
 
@@ -57,8 +79,9 @@ def main():
     estilo = ESTILO + " The character: " + cfg["desc"] + "."
     base = AQUI / "_codex" / f"{quem}-rig" / "rig-base.png"
     if not base.exists():
-        roda({"estilo": estilo, "formato": "9:16", "referencias": [str(cfg["ref"])],
-              "cenas": [{"id": "rig-base", "prompt": POSE_A + " Keep EXACTLY the same face, hair, skin, colors and drawing style as the attached reference."}]}, f"{quem}-rig")
+        ref = {"referencias": [str(cfg["ref"])]} if cfg.get("ref") else {}
+        roda({"estilo": estilo, "formato": "9:16", **ref,
+              "cenas": [{"id": "rig-base", "prompt": POSE_A + (" Keep EXACTLY the same face, hair, skin, colors and drawing style as the attached reference." if ref else "")}]}, f"{quem}-rig")
     if not base.exists():
         sys.exit("ERRO: o Codex não gerou a pose A")
     sem_verde(base, dest / "rig-base.png"); print("ok rig-base", flush=True)

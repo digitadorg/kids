@@ -52,7 +52,9 @@ def juntas(a):
         return [g for g in segs(a[y]) if g[1] > J["shoulderE"][0] + 20 and g[0] < J["shoulderD"][0] - 20]
     vir = next(y for y in range(axila + 60, y1) if len(miolo(y)) == 2 and min(g[1] - g[0] for g in miolo(y)) > 40)
     yH = vir - 0.035 * H
-    pE, pD = miolo(int(vir + 0.05 * H))
+    yy = int(vir + 0.05 * H)
+    while len(miolo(yy)) != 2 and yy < y1 - 5: yy += 3  # calça larga: as pernas se separam mais embaixo
+    pE, pD = miolo(yy)
     J["hipE"] = [(pE[0] + pE[1]) / 2, yH]; J["hipD"] = [(pD[0] + pD[1]) / 2, yH]
     yA = y1 - 0.055 * H
     aE, aD = segs(a[int(yA)])[0], segs(a[int(yA)])[-1]
@@ -106,14 +108,15 @@ def main():
         if k == 2: m &= ~ndimage.binary_dilation(lab == 1, iterations=2) | (lab == 2)
         ys, xs = np.nonzero(m); bb = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
         partes[nome] = {"bbox": bb}
-        srcs = VARIACOES if nome == "cabeca" else ["base"]
+        srcs = VARIACOES if nome == "cabeca" else (["base", "maos-relaxadas", "maos-fechadas"] if nome.startswith("braco") else ["base"])
         for v in srcs:
             f = pasta / f"rig-{v}.png"
             if not f.exists(): continue
             im = np.array(Image.open(f).convert("RGBA")); im[..., 3] = (im[..., 3] * m).astype(np.uint8)
-            nomearq = f"cabeca-{v}.png" if nome == "cabeca" else f"{nome}.png"
+            nomearq = f"cabeca-{v}.png" if nome == "cabeca" else (f"{nome}.png" if v == "base" else f"{nome}-{v}.png")
             Image.fromarray(im[bb[1]:bb[3], bb[0]:bb[2]]).save(out / nomearq)
         if nome == "cabeca": partes[nome]["variacoes"] = [v for v in VARIACOES if (pasta / f"rig-{v}.png").exists()]
+        if nome.startswith("braco"): partes[nome]["maos"] = [v for v in ("maos-relaxadas", "maos-fechadas") if (pasta / f"rig-{v}.png").exists()]
     rig = {"quem": quem, "img": [int(a.shape[1]), int(a.shape[0])], "y0": info["y0"], "y1": info["y1"], "cx": info["cx"],
            "juntas": {k: [round(float(v[0]), 1), round(float(v[1]), 1)] for k, v in J.items()}, "partes": partes}
     (out / "rig.json").write_text(json.dumps(rig, indent=1), encoding="utf-8")

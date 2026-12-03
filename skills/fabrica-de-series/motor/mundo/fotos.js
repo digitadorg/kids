@@ -9,14 +9,42 @@ const saida = path.join(__dirname,"_fotos");
 const tipos = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",
   ".png":"image/png",".jpg":"image/jpeg"};
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const indiceSet = process.argv.indexOf("--set");
+const set = indiceSet === -1 ? "igreja" : process.argv[indiceSet + 1];
+const paginas = new Map([["igreja","teste-igreja.html"],["casa","teste-casa.html"]]);
+const poseMae = "motor3d/elenco/mae/sentada-perfil.png";
+const planosCorredor = new Set([
+  "cs_corredor_cima","cs_corredor_baixo","cs_corredor_perfil","cs_corredor_geral",
+  "cs_ombro_mae_porta","cs_pov_lucas_mae","cs_pov_mae_fresta","cs_close_fresta"
+]);
+const planosPortaAberta = new Set([
+  "cs_pov_mae_quarto","cs_pov_lucas_corredor","cs_ombro_lucas_quarto"
+]);
+
+function estadoFotoCasa(nome) {
+  const corredor = planosCorredor.has(nome);
+  const cozinha = /cozinha|escada|_mesa$|_(xicara|pao|relogio)$/.test(nome);
+  const pes = nome.endsWith("_fresta");
+  const madrugada = corredor || nome.startsWith("cs_mae_") ||
+    nome.includes("celular") || nome.endsWith("_teto") || nome === "cs_ombro_mae_quarto";
+  return {
+    hora: cozinha ? "manha" : madrugada ? "madrugada" : "noite",
+    cafe: cozinha,
+    fresta: corredor,
+    pes: pes ? "anda" : false,
+    porta_lucas: planosPortaAberta.has(nome) ? "aberta" : "fechada",
+    mae_corredor: corredor && !pes,
+    vibra: nome.includes("celular")
+  };
+}
 
 function resolveRota(url) {
   const rota = decodeURIComponent(url.split("?")[0]);
   const limpa = rota.startsWith("/_three/") ? "motor3d/node_modules/three/" + rota.slice(8) : rota.slice(1);
   const destino = path.resolve(raiz,limpa);
   const relativa = path.relative(raiz,destino).split(path.sep).join("/");
-  const permitido = [rel+"/","motor3d/cenarios/igreja_real/","motor3d/node_modules/three/"];
-  if (!permitido.some(p => relativa.startsWith(p))) return null;
+  const permitido = [rel+"/","motor3d/cenarios/igreja_real/","motor3d/cenarios/casa_real/","motor3d/node_modules/three/"];
+  if (relativa !== poseMae && !permitido.some(p => relativa.startsWith(p))) return null;
   return destino;
 }
 
@@ -25,7 +53,13 @@ async function servidor() {
     try {
       const arquivo = resolveRota(req.url);
       if (!arquivo) { res.writeHead(404).end(); return; }
-      const conteudo = await fs.readFile(arquivo);
+      let conteudo = await fs.readFile(arquivo);
+      if (arquivo === path.join(__dirname,paginas.get("casa"))) {
+        conteudo = conteudo.toString("utf8").replace(
+          "montaCasaReal(THREE,g,{renderer})",
+          `montaCasaReal(THREE,g,{renderer,poseMaeCorredor:${JSON.stringify("/"+poseMae)}})`
+        );
+      }
       res.writeHead(200,{"Content-Type":tipos[path.extname(arquivo)] ?? "application/octet-stream"});
       res.end(conteudo);
     } catch (e) {
@@ -75,11 +109,25 @@ async function testar() {
   const srv = await servidor();
   try {
     const base = "http://127.0.0.1:"+srv.address().port;
-    const pagina = await fetch(base+"/"+rel+"/teste-igreja.html");
+    const pagina = await fetch(base+"/"+rel+"/"+paginas.get(set));
     assert.equal(pagina.status,200);
-    assert.match(await pagina.text(),/window\.foto/);
+    const html = await pagina.text();
+    assert.match(html,/window\.foto/);
+    if (set === "casa") {
+      assert.ok(html.includes(`poseMaeCorredor:"/${poseMae}"`));
+      assert.equal((await fetch(base+"/"+poseMae)).status,200);
+      for (const nome of planosCorredor) {
+        assert.equal(estadoFotoCasa(nome).hora,"madrugada");
+        assert.ok(estadoFotoCasa(nome).fresta);
+      }
+      for (const nome of ["cs_close_xicara","cs_close_pao","cs_cozinha_cima","cs_atras_lucas_escada"]) {
+        assert.equal(estadoFotoCasa(nome).hora,"manha");
+      }
+      assert.equal(estadoFotoCasa("cs_lucas_geral").hora,"noite");
+    }
     assert.equal((await fetch(base+"/_three/build/three.module.js")).status,200);
     assert.equal((await fetch(base+"/motor3d/cenarios/igreja_real/inexistente.png")).status,404);
+    assert.equal((await fetch(base+"/motor3d/cenarios/casa_real/inexistente.png")).status,404);
   } finally { srv.close(); }
   console.log("Rotas, servidor, 24 câmeras, 144 assentos e dimensões da folha conferidos.");
 }
@@ -101,17 +149,21 @@ async function main() {
     const pg = (await navegador.pages())[0] || await navegador.newPage();
     await pg.setViewport({width:1080,height:1920,deviceScaleFactor:1});
     pg.on("pageerror",erro=>console.error(erro.message));
-    await pg.goto("http://127.0.0.1:"+srv.address().port+"/"+rel+"/teste-igreja.html?qa=1");
+    await pg.goto("http://127.0.0.1:"+srv.address().port+"/"+rel+"/"+paginas.get(set)+"?qa=1");
     await pg.waitForFunction("window.PRONTO || window.FALHA",{ timeout:120000,polling:250 });
     const falha = await pg.evaluate(()=>window.FALHA);
     if (falha) throw Error(falha);
     const cams = await pg.evaluate(()=>window.cameras);
-    await pg.evaluate((cam)=>{window.foto(cam);window.foto(cam);},cams[0]);
+    const fotografar = set === "casa"
+      ? nome => pg.evaluate((cam,estado) => window.foto(cam,.42,estado),nome,estadoFotoCasa(nome))
+      : nome => pg.evaluate(cam => window.foto(cam),nome);
+    await fotografar(cams[0]);
+    await fotografar(cams[0]);
     await pg.screenshot({type:"jpeg",quality:75});
     let total = 0;
     for (const cam of cams) {
       const inicio = performance.now();
-      await pg.evaluate((nome)=>window.foto(nome),cam);
+      await fotografar(cam);
       await pg.screenshot({type:"jpeg",quality:90,path:path.join(saida,cam+".jpg")});
       const ms = performance.now()-inicio;
       total += ms;
@@ -132,7 +184,7 @@ async function main() {
       }));
       return canvas.toDataURL("image/jpeg",0.94).split(",")[1];
     },cams,grade(cams.length));
-    await fs.writeFile(path.join(saida,"folha.jpg"),Buffer.from(folha,"base64"));
+    await fs.writeFile(path.join(saida,set === "casa" ? "casa-folha.jpg" : "folha.jpg"),Buffer.from(folha,"base64"));
     console.log(cams.length+" fotos. Média por quadro com captura: "+(total/cams.length).toFixed(0)+" ms.");
   } finally {
     try { await navegador?.close(); } finally {
@@ -142,5 +194,12 @@ async function main() {
   }
 }
 
-(process.argv.includes("--test") ? testar() : main()).catch(e=>{ console.error(e); process.exitCode=1; });
+async function rodar() {
+  if (!paginas.has(set)) throw Error("Use --set casa ou --set igreja.");
+  if (process.argv.includes("--test")) {
+    await testar();
+    if (set === "casa") await import("./valida-casa.mjs");
+  } else await main();
+}
+rodar().catch(e=>{ console.error(e); process.exitCode=1; });
 

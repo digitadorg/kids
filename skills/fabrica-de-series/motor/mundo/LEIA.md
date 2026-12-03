@@ -30,3 +30,21 @@ Os bancos têm centros em x ±2,5 e 12 fileiras, da frente para o fundo. `ASSENT
 | Detalhes e corrida | close_mic, close_bateria, close_porta, close_telao, corredor |
 
 `node motor3d/mundo/fotos.js` abre o Chrome, salva a folha e as 24 fotos 1080 × 1920 em `_fotos` e mede a média de render com captura. A página de teste mostra o cenário vazio; os atores entram pelo motor principal. `--software` seleciona SwiftShader. `--test` verifica a lógica do capturador sem Chrome. `CHROME_PATH` permite indicar outro executável.
+
+# Casa hiper-realista
+
+As coordenadas locais são em metros, na ordem `[x,y,z]`. No andar de cima, o quarto do Lucas ocupa x −3,6 a 0 e z −1,4 a 1,8. Sua porta fica em x 0 e z 0,9. O corredor vai de x 0 a 1,2 e z −2 a 4, com a porta da mãe em x 1,2 e z 2,35. O quarto da mãe vai até x 5. A escada liga z 4 a 8 em 16 degraus de 17 cm. A cozinha tem 4 × 4 m, piso em y −2,72 e mesa centrada em x 0,55 e z 10,13.
+
+- `LUGARES_CASA` exporta âncoras para a cama e a beira da cama do Lucas, o corredor e a cama da mãe, o topo e o pé da escada e os dois lados da mesa. As âncoras nas camas usam a altura do colchão. Some o deslocamento do set apenas ao converter para coordenadas do mundo.
+- Importe `montaCasaReal(THREE,g,{renderer})`, mescle `CAMS_CASA` com as câmeras do motor e chame `animaCasaReal(d,t,{cena,tc,u})` por quadro. Use `d.envMap` enquanto a casa estiver ativa, com intensidade de ambiente de referência 0,23. Se passar o renderer depois, chame `d.preparaAmbiente(renderer)`. Libere `d.envTarget` ao desmontar. As fotos são lidas de `motor3d/cenarios/casa_real/` e o módulo tem materiais e objetos procedurais para as ausentes.
+- `hora` aceita `noite`, `madrugada`, `manha` e `noite_fim`. `porta_lucas` move o pivô `d.portaLucas`. Com a porta fechada, `fresta: true` acende `d.sombraPes`; `pes: "anda"` faz as sombras avançarem, `"para"` fixa os pés e `false` deixa a luz livre.
+- `cafe: true` mostra `d.vapor` sobre a xícara. `vibra: true` liga a tela e move `d.celular` na mesinha. `hud.hora` no formato `HH:MM` controla `d.horas` e `d.minutos`. De manhã, `d.sol`, `d.feixe` e `d.poeiraSol` mostram a luz dourada da janela.
+
+| Cômodo | Câmeras (prefixo `cs_`) |
+|---|---|
+| Lucas | lucas_cima, lucas_baixo, lucas_perfil, lucas_geral, pov_lucas_teto, pov_mae_quarto, ombro_lucas_quarto, close_luminaria |
+| Corredor | corredor_cima, corredor_baixo, corredor_perfil, corredor_geral, pov_lucas_corredor, pov_mae_fresta, ombro_mae_porta, close_fresta |
+| Mãe | mae_cima, mae_baixo, mae_perfil, mae_geral, pov_lucas_mae, pov_mae_celular, ombro_mae_quarto, close_celular |
+| Cozinha e escada | cozinha_cima, cozinha_baixo, cozinha_perfil, cozinha_geral, pov_lucas_mae_cozinha, pov_mae_escada, pov_mae_mesa, atras_lucas_escada, ombro_mae_mesa, close_xicara, close_pao, close_relogio |
+
+`node motor3d/mundo/fotos.js --set casa` salva as imagens `cs_*.jpg` e `_fotos/casa-folha.jpg`. Acrescente `--test` para verificar rotas, câmeras e estados com Three.js sem abrir o Chrome.
