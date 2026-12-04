@@ -186,7 +186,7 @@ def main():
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
     AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
-           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento}
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento, "lima": amb_casa, "cabine": amb_cabine, "cockpit": amb_cabine, "ceu3d": amb_vento, "mapa": amb_igreja, "selva3d": amb_belem}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -346,6 +346,32 @@ def main():
         if "vozes" in sn: poe(corta(fx("f:aleatorios/aleatorios-056-pessoas-falando-no-fundo.mp3"), dur * 0.6), ini + dur * 0.4, -14)
         if "remo" in sn:
             for j in range(int(dur / 0.9) + 1): poe(fx("f:liquidos/liquidos-071-liquid-water-dunk-01.wav")[: int(0.5 * SR)], ini + 0.2 + j * 0.9, -8)
+        # ---- Voo 508 (documentário 3D)
+        if "multidao" in sn or "conversa" in sn: poe(corta(fx("f:aleatorios/aleatorios-055-pessoas-falando-no-fundo-02.mp3"), dur), ini, -10 if "multidao" in sn else -16)
+        if "motores_ligam" in sn or "decolagem" in sn or "motores" in sn:
+            tt = np.arange(int(dur * SR)) / SR; sobe = np.clip(tt / max(0.5, dur * 0.6), 0, 1) if "decolagem" in sn else np.ones_like(tt)
+            z = (np.sin(2 * np.pi * (70 + 40 * sobe) * tt) * 0.25 + np.sin(2 * np.pi * (140 + 80 * sobe) * tt) * 0.1 + pb(ruido(len(tt)), 900) * 0.6) * (0.4 + 0.6 * sobe)
+            poe(z.astype(np.float32) * env(len(z), 0.3, 0.4), ini, -6 if "decolagem" in sn else -12)
+        if "chuva_vidro" in sn or "chuva" in sn: poe(pa(ruido(int(dur * SR)), 2500) * 0.25 * env(int(dur * SR), 0.2, 0.3), ini, -8)
+        if "gritos" in sn: poe(corta(fx("f:aleatorios/aleatorios-040-gritos-ginasio.mp3"), dur), ini + 0.2, -14)
+        if "alarme" in sn:
+            tt = np.arange(int(dur * SR)) / SR; z = np.sign(np.sin(2 * np.pi * 880 * tt)) * (np.sin(2 * np.pi * 2.5 * tt) > 0) * 0.08; poe(pb(z.astype(np.float32), 3000), ini, -10)
+        if "galhos" in sn: poe(fx("f:foley/foley-368-sticks-dropping-on-leaves-05.wav"), ini + 0.6, 0); poe(carrega(E / "impacto/impacto-cinematico-grande-01.wav"), ini + 0.9, -6)
+        if "selva" in sn:
+            for j in range(int(dur / 0.8)):
+                k = np.arange(int(rng.uniform(0.1, 0.25) * SR)); f = rng.uniform(1800, 3600); poe((np.sin(2 * np.pi * (f + 400 * np.sin(2 * np.pi * 9 * k / SR)) * k / SR) * env(len(k), 0.01, 0.05) * 0.15).astype(np.float32), ini + j * 0.8 + rng.uniform(0, 0.5), -10)
+        if "sapos" in sn:
+            for j in range(int(dur / 0.6)):
+                k = np.arange(int(0.12 * SR)); poe((np.sign(np.sin(2 * np.pi * 300 * k / SR)) * np.exp(-k / 1500) * 0.15).astype(np.float32), ini + j * 0.6 + rng.uniform(0, 0.3), -10)
+        if "eco" in sn: pass
+        if "plastico" in sn: poe(fx("f:foley/foley-321-plastic-package-movement-crumble-01.wav")[: int(1.2 * SR)], ini + 0.3, -8)
+        if "urubus" in sn: poe(corta(fx("f:foley/foley-174-hay-straw-movement-pushed-01.wav"), 1.0), ini + 0.5, -12)
+        if "gasolina" in sn: poe(fx("f:liquidos/liquidos-006-liquid-pouring-in-glass-02.wav")[: int(1.5 * SR)], ini + 0.4, -6)
+        if c.get("radio"):
+            r = carrega(pasta / "radio" / f"{c['radio']}.mp3")
+            if len(r) > 100:
+                r = pb(pa(r, 400), 3200) * 1.8; r = np.tanh(r * 2.0) * 0.6; chi = pb(pa(ruido(len(r) + SR // 3), 1500), 5000) * 0.03
+                t0 = c["ws"][-1]["f"] + 0.25; poe(chi.astype(np.float32), t0 - 0.15, 0); poe(r.astype(np.float32), t0, 2)
         if "torcida" in sn: x = pb(fx("f:aleatorios/aleatorios-039-gritos-estadio.mp3"), 1800); poe(corta(x, dur), ini + 0.1, -6)
         for sb in c.get("sub", []):
             if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)

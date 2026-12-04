@@ -1,0 +1,1749 @@
+{
+ "titulo": "Voo 508 — o dia em que ela caiu do céu",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "parte": "CASO REAL",
+ "ducking": 9,
+ "pan_min": 0.35,
+ "mov_forte": true,
+ "jcut": true,
+ "pausas": [
+  {
+   "depois_de": "Decolagem.",
+   "seg": 3.6
+  },
+  {
+   "depois_de": "metros.",
+   "seg": 3.0
+  },
+  {
+   "depois_de": "frente.",
+   "seg": 3.8
+  },
+  {
+   "depois_de": "ar.",
+   "seg": 3.8
+  },
+  {
+   "depois_de": "direita.",
+   "seg": 0.6
+  },
+  {
+   "depois_de": "apaga.",
+   "seg": 1.6
+  },
+  {
+   "depois_de": "responde.",
+   "seg": 1.0
+  },
+  {
+   "depois_de": "elas.",
+   "seg": 1.0
+  }
+ ],
+ "cenas": [
+  {
+   "fala": "Vinte e quatro de dezembro de mil novecentos e setenta e um.",
+   "set": "lima",
+   "cam": "li_longe",
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "11:30",
+    "lugar": "LIMA · PERU"
+   },
+   "sons": [
+    "cidade"
+   ],
+   "chave": "um.",
+   "sub": [
+    {
+     "aos": 1.86,
+     "cam": "li_terminal"
+    }
+   ]
+  },
+  {
+   "fala": "Lima, Peru. Véspera de Natal.",
+   "set": "mapa",
+   "cam": "mp_peru",
+   "mapa": {
+    "pinos": [
+     "lima"
+    ]
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "Natal.",
+   "sub": [
+    {
+     "aos": 1.49,
+     "cam": "mp_queda"
+    }
+   ]
+  },
+  {
+   "fala": "O aeroporto está lotado.",
+   "set": "lima",
+   "cam": "li_terminal",
+   "sons": [
+    "multidao"
+   ],
+   "chave": "lotado."
+  },
+  {
+   "fala": "Todo mundo quer chegar em casa pra ceia.",
+   "set": "lima",
+   "cam": "li_gente",
+   "sons": [
+    "multidao"
+   ],
+   "chave": "ceia."
+  },
+  {
+   "fala": "O avião é um Lockheed Electra.",
+   "set": "lima",
+   "cam": "li_aviao_volta",
+   "sons": [
+    "motores_ligam"
+   ],
+   "chave": "Electra."
+  },
+  {
+   "fala": "Quatro motores a hélice. Um avião moderno pra época.",
+   "set": "lima",
+   "cam": "li_motor",
+   "cartao": {
+    "n": "LOCKHEED L-188 ELECTRA",
+    "t": "4 MOTORES TURBOÉLICE",
+    "sub": "ATÉ ~100 LUGARES · ~650 KM/H"
+   },
+   "sons": [
+    "motores"
+   ],
+   "sub": [
+    {
+     "aos": 2.0,
+     "cam": "li_aviao_frente"
+    }
+   ],
+   "chave": "época."
+  },
+  {
+   "fala": "O destino: Pucallpa, no meio da Amazônia.",
+   "set": "mapa",
+   "cam": "mp_rota",
+   "mapa": {
+    "pinos": [
+     "lima",
+     "pucallpa"
+    ],
+    "rota": 1
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "Amazônia.",
+   "sub": [
+    {
+     "aos": 1.64,
+     "cam": "mp_peru"
+    }
+   ]
+  },
+  {
+   "fala": "Uma hora de voo, por cima dos Andes.",
+   "set": "mapa",
+   "cam": "mp_andes",
+   "mapa": {
+    "pinos": [
+     "lima",
+     "pucallpa"
+    ],
+    "rota": 1,
+    "sem_aviao": true
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "Andes."
+  },
+  {
+   "fala": "A bordo, noventa e duas pessoas.",
+   "set": "cabine",
+   "cam": "cb_corredor",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "pessoas."
+  },
+  {
+   "fala": "Na poltrona dezenove F, na janela, está Juliane.",
+   "set": "cabine",
+   "cam": "cb_juliane",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "sorri"
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "Juliane.",
+   "sub": [
+    {
+     "aos": 1.88,
+     "cam": "cb_mae"
+    }
+   ]
+  },
+  {
+   "fala": "Dezessete anos. Tinha ido à formatura da escola na véspera.",
+   "set": "cabine",
+   "cam": "cb_juliane",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "sorri"
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "sub": [
+    {
+     "aos": 2.2,
+     "cam": "cb_janela"
+    }
+   ],
+   "chave": "véspera."
+  },
+  {
+   "fala": "Do lado, a mãe, Maria. Uma cientista que estudava aves.",
+   "set": "cabine",
+   "cam": "cb_mae",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708,
+     "expr": "sorri"
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "aves.",
+   "sub": [
+    {
+     "aos": 2.57,
+     "cam": "cb_corredor"
+    }
+   ]
+  },
+  {
+   "fala": "Elas iam passar o Natal com o pai, numa estação de pesquisa no meio da selva.",
+   "set": "mapa",
+   "cam": "mp_queda",
+   "mapa": {
+    "pinos": [
+     "lima",
+     "pucallpa",
+     "panguana"
+    ],
+    "rota": 1,
+    "sem_aviao": true
+   },
+   "sons": [
+    "mapa"
+   ],
+   "sub": [
+    {
+     "aos": 2.6,
+     "cam": "mp_selva"
+    }
+   ],
+   "chave": "selva."
+  },
+  {
+   "fala": "Um detalhe: um cineasta alemão famoso ia nesse voo.",
+   "set": "cabine",
+   "cam": "cb_tras",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "voo.",
+   "sub": [
+    {
+     "aos": 2.0,
+     "cam": "cb_juliane"
+    }
+   ]
+  },
+  {
+   "fala": "A reserva dele foi cancelada na última hora.",
+   "set": "cabine",
+   "cam": "cb_corredor",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708
+    }
+   ],
+   "cartao": {
+    "n": "CURIOSIDADE",
+    "t": "O CINEASTA FICOU EM TERRA",
+    "sub": "ANOS DEPOIS ELE FEZ UM FILME SOBRE ELA"
+   },
+   "sons": [
+    "cabine"
+   ],
+   "chave": "hora."
+  },
+  {
+   "fala": "Quase meio-dia. Decolagem.",
+   "set": "lima",
+   "cam": "li_decola",
+   "aviao": {
+    "decola": true
+   },
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "11:50",
+    "lugar": "LIMA · PERU"
+   },
+   "sons": [
+    "decolagem"
+   ],
+   "radio": "r1",
+   "versiculo": {
+    "texto": "“Cinco zero oito, autorizado a decolar. Boa viagem e feliz Natal.”",
+    "ref": "RÁDIO · SIMULAÇÃO (o voo era em espanhol)",
+    "so_texto": true
+   },
+   "chave": "Decolagem.",
+   "sub": [
+    {
+     "aos": 1.55,
+     "cam": "li_terminal"
+    },
+    {
+     "aos": 3.1,
+     "cam": "li_terminal"
+    },
+    {
+     "aos": 4.65,
+     "cam": "li_aviao_frente"
+    }
+   ]
+  },
+  {
+   "fala": "O Electra sobe até seis mil e quatrocentos metros.",
+   "set": "ceu3d",
+   "cam": "ce_sobe",
+   "aviao": {
+    "sobe": true
+   },
+   "contador": {
+    "de": 1500,
+    "ate": 6400
+   },
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "12:00",
+    "lugar": "CÉU DOS ANDES"
+   },
+   "sons": [
+    "motores",
+    "vento_alto"
+   ],
+   "radio": "r2",
+   "versiculo": {
+    "texto": "“Lima, cinco zero oito, subindo pro nível dois um zero.”",
+    "ref": "RÁDIO · SIMULAÇÃO (o voo era em espanhol)",
+    "so_texto": true
+   },
+   "chave": "metros.",
+   "sub": [
+    {
+     "aos": 2.11,
+     "cam": "ce_cima"
+    },
+    {
+     "aos": 4.22,
+     "cam": "ce_lado"
+    }
+   ]
+  },
+  {
+   "fala": "Lá embaixo, os Andes. Depois, a floresta sem fim.",
+   "set": "ceu3d",
+   "cam": "ce_cima",
+   "sons": [
+    "motores"
+   ],
+   "sub": [
+    {
+     "aos": 1.6,
+     "set": "mapa",
+     "cam": "mp_andes",
+     "mapa": {
+      "pinos": [
+       "lima",
+       "pucallpa"
+      ],
+      "rota": 0.55
+     }
+    }
+   ],
+   "chave": "fim."
+  },
+  {
+   "fala": "Clima de festa a bordo. Presentes no colo.",
+   "set": "cabine",
+   "cam": "cb_duas",
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "sorri"
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708,
+     "expr": "sorri"
+    }
+   ],
+   "sons": [
+    "cabine",
+    "conversa"
+   ],
+   "chave": "colo.",
+   "sub": [
+    {
+     "aos": 1.52,
+     "cam": "cb_tras"
+    }
+   ]
+  },
+  {
+   "fala": "Meia hora depois, o céu muda.",
+   "set": "ceu3d",
+   "cam": "ce_lado",
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "12:30",
+    "lugar": "CÉU DOS ANDES"
+   },
+   "sons": [
+    "motores",
+    "vento_alto"
+   ],
+   "chave": "muda."
+  },
+  {
+   "fala": "Na frente, uma muralha de tempestade.",
+   "set": "ceu3d",
+   "cam": "ce_frente_tempestade",
+   "ceu": "tempestade",
+   "raio": true,
+   "sons": [
+    "motores",
+    "trovao"
+   ],
+   "chave": "tempestade."
+  },
+  {
+   "fala": "Os pilotos decidem seguir em frente.",
+   "set": "cockpit",
+   "cam": "ck_pilotos",
+   "ceu": "tempestade",
+   "raio": true,
+   "b3d": [
+    {
+     "q": "piloto",
+     "pose": "piloto",
+     "x": -0.55,
+     "y": -0.5,
+     "z": 0.3,
+     "ry": 3.1416
+    },
+    {
+     "q": "copiloto",
+     "pose": "piloto",
+     "x": 0.55,
+     "y": -0.5,
+     "z": 0.3,
+     "ry": 3.1416
+    }
+   ],
+   "sons": [
+    "cabine",
+    "chuva_vidro"
+   ],
+   "radio": "r3",
+   "versiculo": {
+    "texto": "“Pucallpa, cinco zero oito: chuva forte e turbulência. Seguimos.”",
+    "ref": "RÁDIO · SIMULAÇÃO (o voo era em espanhol)",
+    "so_texto": true
+   },
+   "chave": "frente.",
+   "sub": [
+    {
+     "aos": 1.56,
+     "cam": "ck_rosto"
+    },
+    {
+     "aos": 3.12,
+     "cam": "ck_rosto"
+    },
+    {
+     "aos": 4.68,
+     "cam": "ck_painel"
+    }
+   ]
+  },
+  {
+   "fala": "Era véspera de Natal. Havia pressão pra cumprir o horário.",
+   "set": "cockpit",
+   "cam": "ck_rosto",
+   "ceu": "tempestade",
+   "turbulencia": true,
+   "b3d": [
+    {
+     "q": "piloto",
+     "pose": "piloto",
+     "x": -0.55,
+     "y": -0.5,
+     "z": 0.3,
+     "ry": 3.1416,
+     "expr": "medo"
+    },
+    {
+     "q": "copiloto",
+     "pose": "piloto",
+     "x": 0.55,
+     "y": -0.5,
+     "z": 0.3,
+     "ry": 3.1416,
+     "expr": "medo"
+    }
+   ],
+   "sons": [
+    "cabine",
+    "chuva_vidro"
+   ],
+   "chave": "horário.",
+   "sub": [
+    {
+     "aos": 2.0,
+     "cam": "ck_parabrisa"
+    }
+   ]
+  },
+  {
+   "fala": "Turbulência. As malas caem. Gente gritando.",
+   "set": "cabine",
+   "cam": "cb_corredor",
+   "ceu": "tempestade",
+   "turbulencia": true,
+   "raio": true,
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "medo"
+    },
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708,
+     "expr": "medo"
+    }
+   ],
+   "sons": [
+    "cabine",
+    "gritos",
+    "trovao"
+   ],
+   "sub": [
+    {
+     "aos": 1.8,
+     "cam": "cb_duas"
+    }
+   ],
+   "chave": "gritando."
+  },
+  {
+   "fala": "Juliane segura a mão da mãe.",
+   "set": "cabine",
+   "cam": "cb_maos",
+   "ceu": "tempestade",
+   "turbulencia": true,
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "segura",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "medo"
+    },
+    {
+     "q": "mae",
+     "pose": "segura",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708,
+     "expr": "medo"
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "mãe."
+  },
+  {
+   "fala": "Um raio atinge a asa direita.",
+   "set": "ceu3d",
+   "cam": "ce_asa",
+   "ceu": "tempestade",
+   "raio": "forte",
+   "silencio": true,
+   "sons": [
+    "raio"
+   ],
+   "chave": "direita."
+  },
+  {
+   "fala": "Fogo. A asa se parte.",
+   "set": "ceu3d",
+   "cam": "ce_asa",
+   "ceu": "tempestade",
+   "aviao": {
+    "quebra": true
+   },
+   "sons": [
+    "explosao"
+   ],
+   "sub": [
+    {
+     "aos": 1.2,
+     "cam": "ce_quebra"
+    }
+   ],
+   "chave": "parte."
+  },
+  {
+   "fala": "Meio-dia e quarenta e cinco.",
+   "set": "cockpit",
+   "cam": "ck_painel",
+   "ceu": "tempestade",
+   "turbulencia": true,
+   "hud": {
+    "dia": "24 DEZ 1971",
+    "hora": "12:45",
+    "lugar": "PERTO DE PUCALLPA"
+   },
+   "sons": [
+    "alarme"
+   ],
+   "chave": "cinco."
+  },
+  {
+   "fala": "Faltavam quinze minutos pro pouso.",
+   "set": "mapa",
+   "cam": "mp_queda",
+   "mapa": {
+    "pinos": [
+     "lima",
+     "pucallpa",
+     "queda"
+    ],
+    "rota": 0.86
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "pouso."
+  },
+  {
+   "fala": "O avião se desmancha no ar.",
+   "set": "ceu3d",
+   "cam": "ce_quebra",
+   "ceu": "tempestade",
+   "aviao": {
+    "quebra": true,
+    "quebra_aos": -2.5
+   },
+   "sons": [
+    "vento_alto"
+   ],
+   "radio": "r4",
+   "versiculo": {
+    "texto": "“Cinco zero oito, aqui é Pucallpa. Está me ouvindo? Cinco zero oito…”",
+    "ref": "RÁDIO · SIMULAÇÃO (o voo era em espanhol)",
+    "so_texto": true
+   },
+   "chave": "ar.",
+   "sub": [
+    {
+     "aos": 2.9,
+     "cam": "ce_asa"
+    }
+   ]
+  },
+  {
+   "fala": "Juliane cai. Ainda presa a uma fileira de três poltronas.",
+   "set": "ceu3d",
+   "cam": "ce_queda",
+   "queda": true,
+   "contador": {
+    "de": 3000,
+    "ate": 2200
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "chave": "poltronas.",
+   "sub": [
+    {
+     "aos": 2.08,
+     "cam": "ce_queda_longe"
+    }
+   ]
+  },
+  {
+   "fala": "Três quilômetros de queda.",
+   "set": "ceu3d",
+   "cam": "ce_queda_longe",
+   "queda": true,
+   "contador": {
+    "de": 2200,
+    "ate": 1600
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "chave": "queda."
+  },
+  {
+   "fala": "As poltronas giram como uma hélice. Isso pode ter freado a queda.",
+   "set": "ceu3d",
+   "cam": "ce_queda_cima",
+   "queda": true,
+   "contador": {
+    "de": 1600,
+    "ate": 900
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "sub": [
+    {
+     "aos": 2.0,
+     "cam": "ce_queda"
+    }
+   ],
+   "chave": "queda."
+  },
+  {
+   "fala": "Lá embaixo, a copa das árvores. Densa como um colchão.",
+   "set": "ceu3d",
+   "cam": "ce_queda_cima",
+   "queda": true,
+   "queda_desce": 2950,
+   "contador": {
+    "de": 900,
+    "ate": 30
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "chave": "colchão.",
+   "sub": [
+    {
+     "aos": 2.04,
+     "cam": "ce_queda"
+    }
+   ]
+  },
+  {
+   "fala": "Quantas pessoas caíram desse tanto e viveram? Pouquíssimas na história.",
+   "set": "ceu3d",
+   "cam": "ce_queda_longe",
+   "queda": true,
+   "cartao": {
+    "n": "QUEDA SEM PARAQUEDAS",
+    "t": "QUASE NINGUÉM SOBREVIVE",
+    "sub": "SÃO RARÍSSIMOS CASOS NA HISTÓRIA"
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "chave": "história.",
+   "sub": [
+    {
+     "aos": 2.39,
+     "cam": "ce_queda_cima"
+    }
+   ]
+  },
+  {
+   "fala": "O recorde é de uma comissária: dez mil metros, em mil novecentos e setenta e dois.",
+   "set": "ceu3d",
+   "cam": "ce_queda",
+   "queda": true,
+   "cartao": {
+    "n": "RECORDE MUNDIAL",
+    "t": "VESNA VULOVIĆ · 10.160 METROS",
+    "sub": "COMISSÁRIA · 1972 · ATUAL REPÚBLICA TCHECA"
+   },
+   "b3d": [
+    {
+     "q": "juliane",
+     "pose": "caindo",
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "vento_queda"
+   ],
+   "chave": "dois.",
+   "sub": [
+    {
+     "aos": 2.89,
+     "cam": "ce_queda_cima"
+    }
+   ]
+  },
+  {
+   "fala": "Juliane bate nos galhos. E apaga.",
+   "set": "selva3d",
+   "cam": "sv_alto",
+   "silencio": true,
+   "sons": [
+    "galhos"
+   ],
+   "chave": "apaga.",
+   "sub": [
+    {
+     "aos": 2.18,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Dia um. Ela acorda na lama. Sozinha.",
+   "set": "selva3d",
+   "cam": "sv_acorda",
+   "poltrona1": true,
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "25 DEZ",
+    "lugar": "SELVA · PERU"
+   },
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 0.8,
+     "z": -0.4,
+     "ry": 0.4,
+     "expr": "cansada"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "Sozinha.",
+   "sub": [
+    {
+     "aos": 1.74,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Clavícula quebrada. Um corte fundo no braço.",
+   "set": "selva3d",
+   "cam": "sv_rosto",
+   "poltrona1": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 0.8,
+     "z": -0.4,
+     "ry": 0.4,
+     "expr": "dor"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "braço.",
+   "sub": [
+    {
+     "aos": 1.56,
+     "cam": "sv_copa"
+    }
+   ]
+  },
+  {
+   "fala": "Sem os óculos. Um sapato só.",
+   "set": "selva3d",
+   "cam": "sv_pe",
+   "poltrona1": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 0.8,
+     "z": -0.4,
+     "ry": 0.4,
+     "expr": "dor"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "só."
+  },
+  {
+   "fala": "Ela chama a mãe. Ninguém responde.",
+   "set": "selva3d",
+   "cam": "sv_chama",
+   "poltrona1": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "chama",
+     "x": 0.4,
+     "z": 0.2,
+     "ry": 0.5,
+     "fala": true,
+     "expr": "medo"
+    }
+   ],
+   "sons": [
+    "selva",
+    "eco"
+   ],
+   "chave": "responde.",
+   "sub": [
+    {
+     "aos": 1.77,
+     "cam": "sv_rio"
+    }
+   ]
+  },
+  {
+   "fala": "Perto dali, um saquinho de balas. Vai ser toda a comida.",
+   "set": "selva3d",
+   "cam": "sv_balas",
+   "poltrona1": true,
+   "balas": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 0.8,
+     "z": -0.4,
+     "ry": 0.4,
+     "expr": "triste"
+    }
+   ],
+   "sons": [
+    "selva",
+    "plastico"
+   ],
+   "chave": "comida.",
+   "sub": [
+    {
+     "aos": 1.91,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Dia dois. Ela ouve água.",
+   "set": "selva3d",
+   "cam": "sv_rio",
+   "hud": {
+    "dia": "DIA 2",
+    "hora": "26 DEZ",
+    "lugar": "SELVA · PERU"
+   },
+   "sons": [
+    "selva",
+    "rio"
+   ],
+   "chave": "água."
+  },
+  {
+   "fala": "E lembra do pai biólogo: achou água? Segue a água.",
+   "set": "selva3d",
+   "cam": "sv_pai",
+   "luz": "lembranca",
+   "estacao": true,
+   "b3d": [
+    {
+     "q": "pai",
+     "x": -18.5,
+     "z": -11.8,
+     "fala": true
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "água.",
+   "sub": [
+    {
+     "aos": 1.91,
+     "cam": "sv_alto"
+    }
+   ]
+  },
+  {
+   "fala": "Riacho vira rio. Rio leva até gente.",
+   "set": "mapa",
+   "cam": "mp_selva",
+   "mapa": {
+    "pinos": [
+     "queda",
+     "cabana",
+     "pucallpa"
+    ],
+    "caminho": true,
+    "sem_aviao": true
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "gente.",
+   "sub": [
+    {
+     "aos": 1.46,
+     "cam": "mp_andes"
+    }
+   ]
+  },
+  {
+   "fala": "Ela entra no riacho. E segue.",
+   "set": "selva3d",
+   "cam": "sv_rio_anda",
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "anda": {
+      "de": [
+       -2,
+       3.1
+      ],
+      "para": [
+       4,
+       5.9
+      ]
+     },
+     "y": -0.15,
+     "ferida": true,
+     "ry": 1.2
+    }
+   ],
+   "sons": [
+    "selva",
+    "agua_passos"
+   ],
+   "chave": "segue."
+  },
+  {
+   "fala": "Aviões de resgate passam por cima.",
+   "set": "selva3d",
+   "cam": "sv_copa",
+   "busca": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "aceno",
+     "x": 1,
+     "z": 6.6,
+     "olhaCima": true,
+     "expr": "medo"
+    }
+   ],
+   "sons": [
+    "selva",
+    "aviao_longe"
+   ],
+   "chave": "cima."
+  },
+  {
+   "fala": "Ninguém vê ela debaixo das árvores.",
+   "set": "selva3d",
+   "cam": "sv_alto",
+   "busca": true,
+   "sons": [
+    "selva",
+    "aviao_longe"
+   ],
+   "chave": "árvores."
+  },
+  {
+   "fala": "Dia quatro. Uma fileira de poltronas cravada no chão.",
+   "set": "selva3d",
+   "cam": "sv_poltronas4",
+   "poltrona4": true,
+   "hud": {
+    "dia": "DIA 4",
+    "hora": "28 DEZ",
+    "lugar": "SELVA · PERU"
+   },
+   "sons": [
+    "selva",
+    "urubus"
+   ],
+   "chave": "chão.",
+   "sub": [
+    {
+     "aos": 1.83,
+     "cam": "sv_rio"
+    }
+   ]
+  },
+  {
+   "fala": "Três passageiros. Nenhum é a mãe.",
+   "set": "selva3d",
+   "cam": "sv_poltronas4",
+   "poltrona4": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "x": -12,
+     "z": 8.5,
+     "ry": -2.3,
+     "expr": "triste"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "mãe."
+  },
+  {
+   "fala": "Toda noite, chuva. Ela dorme encolhida na beira do rio.",
+   "set": "selva3d",
+   "cam": "sv_noite",
+   "noite": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "encolhida",
+     "x": 1.5,
+     "z": 7.0,
+     "ry": 0.3,
+     "olhos": "fechados"
+    }
+   ],
+   "sons": [
+    "chuva",
+    "sapos"
+   ],
+   "chave": "rio.",
+   "sub": [
+    {
+     "aos": 2.01,
+     "cam": "sv_copa"
+    }
+   ]
+  },
+  {
+   "fala": "Os dias passam. O corte do braço enche de larvas.",
+   "set": "selva3d",
+   "cam": "sv_braco",
+   "hud": {
+    "dia": "DIA 7",
+    "hora": "31 DEZ",
+    "lugar": "SELVA · PERU"
+   },
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "dor",
+     "x": 0,
+     "z": 7.0,
+     "expr": "dor"
+    }
+   ],
+   "sons": [
+    "selva",
+    "moscas"
+   ],
+   "chave": "larvas.",
+   "sub": [
+    {
+     "aos": 1.91,
+     "cam": "sv_alto"
+    }
+   ]
+  },
+  {
+   "fala": "Ela está cada vez mais fraca.",
+   "set": "selva3d",
+   "cam": "sv_rio_frente",
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "anda": {
+      "de": [
+       3,
+       5.7
+      ],
+      "para": [
+       1,
+       4.5
+      ]
+     },
+     "vel": 3.2,
+     "y": -0.15,
+     "ferida": true,
+     "ry": -1.9,
+     "expr": "cansada"
+    }
+   ],
+   "sons": [
+    "selva",
+    "agua_passos"
+   ],
+   "chave": "fraca."
+  },
+  {
+   "fala": "Dia nove. Depois de uma curva: uma canoa. Uma cabana.",
+   "set": "selva3d",
+   "cam": "sv_cabana",
+   "cabana": true,
+   "hud": {
+    "dia": "DIA 9",
+    "hora": "2 JAN 1972",
+    "lugar": "SELVA · PERU"
+   },
+   "sons": [
+    "rio"
+   ],
+   "chave": "cabana.",
+   "sub": [
+    {
+     "aos": 2.35,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Ela não pega a canoa. Pensa que é de alguém. E espera.",
+   "set": "selva3d",
+   "cam": "sv_cabana_perto",
+   "cabana": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 30,
+     "z": 5.3,
+     "ry": 0.3,
+     "expr": "cansada"
+    }
+   ],
+   "sons": [
+    "rio"
+   ],
+   "chave": "espera.",
+   "sub": [
+    {
+     "aos": 1.99,
+     "cam": "sv_copa"
+    }
+   ]
+  },
+  {
+   "fala": "Acha gasolina. Joga no braço. As larvas saem.",
+   "set": "selva3d",
+   "cam": "sv_cabana_perto",
+   "cabana": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "dor",
+     "x": 30,
+     "z": 5.3,
+     "ry": 0.3,
+     "expr": "dor"
+    }
+   ],
+   "sons": [
+    "rio",
+    "gasolina"
+   ],
+   "chave": "saem.",
+   "sub": [
+    {
+     "aos": 1.89,
+     "cam": "sv_alto"
+    }
+   ]
+  },
+  {
+   "fala": "Dia dez. Vozes.",
+   "set": "selva3d",
+   "cam": "sv_cabana",
+   "cabana": true,
+   "hud": {
+    "dia": "DIA 10",
+    "hora": "3 JAN 1972",
+    "lugar": "SELVA · PERU"
+   },
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 30,
+     "z": 5.3,
+     "ry": 0.3,
+     "expr": "cansada"
+    }
+   ],
+   "sons": [
+    "rio",
+    "vozes"
+   ],
+   "chave": "Vozes."
+  },
+  {
+   "fala": "Três madeireiros chegam. Não acreditam no que veem.",
+   "set": "selva3d",
+   "cam": "sv_madeireiros",
+   "cabana": true,
+   "b3d": [
+    {
+     "q": "juliane_sem",
+     "pose": "sentado",
+     "x": 30,
+     "z": 5.3,
+     "ry": 0.3,
+     "expr": "sorri"
+    },
+    {
+     "q": "madeireiro1",
+     "x": 28.0,
+     "z": 6.8,
+     "ry": 2.6,
+     "expr": "medo"
+    },
+    {
+     "q": "madeireiro2",
+     "x": 28.8,
+     "z": 7.0,
+     "ry": 2.9,
+     "expr": "medo"
+    },
+    {
+     "q": "madeireiro3",
+     "x": 29.5,
+     "z": 6.9,
+     "ry": 3.1
+    }
+   ],
+   "sons": [
+    "rio",
+    "vozes"
+   ],
+   "chave": "veem.",
+   "sub": [
+    {
+     "aos": 1.52,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Eles cuidam dela. E levam de canoa até a cidade.",
+   "set": "selva3d",
+   "cam": "sv_canoa",
+   "canoa": true,
+   "sons": [
+    "rio",
+    "remo"
+   ],
+   "chave": "cidade.",
+   "sub": [
+    {
+     "aos": 1.88,
+     "cam": "sv_copa"
+    }
+   ]
+  },
+  {
+   "fala": "Depois, um avião leva ela pro hospital.",
+   "set": "mapa",
+   "cam": "mp_selva",
+   "mapa": {
+    "pinos": [
+     "cabana",
+     "pucallpa"
+    ],
+    "rota": 1,
+    "sem_aviao": false
+   },
+   "sons": [
+    "mapa",
+    "aviao_longe"
+   ],
+   "chave": "hospital."
+  },
+  {
+   "fala": "Juliane foi a única sobrevivente. Das noventa e duas pessoas, só ela.",
+   "set": "mapa",
+   "cam": "mp_queda",
+   "mapa": {
+    "pinos": [
+     "lima",
+     "pucallpa",
+     "queda"
+    ],
+    "rota": 0.86,
+    "sem_aviao": true
+   },
+   "cartao": {
+    "n": "VOO 508 · 24/12/1971",
+    "t": "1 SOBREVIVENTE EM 92",
+    "sub": "LANSA · LOCKHEED ELECTRA"
+   },
+   "sons": [
+    "mapa"
+   ],
+   "chave": "ela.",
+   "sub": [
+    {
+     "aos": 2.75,
+     "cam": "mp_andes"
+    }
+   ]
+  },
+  {
+   "fala": "Até catorze pessoas sobreviveram à queda. Morreram esperando resgate.",
+   "set": "selva3d",
+   "cam": "sv_poltronas4",
+   "poltrona4": true,
+   "sons": [
+    "selva"
+   ],
+   "chave": "resgate.",
+   "sub": [
+    {
+     "aos": 2.48,
+     "cam": "sv_rio_frente"
+    }
+   ]
+  },
+  {
+   "fala": "A mãe estava entre elas.",
+   "set": "cabine",
+   "cam": "cb_mae",
+   "luz": "lembranca",
+   "b3d": [
+    {
+     "q": "mae",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 0.95,
+     "ry": 1.5708,
+     "expr": "sorri"
+    }
+   ],
+   "sons": [
+    "cabine"
+   ],
+   "chave": "elas.",
+   "sub": [
+    {
+     "aos": 1.46,
+     "cam": "cb_tras"
+    }
+   ]
+  },
+  {
+   "fala": "A empresa perdeu a licença onze dias depois.",
+   "set": "lima",
+   "cam": "li_aviao_volta",
+   "aviao": {
+    "motor": false
+   },
+   "sons": [
+    "cidade"
+   ],
+   "chave": "depois.",
+   "sub": [
+    {
+     "aos": 1.53,
+     "cam": "li_aviao_frente"
+    }
+   ]
+  },
+  {
+   "fala": "Juliane virou bióloga, como os pais.",
+   "set": "selva3d",
+   "cam": "sv_estacao",
+   "estacao": true,
+   "hud": {
+    "dia": "HOJE",
+    "hora": "PANGUANA",
+    "lugar": "SELVA · PERU"
+   },
+   "b3d": [
+    {
+     "q": "juliane_adulta",
+     "x": -18.5,
+     "z": -11.8,
+     "expr": "sorri"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "chave": "pais."
+  },
+  {
+   "fala": "Hoje cuida da mesma floresta onde caiu.",
+   "set": "selva3d",
+   "cam": "sv_adulta",
+   "estacao": true,
+   "b3d": [
+    {
+     "q": "juliane_adulta",
+     "x": -18.5,
+     "z": -11.8,
+     "expr": "sorri"
+    }
+   ],
+   "sons": [
+    "selva"
+   ],
+   "sub": [
+    {
+     "aos": 1.6,
+     "cam": "sv_alto"
+    }
+   ],
+   "chave": "caiu."
+  },
+  {
+   "fala": "Anos depois, ela voou de novo pro Peru. Na mesma poltrona: dezenove F.",
+   "set": "cabine",
+   "cam": "cb_juliane",
+   "b3d": [
+    {
+     "q": "juliane_adulta",
+     "pose": "sentado",
+     "x": 5.7,
+     "y": -1.0,
+     "z": 1.33,
+     "ry": 1.5708,
+     "expr": "sorri"
+    }
+   ],
+   "hud": {
+    "dia": "1998",
+    "hora": "VOO DE VOLTA",
+    "lugar": "PERU"
+   },
+   "sons": [
+    "cabine"
+   ],
+   "sub": [
+    {
+     "aos": 2.4,
+     "cam": "cb_janela"
+    },
+    {
+     "aos": 3.94,
+     "cam": "cb_juliane"
+    }
+   ],
+   "chave": "F."
+  },
+  {
+   "fala": "A regra que salvou a vida dela: perdido? Segue a água.",
+   "set": "selva3d",
+   "cam": "sv_rio_frente",
+   "regra": {
+    "n": "REGRA DA SELVA",
+    "t": "PERDIDO? SEGUE A ÁGUA",
+    "sub": "RIACHO VIRA RIO, RIO LEVA ATÉ GENTE"
+   },
+   "sons": [
+    "rio"
+   ],
+   "chave": "água.",
+   "sub": [
+    {
+     "aos": 2.19,
+     "cam": "sv_copa"
+    }
+   ]
+  },
+  {
+   "fala": "E você? Ficava esperando o resgate, ou andava? Comenta.",
+   "set": "selva3d",
+   "cam": "sv_alto",
+   "fim": {
+    "texto": "E VOCÊ?",
+    "sub": "ESPERAVA O RESGATE OU ANDAVA? COMENTA"
+   },
+   "sons": [
+    "selva"
+   ],
+   "chave": "Comenta."
+  }
+ ],
+ "pan_rel": 0.2,
+ "afasta_rel": 0.14
+}

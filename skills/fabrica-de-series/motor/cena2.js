@@ -615,6 +615,15 @@ if (rot.cenas.some((c) => c.set === "selva")) {
   if (tFundo) plano(14, 14, matP(tFundo, 0.22, 0x204020), g, 0, 6.2, 0, 0, Math.PI / 2);   // copa por cima (olhando pra cima não fica preto)
 }
 
+// ---------- DOCUMENTÁRIO 3D (tudo em código: avião, bonecos, mapa, selva) — motor3d/codigo/doc3d.js
+let DOC = null;
+{ const nomesDoc = ["lima", "cabine", "cockpit", "ceu3d", "mapa", "selva3d"];
+  if (rot.cenas.some((c) => nomesDoc.includes(c.set) || (c.sub || []).some((sb) => nomesDoc.includes(sb.set)))) {
+    DOC = await import("/motor3d/codigo/doc3d.js");
+    const ctxDoc = { THREE, M, caixa, cil, plano, malha, textura, rep, luzPonto, feixe, poeira, animaPoeira, renderer, hash, ruido, clamp, lerp, ease };
+    let k = 0; for (const nome of DOC.SETS) { const { g } = novoSet(nome, 5000 + k * 20000); k++; SETS[nome].d = await DOC.monta(nome, g, ctxDoc); }
+  } }
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -1096,6 +1105,7 @@ if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_gui_pe_close: { de: [0.78, 1.42, -5.3], para: [0.62, 1.38, -5.6], alvo: [0.45, 1.3, -6.4], fov: 40, pan: 0.06 },
   ig_lucas_pe_close: { de: [-0.58, 1.42, -5.4], para: [-0.46, 1.38, -5.7], alvo: [-0.3, 1.3, -6.6], fov: 40, pan: 0.06 },
 });
+if (DOC) Object.assign(CAMS, DOC.CAMS);
 if (CASA) Object.assign(CAMS, CASA.CAMS_CASA, { cs_celular: { de: [-1.0, 1.32, 0.62], para: [-1.1, 1.3, 0.5], alvo: [-2.6, 0.95, -0.6], fov: 44 } });
 const APELIDOS = { casa_real: { celular_mao: "cs_celular" }, igreja_real: { celular_mao: "ig_celular" }, quarto: { celular_mao: "celular_quarto" }, casa: { celular_mao: "celular_casa", mae_voto: "mae_voto", produto: "produto_casa", mae_rosto: "mae_rosto" }, corredor: { celular_mao: "celular_corredor", mae_rosto: "mae_rosto_corr", mae_rosto_soco: "mae_rosto_soco_corr", mae_voto: "mae_voto_corr", produto: "produto_corr" } };
 
@@ -1107,7 +1117,7 @@ const mostra = (id, sim) => $(id).classList.toggle("oculto", !sim);
 const VERMELHAS = new Set(["vergonha", "molhada", "chão.", "enviar.", "plateia.", "pregar.", "parede.", "igreja.", "dois"]);
 function legenda(t, c) {
   const el = $("legenda");
-  if (c.enquete || c.enquete_fica || c.carimbo || t < (rot.capa?.ate || 0) || c.regra && t - c.ini < 2.4) { el.innerHTML = ""; return; }
+  if (c.enquete || c.enquete_fica || c.carimbo || t < (rot.capa?.ate || 0) || c.regra && t - c.ini < 2.4 || (c.versiculo && c.versiculo.so_texto && t > c.ws[c.ws.length - 1].f)) { el.innerHTML = ""; return; }
   const grupos = []; let gp = [];
   c.ws.forEach((w) => { gp.push(w); if (/[.?!:]$/.test(w.w) || gp.length >= 4 || (/,$/.test(w.w) && gp.length >= 2)) { grupos.push(gp); gp = []; } });
   if (gp.length) grupos.push(gp);
@@ -1148,6 +1158,8 @@ function overlays(t, c) {
   if (timerOn) { const ct = cenas[iT]; const resta = Math.max(0, ct.timer.seg - (t - ct.ini)); const m = Math.floor(resta / 60), s = Math.floor(resta % 60);
     $("timer").querySelector(".r").textContent = ct.timer.rotulo; $("timer").querySelector(".n").textContent = `${m}:${String(s).padStart(2, "0")}`; $("timer").style.top = "560px";
     if (c.i !== iT) $("hud").querySelector(".c").textContent = `${ct.timer.rotulo} ${m}:${String(s).padStart(2, "0")}`; }
+  if (c.contador && hud) { const kc = clamp((t - c.ini) / Math.max(0.3, c.dur * 0.9)); const v = Math.round(lerp(c.contador.de, c.contador.ate, kc) / 10) * 10;
+    $("hud").querySelector(".h").innerHTML = v.toLocaleString("pt-BR") + " M"; }
   // regra grande + regras no HUD
   const iR = acha((x) => x.regra); const cr = iR >= 0 ? cenas[iR] : null;
   const tr = cr ? t - cr.ini : -1;
@@ -1156,6 +1168,9 @@ function overlays(t, c) {
   if (grande) { const k = easeOut(clamp((tr - 0.1) / 0.3)), voa = clamp((tr - 2.4) / 0.4);
     $("regraG").querySelector(".n").textContent = cr.regra.n; const pal = cr.regra.t.split(" "); $("regraG").querySelector(".t").innerHTML = pal.map((p, i) => i >= pal.length - 2 ? `<em>${p}</em>` : p).join(" ");
     $("regraG").querySelector(".u").textContent = cr.regra.sub; $("regraG").style.transform = `translateY(${-voa * 200}px) scale(${(0.7 + 0.3 * k) * (1 - voa * 0.5)})`; $("regraG").style.opacity = k * (1 - voa); }
+  if (c.cartao && !grande) { const kc = ease(clamp((t - c.ini - 0.2) / 0.9)); mostra("regraG", true);
+    $("regraG").querySelector(".n").textContent = c.cartao.n; const palc = c.cartao.t.split(" "); $("regraG").querySelector(".t").innerHTML = palc.map((p, i) => i >= palc.length - 2 ? `<em>${p}</em>` : p).join(" ");
+    $("regraG").querySelector(".u").textContent = c.cartao.sub || ""; $("regraG").style.transform = `scale(${0.96 + 0.04 * kc})`; $("regraG").style.opacity = kc; }
   const lembr = c.luz === "lembranca";
   const regrasOn = cr && tr >= 2.8 && !lembr && !fimOn && t >= capaAte;
   const listaRegras = [...(rot.regras_anteriores || [])]; if (regrasOn) listaRegras.push({ n: cr.regra.n.replace("REGRA ", ""), t: cr.regra.t });
@@ -1228,14 +1243,14 @@ window.renderAt = function (t) {
   const lado = (c.i + (c._sub || 0)) % 2 ? 1 : -1, km = ease(u) - 0.5;
   const pan = Math.max(cam.pan ?? 0.26, rot.pan_min || 0, (rot.pan_rel || 0) * p.distanceTo(alvo));  // plano aberto: deslize proporcional à distância
   p.addScaledVector(lat, lado * pan * km); alvo.addScaledVector(lat, lado * pan * 0.45 * km);
-  if (c.i % 3 !== 1 && !cam.sem_afasta) p.addScaledVector(dirV, -0.22 * ease(u));
+  if (c.i % 3 !== 1 && !cam.sem_afasta) p.addScaledVector(dirV, -(0.22 + (rot.afasta_rel || 0) * p.distanceTo(alvo)) * ease(u));
   // câmera na mão: tremor lento + vibração fina
   const tre = (cam.tremor || 0.6) * 0.006;
   p.x += (ruido(t * 1.6, 1) * 2.2 + ruido(t * 7, 5) * 0.6) * tre; p.y += (ruido(t * 1.8, 2) * 2.2 + ruido(t * 7.5, 6) * 0.6) * tre;
   alvo.x += (ruido(t * 1.2, 3) * 3 + ruido(t * 6.5, 7) * 0.8) * tre; alvo.y += (ruido(t * 1.4, 4) * 3 + ruido(t * 6, 8) * 0.8) * tre;
   let fov = cam.fov || 42;
   if (c.carimbo) { const kq = clamp(tc / 0.25); fov *= 1 - 0.16 * Math.sin(Math.PI * kq); p.x += Math.sin(t * 90) * 0.012 * (1 - kq); }
-  camera.fov = fov; camera.updateProjectionMatrix();
+  camera.fov = fov; camera.near = (S.d && S.d.near) || 0.02; camera.far = (S.d && S.d.far) || 200; camera.updateProjectionMatrix();
   camera.position.copy(p.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(alvo.clone().add(off));
   // cortes naturais: "chicote" (giro rápido com borrão na entrada desta cena e na saída da anterior)
   const cenaBase = cenas[c.i], prox = cenas[c.i + 1];
@@ -1255,7 +1270,7 @@ window.renderAt = function (t) {
     tela(c.tela, tc, c.dur);
   }
   bokeh.uniforms.focus.value = ehCel ? 0.37 : (cam.foco || camera.position.distanceTo(alvo.clone().add(off)));
-  bokeh.uniforms.aperture.value = ehCel ? 0.004 : 0.0035;
+  bokeh.uniforms.aperture.value = ehCel ? 0.004 : ((S.d && S.d.abertura) ?? 0.0035);
   bokeh.uniforms.maxblur.value = ehCel ? 0.012 : 0.007;
   // atores
   for (const a of Object.values(atores)) a.m.visible = false;
@@ -1438,6 +1453,13 @@ window.renderAt = function (t) {
     if (d.cabana) d.cabana.visible = !!c.cabana; if (d.balas) d.balas.visible = !!c.balas; if (d.poltronas) d.poltronas.visible = !!c.poltronas;
     if (d.canoa) { d.canoa.visible = !!c.canoa; if (c.canoa) { d.canoa.position.x = 2.3 - 3.2 * clamp(tc / c.dur); d.canoa.position.y = 0.45 + Math.sin(t * 2.2) * 0.015; } }
   }
+  if (DOC && DOC.SETS.includes(setNome)) {
+    window._raio = 0;
+    DOC.anima(setNome, S.d, S.g, t, { cena: c, tc, u, camLocal: camera.position.clone().sub(off),
+      flash: (v) => { window._raio = Math.max(window._raio || 0, v * 16); },
+      nevoa: (cor, dens) => { scene.fog.color.set(cor); scene.fog.density = dens; },
+      fundo: (cor) => { scene.background = new THREE.Color(cor); } });
+  }
   if (setNome === "lab") {
     animaRelogio(d.pont, c.relogio || (estadoAte(t, "hud") || {}).hora || "03:00", t);
     d.flipLuz.color.setHSL((t * 0.15) % 1, 0.9, 0.6); d.flipLuz.intensity = 0.8 + 0.3 * Math.abs(Math.sin(t * 3.1));
@@ -1458,7 +1480,7 @@ window.renderAt = function (t) {
   animaPlateia(t, c, setNome === "igreja_real");
   const REAL = setNome.endsWith("_real");
   scene.environment = REAL ? S.d.envMap || null : null;
-  renderer.toneMappingExposure = REAL ? (c.exposicao || rot.exposicao || (setNome === "casa_real" ? 1.25 : 1.45)) : 1.1;  // sombra na régua 30–55%
+  renderer.toneMappingExposure = REAL ? (c.exposicao || rot.exposicao || (setNome === "casa_real" ? 1.25 : 1.45)) : ((S.d && S.d.exposicao) || 1.1);  // sombra na régua 30–55%
   bloom.strength = REAL ? 0.2 : setNome === "cozinha" ? 0.36 : 0.5; bloom.threshold = REAL ? 0.96 : 0.9; // palco com refletor estourava os bonecos
   // lembrança roxa
   let roxo = c.luz === "lembranca" ? 1 : 0; if (c.luz === "vira_lembranca") roxo = clamp(u * 1.6 - 0.4);
