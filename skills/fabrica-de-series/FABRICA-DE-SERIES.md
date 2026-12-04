@@ -89,3 +89,28 @@ Primeiro episódio nesse padrão: **Cearense em Belém · Parte 1** (`videos/s4-
 - **Igreja hiper-realista:** set `igreja_real` (módulo do Codex em `motor3d/mundo/`), câmeras `ig_*` (cima, baixo, lado, panorâmica/grua, 1ª pessoa = olhos do Lucas, 2ª = olhos da mãe, 3ª = por cima do ombro, closes), `luz_culto` (entrada/louvor/silencio/festa), `telao: "letra"` + `"letra": [...]`, `"plateia": {"ocupacao": 0.72}`, `plateia_ri`. Fotos das câmeras: `node motor3d/mundo/fotos.js`.
 - **Cortes naturais:** `"transicao": "chicote"` | `"escuro"`; `"jcut": true` no som.
 - **Novo cenário hiper-realista:** pedir ao Codex um módulo igual (`motor3d/mundo/<set>_real.js`) com o mesmo contrato (montaX/animaX/CAMS_X) — ver `motor3d/mundo/PEDIDO-IGREJA.md` como modelo.
+
+## 11. ESTILO VETOR 2.5D + PAINEL (autor aprovou 03/12/2026 — "O Laço · Parte 1") — 2º padrão oficial
+Quando o autor pedir "aquele estilo vetorial", "estilo do O Laço", "estilo do painel" ou um vídeo de história/curiosidade/guerra "nesse estilo", é este.
+Referência de estilo (só o estilo, nunca os personagens): `TITI-AI/referencias/yt-uHDDqMn3_wA` e `yt-ZtN7Vpp41gI` (`ANALISE-ESTILO.md`).
+Episódio-modelo: `videos/s8-lobo-guara-p1` (60 s, 27 planos; régua: corte 2,24 s · câmera 81% · sons 9,3/10 s · −14 LUFS).
+- **Traço (Codex):** desenho VETORIAL de animação explicativa — cabeça ENORME e redonda (~38% da altura), corpo pequeno, olho de bolinha preta com 1 brilho
+  (no medo: olho branco grande com pupila pequena), sobrancelha grossa, bochecha rosada, contorno PRETO grosso e igual, cor chapada com UMA sombra suave, sem textura.
+  No `ELENCO`: `"estilo": "vetor"` (usa `ESTILO_VETOR`); nas `MAOS`: `"estilo": "vetor"`; no cenário: `"estilo": "vetor"` (usa `PINTURA_VETOR`/`OBJ_VETOR`).
+- **Cenário em CAMADAS (parallax):** céu (plano pintado) → faixa do horizonte → árvores/prédios → mato/objetos → chão → coisa NA FRENTE da câmera balançando.
+  Sprite chapado = emissão 0,78 no set (`emissiveIntensity`). Névoa sempre ligada (só muda a densidade).
+- **Painel de tela:** `"hud_estilo": "painel"` no roteiro + em cada cena que muda: `"hud": {"dia", "hora", "lugar", "sol", "painel": {"titulo", "icones", "valor" (número = % com barra), "sub"}}`.
+  `"crono": {"de": 25, "aos": 0, "taxa": 1}` = cronômetro digital vermelho + selo "PARTE N" (taxa ≠ 1 = tempo da HISTÓRIA, não do vídeo). `"falante": "NOME"` = etiqueta de quem fala acima da legenda.
+- **Cor final:** no mudo, `eq=saturation=0.78:gamma=0.9:contrast=1.05` (mais escuro e menos saturado, como a referência).
+- **Formatos que cabem nele:** série com voto 1/2 (O Laço) e DOCUMENTÁRIO curto (caso real contado do início ao fim + pergunta pro público no fim, sem voto).
+  Em caso real: painel vira "placar" do fato (ex.: EMUS 20.000 · BALAS 10.000), `cartao {n, t, sub}` para data/lugar, fonte conferida citada no roteiro.
+- Tudo o que vale para o padrão da seção 9 (rosto que mexe, ângulos, 1ª/2ª/3ª pessoa, som de cada objeto, régua de qualidade) vale aqui também.
+- **Campos novos (Guerra dos Emus, 03/12):** sub-plano pela palavra da voz `{"palavra": "fogo", ...}` ou logo depois da fala `{"apos_fala": 0.1}` ·
+  `"crono_cena": {"de": 5, "badge": "EMBOSCADA", "ate_palavra": "fogo"}` (contagem que zera na palavra, com tique) ·
+  `"conta": {"p": "a"|"b", "de": 0, "ate": 10000, "palavra": "dez", "seg": 1}` (número do painel contando) ·
+  `hud.painel_b {titulo, valor, lin, sub}` (painel da direita livre: BALAS, PLACAR…) e `hud.painel.barra` ·
+  `"carimbo": "PERDEU"` (texto livre; num sub-plano cai na palavra) · `"binoculo": true` (1ª pessoa de binóculo) · `"bando": true` (bando ao longe correndo) · `"tremor": 3` (tiro).
+  Ator: `"n": 1` (cópia do mesmo desenho = bando), `"espelho": true` (corre pro outro lado), `"esc"`, `"anda": {"de", "para", "linear": true, "hz": 7}`; `LARGURA` no motor mede pela largura (caminhão).
+  Lugares em camadas prontos: `trigal`, `acude`, `estrada`, `parlamento` (função `setCamadas` no cena2.js — lugar novo = 10 linhas). Câmeras `gm_*` (assunto sempre em 0,0).
+  Sons por palavra-chave em `"sons"` (cena ou sub-plano): tambor, fanfarra, wahwah, tanque, risadas, fiu, emu, metralhadora, trava, tropel, motor, agua, engatilha.
+  Roteiro novo SEMPRE com `"sub_ate_corte": true` (câmera anda até o próximo corte) e `"clique_legenda": true` (tic em cada legenda); `"pan_min": 0.3`. Junção com `eq=saturation=0.88:gamma=0.9:contrast=1.05` quando é dia. Modelo: `videos/s9-guerra-emus`.

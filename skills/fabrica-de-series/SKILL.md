@@ -1,6 +1,12 @@
 ---
 name: fabrica-de-series
-description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que vende (Reels/Shorts/TikTok 9:16) no MODELO VALIDADO pelo autor (02/12/2026, padrão atualizado 03/12) — personagens ilustrados pelo Codex dentro de um mundo 3D feito por código (motor3d/cena2), cenário pintado pelo Codex, rosto que mexe (boca com a voz, piscar, troca de expressão), muitos ângulos (de longe vindo, de cima, de baixo, 1ª/2ª/3ª pessoa), 2º padrão ESTILO VETOR 2.5D + PAINEL (O Laço: desenho vetorial em camadas, painéis no topo, cronômetro, documentário curto de caso real/guerra), corte a cada ~2 s, narradora em "você", "primeiro instinto… ERRADO", regra por episódio, som de cada objeto, voto 1/2 com custo e PARTE N. Use quando o autor pedir "Fábrica de Séries", "faz um episódio", "parte 2/3 da Domingo", "parte 2 do Cearense em Belém", "parte 2 da A pia", "série orgânica", "conteúdo orgânico em série", "modelo validado", "série de curiosidade", "mesma série pra outro nicho", "troca o personagem pra outro nicho", "estilo vetorial", "estilo do painel", "estilo do O Laço", "documentário nesse estilo", "conta uma guerra nesse estilo". NÃO é anúncio pago (isso é a Fábrica de Criativos).
+description: >-
+  Produz episódios orgânicos verticais para Reels, Shorts e TikTok nos modelos da Fábrica de Séries.
+  Anima personagens ilustrados pelo Codex em cenários 3D por código, com rosto animado, vários ângulos,
+  regra por episódio e voto 1/2. Também produz séries e documentários curtos no estilo vetor 2.5D
+  de O Laço, com cenários em camadas, painel e cronômetro. Use para novos episódios ou continuações
+  de Domingo, Cearense em Belém, A pia e O Laço, adaptações para outro nicho, séries de curiosidade
+  e vídeos de casos reais ou guerras no estilo vetorial ou do painel. Para anúncios pagos, use a Fábrica de Criativos.
 ---
 
 # Fábrica de Séries (conteúdo orgânico em série)
@@ -8,7 +14,7 @@ description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que v
 Fala com o autor em português do Brasil simples (ele não é programador). Projeto em `C:\Users\Thiago\Downloads\TITI-AI\acervo-2d`.
 
 ## Antes de qualquer coisa
-1. Ler o manual: `acervo-2d/FABRICA-DE-SERIES.md` (modelo validado, ordem do episódio, regras, comandos, custos, troca de nicho; **seção 9 = padrão atual**).
+1. Ler o manual: `acervo-2d/FABRICA-DE-SERIES.md` (fluxo e regras na seção 9, vetor 2.5D na seção 11). Se a pasta do projeto estiver indisponível, consultar a [cópia incluída na skill](FABRICA-DE-SERIES.md).
 2. Ler `acervo-2d/motor3d/PADRAO-QUALIDADE.md` (checklist) e as últimas seções de `acervo-2d/maquina/LICOES.md`.
 3. Assistir (folha de quadros) as referências: `videos/s3-b-domingo-p2`, `videos/s3-b-domingo-p3` e `videos/s4-tucupi-p1` — padrão a igualar ou superar.
 
