@@ -284,8 +284,20 @@ ELENCO = {
             "costas": "Same character seen exactly FROM BEHIND (back view): the back of the round head with curly hair, the hoodie back, the heels. Arms down.",
             "agacha": "Same character crouching down low facing the viewer at three-quarter, one hand reaching forward toward the ground, focused worried face, a blue sweat drop.",
             "medo": "Same character facing the viewer, frozen in alarm: eyes became big WHITE circles with tiny black pupils, eyebrows raised, mouth a small open circle, a blue sweat drop, hands up near the chest.",
+            "tira-casaco": "Same character now wearing only a plain WHITE t-shirt (the mustard-yellow hoodie is off), facing the viewer, holding the mustard-yellow hoodie open in both hands in front of him, about to throw it over something, focused face.",
+            "camiseta": "Same character wearing only a plain WHITE t-shirt (no hoodie), olive cargo pants, white sneakers, standing facing the viewer, determined face, mouth closed.",
+            "corta": "Same character wearing only a plain WHITE t-shirt, crouching low at three-quarter view, cutting a thin brown rope on the ground with a small old folding pocket knife with a wooden handle, very focused, tongue slightly out, a blue sweat drop.",
+            "luz": "Same character wearing only a plain WHITE t-shirt, facing the viewer, squinting hard, one forearm raised in front of his eyes blocking a very bright light coming from the viewer, scared, a blue sweat drop.",
         },
-        "rostos": {"base": ["pisca"], "medo": ["pisca"]},
+        "rostos": {"base": ["pisca"], "medo": ["pisca"], "camiseta": ["pisca"]},
+    },
+    "cacador": {
+        "estilo": "vetor",
+        "desc": ("an invented tall hunter at dawn: a wide-brim dark hat, his face hidden in dark shadow (only two small glints for eyes), a stubbly jaw, "
+                 "an olive canvas jacket, a rope coil on one shoulder, dark trousers, muddy boots, two lean brown hunting dogs on leashes at his feet"),
+        "base": "standing facing the viewer, holding a flashlight pointed straight at the viewer with a bright white glare at the lens, the two dogs barking at his sides, menacing",
+        "poses": {},
+        "rostos": {},
     },
     "lobinho": {
         "estilo": "vetor",
@@ -295,6 +307,9 @@ ELENCO = {
         "base": "lying on the ground in three-quarter view facing the viewer, scared, a thin rope snare tightened around one back leg (the rope goes off to the side), ears down, eyes big and watery with a tear, mouth closed",
         "poses": {
             "rosna": "Same pup lying in the same place with the rope snare on the back leg, now GROWLING at the viewer: ears flat back, nose wrinkled, mouth open showing small sharp white teeth, angry eyebrows.",
+            "coberto": "Same pup lying in the same place with the rope snare on the back leg, but its whole HEAD is now covered by a draped mustard-yellow hoodie (only the tip of the black snout peeks out), its body is relaxed and calm, tail still.",
+            "anda-1": "Same pup, FREE (no rope), RUNNING fast to the LEFT in side view, long black legs stretched, ears back, tail flying, happy relieved face.",
+            "anda-2": "Same pup, FREE (no rope), RUNNING to the LEFT in side view, legs gathered under the body (mid-gallop), ears back, tail flying.",
         },
         "rostos": {"base": ["pisca"]},
     },
@@ -315,6 +330,8 @@ MAOS = {
         "pele": "warm brown skin, a mustard-yellow hoodie sleeve",
         "itens": {
             "mao-estende": "First-person point of view: the viewer's own RIGHT hand and forearm in a mustard-yellow hoodie sleeve coming from the bottom right corner, reaching forward and slightly down with open fingers, as if about to touch something on the ground ahead. Simple mitten-like hand with four thick fingers.",
+            "mao-canivete": "First-person point of view: the viewer's own RIGHT hand with bare brown forearm (short white t-shirt sleeve) coming from the bottom right, holding up a small OLD folding pocket knife with a worn wooden handle and the blade just opened, shown close to the viewer, a little shine on the blade.",
+            "mao-corta": "First-person point of view: the viewer's own two hands with bare brown forearms coming from the bottom, cutting a thin brown rope with a small wooden-handled pocket knife; the rope is tied around a reddish-orange furry leg with a black sock (a maned wolf pup leg) at the center, two strands of the rope already cut.",
         },
         "rostos": {},
     },

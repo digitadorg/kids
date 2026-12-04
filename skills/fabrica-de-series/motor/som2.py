@@ -386,6 +386,14 @@ def main():
                 t0 = c["ws"][-1]["f"] + 0.25; poe(chi.astype(np.float32), t0 - 0.15, 0); poe(r.astype(np.float32), t0, 2)
         # ---- O Laço
         if "passos_mato" in sn: poe(corta(fx("f:foley/foley-269-movement-shoes-dragged-and-scraped-through-lea.wav"), dur), ini + 0.2, -10)
+        if "tecido" in sn: poe(fx("f:foley/foley-055-cloth-hit-and-short-rustle-cloth-05.wav")[: int(1.2 * SR)], ini + 0.2, -4)
+        if "canivete" in sn: poe(fx("f:foley/foley-178-lock-metal-lock-movement-short-01.wav"), ini + dur * 0.5, -2)
+        if "corda" in sn:
+            for kk, w in enumerate([w for w in c["ws"] if w["w"].lower().startswith(("corta", "fio", "dois"))]): poe(fx("f:foley/foley-366-stick-bamboo-stick-skinny-whipping-01.wav"), w["i"], -4)
+        if "corda_solta" in sn: poe(fx("f:foley/foley-367-stick-plastic-stick-whipping-01.wav"), ini + 0.15, 0)
+        if "capim" in sn: poe(corta(fx("f:foley/foley-271-movement-stick-dragged-through-leaves-debris-0.wav"), dur), ini + 0.1, -6)
+        if "lanterna_click" in sn: poe(fx("f:foley/foley-040-case-close-plastic-small-01.wav"), ini + 0.1, -2)
+        if "latidos" in sn: poe(fx("a:foley-latidos"), ini + 0.3, -4)
         if "rosnado" in sn:
             wm = next((w for w in c["ws"] if w["w"].lower().startswith("morde")), None); poe(fx("a:foley-rosnado-filhote"), (wm["i"] if wm else ini + 0.5), 0)
         if "torcida" in sn: x = pb(fx("f:aleatorios/aleatorios-039-gritos-estadio.mp3"), 1800); poe(corta(x, dur), ini + 0.1, -6)
@@ -395,9 +403,10 @@ def main():
             if "fervura" not in sn: poe(corta(fx("f:liquidos/liquidos-033-liquid-water-bubbling-in-metal-bowl-fast-long.wav"), dur), ini, -12)
     # cronômetro na tela (painel): tique a cada segundo, mais alto nos últimos 10
     if rot.get("crono"):
-        for j in range(int(DUR) + 1):
-            resta = rot["crono"]["de"] - j
-            if resta >= 0: poe(tique_relogio(), rot["crono"].get("aos", 0) + j + 0.02, -6 if resta > 10 else -1)
+        tx_ = rot["crono"].get("taxa", 1.0)
+        for j in range(1, int(rot["crono"]["de"]) + 1):
+            resta = rot["crono"]["de"] - j; tt_ = rot["crono"].get("aos", 0) + j / tx_
+            if tt_ < DUR: poe(tique_relogio(), tt_, -6 if resta > 10 else -1)
     # banda do louvor: toca nos planos de louvor/festa da igreja (some no silêncio e na lembrança), com entrada e saída suaves
     if any(c.get("luz_culto") in ("louvor", "festa") for c in cenas):
         mus = fx("a:foley-louvor-banda"); mus = np.tile(mus, N // max(1, len(mus)) + 2)[:N]

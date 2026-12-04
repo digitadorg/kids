@@ -679,8 +679,8 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75, voce_laco: 1.65, lobinho: 0.62 };
-const ALT_POSE = { agacha: 1.15, aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75, voce_laco: 1.65, lobinho: 0.62, cacador: 1.95 };
+const ALT_POSE = { agacha: 1.15, corta: 1.1, aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -1123,6 +1123,9 @@ const CAMS = {
   cr_pov: { de: [0.85, 1.35, 1.25], para: [0.7, 1.2, 1.05], alvo: [0, 0.2, 0], fov: 50, pan: 0.06 },
   cr_voce: { de: [1.05, 1.32, 2.5], para: [1.0, 1.3, 2.15], alvo: [0.95, 1.2, 0.9], fov: 40, pan: 0.08 },
   cr_soco: { de: [0.97, 1.3, 2.4], para: [0.96, 1.3, 2.32], alvo: [0.95, 1.15, 0.9], fov: 40, tremor: 2, pan: 0.02 },
+  cr_cacador: { de: [-1.2, 0.55, 0.2], para: [-1.35, 0.7, -0.3], alvo: [-1.8, 1.35, -2.6], fov: 46, pan: 0.1 },
+  cr_voto: { de: [2.0, 1.75, 3.4], para: [1.7, 1.6, 2.9], alvo: [-1.0, 1.0, -2.0], fov: 46, pan: 0.16 },
+  cr_voto2: { de: [2.6, 2.2, 4.4], para: [2.2, 2.0, 3.9], alvo: [-0.6, 0.9, -1.6], fov: 50, pan: 0.14 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -1185,7 +1188,7 @@ function overlays(t, c) {
     P.querySelector(".barra i").style.width = Math.max(0, Math.min(100, va)) + "%";
     P.querySelector(".tb").textContent = "☀ " + hud.dia; P.querySelector(".vb").textContent = hud.hora; P.querySelector(".lb").textContent = "📍 " + hud.lugar; P.querySelector(".sb").textContent = hud.sol || "";
   }
-  if (PAINEL && rot.crono) { const resta = Math.max(0, rot.crono.de - Math.max(0, t - (rot.crono.aos || 0))); const m = Math.floor(resta / 60), sg = Math.floor(resta % 60);
+  if (PAINEL && rot.crono) { const resta = Math.max(0, rot.crono.de - Math.max(0, t - (rot.crono.aos || 0)) * (rot.crono.taxa || 1)); const m = Math.floor(resta / 60), sg = Math.floor(resta % 60);
     $("crono").querySelector(".badge").textContent = rot.parte || "PARTE 1"; $("crono").querySelector(".dig").textContent = `${m}:${String(sg).padStart(2, "0")}`; }
   const fal = c.falante && !fimOn && !c.carimbo; mostra("falante", !!fal); if (fal) $("falante").querySelector("span").textContent = c.falante;
   if (hud) {
@@ -1546,7 +1549,7 @@ window.renderAt = function (t) {
     if (cb.transicao === "escuro") e = Math.max(e, 1 - easeOut(clamp((t - cb.ini) / 0.45)));
     if (px && px.transicao === "escuro") e = Math.max(e, clamp((t - (px.ini - 0.35)) / 0.35));
     if (e > 0) $("escuro").style.opacity = Math.max(+$("escuro").style.opacity || 0, e).toFixed(3); } desenhaGrao(Math.floor(t * 30));
-  $("flash").style.opacity = c.carimbo ? (0.22 * (1 - clamp(tc / 0.2))).toFixed(3) : ((window._raio || 0) * 0.05).toFixed(3);
+  $("flash").style.opacity = c.carimbo ? (0.22 * (1 - clamp(tc / 0.2))).toFixed(3) : c.luz_forte ? (0.32 * easeOut(clamp(tc / 0.4)) * (0.85 + 0.15 * Math.sin(t * 9))).toFixed(3) : ((window._raio || 0) * 0.05).toFixed(3);
   return true;
 };
 

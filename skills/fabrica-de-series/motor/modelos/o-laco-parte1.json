@@ -1,0 +1,600 @@
+{
+ "titulo": "O Laço — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "cenas": [
+  {
+   "fala": "Você tem vinte e cinco segundos.",
+   "set": "cerrado",
+   "cam": "cr_close_lobo",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "5:52",
+    "lugar": "CERRADO · GOIÁS",
+    "sol": "SOL EM 8 MIN",
+    "painel": {
+     "titulo": "FILHOTE",
+     "icones": "🐾🐾🐾",
+     "valor": 92,
+     "sub": "DE MEDO"
+    }
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "segundos.",
+   "sons": [
+    "noite_cerrado"
+   ]
+  },
+  {
+   "fala": "Pra soltar esse filhote.",
+   "set": "cerrado",
+   "cam": "cr_ombro",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "costas",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "filhote."
+  },
+  {
+   "fala": "Um lobo-guará. Preso num laço de caçador.",
+   "set": "cerrado",
+   "cam": "cr_largo",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "agacha",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "lobo-guará.",
+   "sub": [
+    {
+     "aos": 1.3,
+     "cam": "cr_estaca",
+     "atores": [
+      {
+       "q": "lobinho",
+       "spr": "base",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "E o caçador está voltando.",
+   "set": "cerrado",
+   "cam": "cr_lanterna",
+   "lanterna": true,
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "voltando.",
+   "chave_cor": "ver",
+   "sons": [
+    "passos_mato"
+   ]
+  },
+  {
+   "fala": "Seu primeiro instinto? Soltar com a mão.",
+   "set": "cerrado",
+   "cam": "cr_pov",
+   "mao": {
+    "spr": "voce_laco/mao-estende",
+    "mov": "estende"
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "mão."
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "cerrado",
+   "cam": "cr_soco",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "medo",
+     "x": 0.95,
+     "z": 0.9
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Bicho com medo morde. Até quem ajuda.",
+   "set": "cerrado",
+   "cam": "cr_close_lobo",
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0,
+     "muda": [
+      {
+       "palavra": "morde",
+       "spr": "rosna"
+      }
+     ]
+    }
+   ],
+   "chave": "morde.",
+   "chave_cor": "ver",
+   "sons": [
+    "rosnado"
+   ],
+   "sub": [
+    {
+     "aos": 1.2,
+     "cam": "cr_lobo_baixo",
+     "atores": [
+      {
+       "q": "lobinho",
+       "spr": "rosna",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "Ele rosna. Mostra os dentes.",
+   "cam": "cr_lobo_baixo",
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "rosna",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "dentes.",
+   "chave_cor": "ver",
+   "sons": [
+    "rosnado"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Você tira o casaco.",
+   "cam": "cr_voce",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "tira-casaco",
+     "x": 0.95,
+     "z": 0.9
+    }
+   ],
+   "chave": "casaco.",
+   "sons": [
+    "tecido"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "E cobre a cabeça dele.",
+   "cam": "cr_close_lobo",
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "rosna",
+     "x": 0,
+     "z": 0,
+     "muda": [
+      {
+       "palavra": "cobre",
+       "spr": "coberto"
+      }
+     ]
+    }
+   ],
+   "chave": "cabeça",
+   "sons": [
+    "tecido"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "No escuro, ele para.",
+   "cam": "cr_lobo_baixo",
+   "silencio": true,
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "5:52",
+    "lugar": "CERRADO · GOIÁS",
+    "sol": "SOL EM 8 MIN",
+    "painel": {
+     "titulo": "FILHOTE",
+     "icones": "🐾🐾🐾",
+     "valor": 35,
+     "sub": "DE MEDO"
+    }
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "para.",
+   "set": "cerrado"
+  },
+  {
+   "fala": "Regra um: bicho assustado, cobre os olhos.",
+   "cam": "cr_largo",
+   "regra": {
+    "n": "REGRA Nº 1",
+    "t": "BICHO ASSUSTADO, COBRE OS OLHOS",
+    "sub": "NO ESCURO ELE SE ACALMA"
+   },
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "camiseta",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "olhos.",
+   "set": "cerrado"
+  },
+  {
+   "fala": "Agora, o laço. O nó está apertado.",
+   "cam": "cr_estaca",
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "apertado.",
+   "sub": [
+    {
+     "aos": 1.4,
+     "cam": "cr_voce",
+     "atores": [
+      {
+       "q": "voce_laco",
+       "spr": "camiseta",
+       "x": 0.95,
+       "z": 0.9
+      }
+     ]
+    }
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Você lembra: o canivete do seu avô. No bolso.",
+   "cam": "cr_pov",
+   "mao": {
+    "spr": "voce_laco/mao-canivete",
+    "mov": "segura"
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "avô.",
+   "sons": [
+    "canivete"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Corta. Um fio. Dois.",
+   "cam": "cr_pov",
+   "mao": {
+    "spr": "voce_laco/mao-corta",
+    "mov": "estende"
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "Dois.",
+   "sons": [
+    "corda"
+   ],
+   "sub": [
+    {
+     "aos": 1.3,
+     "cam": "cr_largo",
+     "mao": null,
+     "atores": [
+      {
+       "q": "voce_laco",
+       "spr": "corta",
+       "x": 0.5,
+       "z": 0.55
+      },
+      {
+       "q": "lobinho",
+       "spr": "coberto",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Três segundos.",
+   "cam": "cr_close_lobo",
+   "silencio": true,
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "coberto",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "Três",
+   "chave_cor": "ver",
+   "set": "cerrado"
+  },
+  {
+   "fala": "Solta.",
+   "cam": "cr_estaca",
+   "atores": [],
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "5:53",
+    "lugar": "CERRADO · GOIÁS",
+    "sol": "SOL EM 8 MIN",
+    "painel": {
+     "titulo": "FILHOTE",
+     "icones": "🐾🐾🐾",
+     "valor": "LIVRE",
+     "sub": ""
+    }
+   },
+   "chave": "Solta.",
+   "sons": [
+    "corda_solta"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "O filhote some no capim.",
+   "cam": "cr_largo",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "camiseta",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "anda": {
+      "de": [
+       0,
+       0
+      ],
+      "para": [
+       -3.4,
+       -2.8
+      ]
+     }
+    }
+   ],
+   "chave": "capim.",
+   "sons": [
+    "capim"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Mas uma lanterna acerta seu rosto.",
+   "cam": "cr_voce",
+   "luz_forte": true,
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "luz",
+     "x": 0.95,
+     "z": 0.9
+    }
+   ],
+   "chave": "lanterna",
+   "sons": [
+    "lanterna_click"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "O caçador grita: ei, você!",
+   "cam": "cr_cacador",
+   "falante": "CAÇADOR",
+   "atores": [
+    {
+     "q": "cacador",
+     "spr": "base",
+     "x": -1.8,
+     "z": -2.6
+    }
+   ],
+   "chave": "você!",
+   "chave_cor": "ver",
+   "sons": [
+    "latidos"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Um: corre pro mato. Ele conhece a trilha. Dois: fica e explica. Ele tem dois cachorros.",
+   "cam": "cr_voto",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "costas",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "cacador",
+     "spr": "base",
+     "x": -1.8,
+     "z": -2.6
+    }
+   ],
+   "enquete": {
+    "titulo1": "CORRE OU",
+    "titulo2": "FICA E EXPLICA?",
+    "opcoes": [
+     {
+      "t": "CORRE PRO MATO",
+      "sub": "ELE CONHECE A TRILHA"
+     },
+     {
+      "t": "FICA E EXPLICA",
+      "sub": "ELE TEM DOIS CACHORROS"
+     }
+    ],
+    "palavras": [
+     "Um:",
+     "Dois:"
+    ]
+   },
+   "sub": [
+    {
+     "aos": 2.6,
+     "cam": "cr_voce",
+     "atores": [
+      {
+       "q": "voce_laco",
+       "spr": "luz",
+       "x": 0.95,
+       "z": 0.9
+      }
+     ]
+    },
+    {
+     "aos": 4.6,
+     "cam": "cr_cacador",
+     "atores": [
+      {
+       "q": "cacador",
+       "spr": "base",
+       "x": -1.8,
+       "z": -2.6
+      }
+     ]
+    }
+   ],
+   "sons": [
+    "latidos"
+   ],
+   "set": "cerrado"
+  },
+  {
+   "fala": "Comenta 1 ou 2.",
+   "cam": "cr_voto2",
+   "enquete_fica": true,
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "costas",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "cacador",
+     "spr": "base",
+     "x": -1.8,
+     "z": -2.6
+    }
+   ],
+   "fim": {
+    "texto": "PARTE 2",
+    "sub": "SIGA PRA VER A PARTE 2"
+   },
+   "chave": "2.",
+   "set": "cerrado"
+  }
+ ],
+ "parte": "PARTE 1",
+ "hud_estilo": "painel",
+ "crono": {
+  "de": 25,
+  "aos": 0,
+  "taxa": 0.5643
+ },
+ "ducking": 9,
+ "pan_min": 0.12,
+ "mov_forte": true,
+ "pausas": [
+  {
+   "depois_de": "para.",
+   "seg": 0.8
+  },
+  {
+   "depois_de": "Dois.",
+   "seg": 1.3
+  },
+  {
+   "depois_de": "Solta.",
+   "seg": 0.3
+  }
+ ]
+}
