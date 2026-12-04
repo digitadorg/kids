@@ -1,6 +1,6 @@
 ---
 name: fabrica-de-series
-description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que vende (Reels/Shorts/TikTok 9:16) no MODELO VALIDADO pelo autor (02/12/2026, padrão atualizado 03/12) — personagens ilustrados pelo Codex dentro de um mundo 3D feito por código (motor3d/cena2), cenário pintado pelo Codex, rosto que mexe (boca com a voz, piscar, troca de expressão), muitos ângulos (de longe vindo, de cima, de baixo, 1ª/2ª/3ª pessoa), corte a cada ~2 s, narradora em "você", "primeiro instinto… ERRADO", regra por episódio, som de cada objeto, voto 1/2 com custo e PARTE N. Use quando o autor pedir "Fábrica de Séries", "faz um episódio", "parte 2/3 da Domingo", "parte 2 do Cearense em Belém", "parte 2 da A pia", "série orgânica", "conteúdo orgânico em série", "modelo validado", "série de curiosidade", "mesma série pra outro nicho", "troca o personagem pra outro nicho". NÃO é anúncio pago (isso é a Fábrica de Criativos).
+description: Fábrica de Séries — produz episódios de SÉRIE ORGÂNICA que vende (Reels/Shorts/TikTok 9:16) no MODELO VALIDADO pelo autor (02/12/2026, padrão atualizado 03/12) — personagens ilustrados pelo Codex dentro de um mundo 3D feito por código (motor3d/cena2), cenário pintado pelo Codex, rosto que mexe (boca com a voz, piscar, troca de expressão), muitos ângulos (de longe vindo, de cima, de baixo, 1ª/2ª/3ª pessoa), 2º padrão ESTILO VETOR 2.5D + PAINEL (O Laço: desenho vetorial em camadas, painéis no topo, cronômetro, documentário curto de caso real/guerra), corte a cada ~2 s, narradora em "você", "primeiro instinto… ERRADO", regra por episódio, som de cada objeto, voto 1/2 com custo e PARTE N. Use quando o autor pedir "Fábrica de Séries", "faz um episódio", "parte 2/3 da Domingo", "parte 2 do Cearense em Belém", "parte 2 da A pia", "série orgânica", "conteúdo orgânico em série", "modelo validado", "série de curiosidade", "mesma série pra outro nicho", "troca o personagem pra outro nicho", "estilo vetorial", "estilo do painel", "estilo do O Laço", "documentário nesse estilo", "conta uma guerra nesse estilo". NÃO é anúncio pago (isso é a Fábrica de Criativos).
 ---
 
 # Fábrica de Séries (conteúdo orgânico em série)
@@ -15,6 +15,14 @@ Fala com o autor em português do Brasil simples (ele não é programador). Proj
 ## Padrão atual (autor, 03/12/2026)
 Estilo da Domingo P2/P3 (cenário pintado pelo Codex no traço do elenco, personagem = desenho do Codex) **+ rosto que mexe + ângulos variados**.
 NADA de mundo hiper-realista nem boneco articulado de corpo inteiro ("pilha demais").
+
+## 2º padrão oficial: ESTILO VETOR 2.5D + PAINEL (aprovado 03/12/2026, "O Laço · Parte 1")
+Pedido "aquele estilo vetorial / do painel / do O Laço" = este. Manual **seção 11**; análise da referência em `ESTILO-VETOR-REFERENCIA.md` (nesta skill).
+- Desenho vetorial de animação explicativa (cabeça enorme e redonda, olho de bolinha, contorno preto grosso, cor chapada) em CAMADAS com parallax.
+- `"estilo": "vetor"` no ELENCO, nas MAOS e no set do cenário. Sprite chapado = emissão 0,78.
+- Tela: `"hud_estilo": "painel"` + `hud.painel {titulo, icones, valor, sub}` + `"crono"` (cronômetro vermelho + PARTE N) + `"falante"` (nome de quem fala).
+- Cor final: `eq=saturation=0.78:gamma=0.9:contrast=1.05`. Modelo: `videos/s8-lobo-guara-p1`.
+- Serve para série com voto e para DOCUMENTÁRIO curto (caso real completo + pergunta pro público no fim).
 
 ## Fluxo de um episódio
 1. **História** plano a plano (2–4 palavras por frase, 1 frase = 1 plano ≈ 2 s). Fato/lição conferido em fonte boa. Mostrar ao autor e ESPERAR aprovação antes de gastar voz ou desenho.
