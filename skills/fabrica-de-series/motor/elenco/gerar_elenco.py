@@ -31,6 +31,8 @@ ESTILO_VETOR = ("Clean 2D VECTOR cartoon character for a modern animated YouTube
                 "Full body visible from head to feet, centered, the character fills about 80% of the image height. "
                 "Solid flat pure green background #00FF00 everywhere, no floor, no cast shadow, no text, no border.")
 
+CABECA = "a HUGE perfectly ROUND head (a near-perfect circle about 38% of his total height, much wider than his shoulders) on a small short body"
+
 ELENCO = {
     "mae": {
         "desc": ("a Brazilian woman in her late 30s, warm medium-brown skin, dark brown curly hair tied in a big messy bun with a few loose "
@@ -312,6 +314,96 @@ ELENCO = {
             "anda-2": "Same pup, FREE (no rope), RUNNING to the LEFT in side view, legs gathered under the body (mid-gallop), ears back, tail flying.",
         },
         "rostos": {"base": ["pisca"]},
+    },
+    # ---------------- "A Guerra dos Emus" (documentário, 03/12/2026) — estilo vetor
+    "emu": {
+        "estilo": "vetor",
+        "desc": ("an invented cartoon EMU (Australian flightless bird) as the cheeky star of the story: a tall round fluffy body of shaggy brown feathers, "
+                 "a long thin blue-grey neck, a small round head with big black dot eyes each with one white highlight, a short dark beak, "
+                 "long strong grey legs with big three-toed feet, a mischievous personality, the same simple round vector style"),
+        "base": "standing in three-quarter view facing the viewer, head tilted curiously to one side, beak closed",
+        "poses": {
+            "deboche": "Same emu facing the viewer with a smug MOCKING face: eyelids half closed, one eyebrow raised, the beak turned up in a cheeky smirk, chest puffed out.",
+            "come": "Same emu in side view facing LEFT, bending its long neck down to peck golden wheat stalks on the ground, a few wheat grains flying.",
+            "bebe": "Same emu in side view facing LEFT, bending its long neck down to drink, the beak touching a small blue water puddle with ripples.",
+            "susto": "Same emu facing the viewer, startled: eyes became big WHITE circles with tiny black pupils, all feathers puffed up, neck stretched up straight.",
+            "anda-1": "Same emu RUNNING fast to the LEFT in exact side view, long legs stretched wide in a big stride, neck forward, feathers flying, a confident face.",
+            "anda-2": "Same emu RUNNING to the LEFT in exact side view, legs gathered under the body mid-stride, neck forward, feathers flying.",
+        },
+        "rostos": {"base": ["pisca"], "deboche": ["pisca"]},
+    },
+    "emu2": {
+        "estilo": "vetor",
+        "desc": ("a second invented cartoon EMU, a bit smaller and skinnier than usual, with DARKER brown-black shaggy feathers and a lighter blue-grey neck, "
+                 "big black dot eyes with a white highlight, short dark beak, long grey legs, the same simple round vector style"),
+        "base": "standing in three-quarter view facing the viewer, neutral calm face, beak closed",
+        "poses": {
+            "come": "Same emu in side view facing LEFT, bending its neck down to peck golden wheat stalks on the ground.",
+            "bebe": "Same emu in side view facing LEFT, bending its neck down to drink, the beak touching a small blue water puddle with ripples.",
+            "anda-1": "Same emu RUNNING fast to the LEFT in exact side view, long legs stretched wide in a big stride, neck forward, feathers flying.",
+            "anda-2": "Same emu RUNNING to the LEFT in exact side view, legs gathered under the body mid-stride, neck forward.",
+        },
+        "rostos": {},
+    },
+    "meredith": {
+        "estilo": "vetor",
+        "desc": ("an invented light cartoon version of a 1930s Australian army artillery MAJOR, " + CABECA + ": "
+                 "light skin, a thick bushy brown mustache, a khaki peaked officer cap with a small brass badge, a khaki 1930s army uniform jacket with brass buttons, "
+                 "a brown leather belt with a strap across the chest, khaki trousers, tall brown leather boots, chest proudly puffed out"),
+        "base": "standing facing the viewer, chest out, hands behind his back, a confident proud smile, mouth closed",
+        "poses": {
+            "continencia": "Same character facing the viewer SALUTING with the right hand at the cap brim, proud serious face, mouth closed.",
+            "aponta": "Same character at three-quarter view, one arm stretched pointing forward to the left, SHOUTING an order with the mouth wide open, eyebrows down, intense.",
+            "raiva": "Same character facing the viewer, FURIOUS: face red, little puffs of steam coming out of his ears, angry eyebrows, mustache bristling, fists clenched.",
+            "serio": "Same character facing the viewer, grave and serious, a little tired, eyebrows lowered, mouth closed, a small blue sweat drop.",
+        },
+        "rostos": {"base": ["pisca"], "serio": ["a", "o", "e", "pisca"], "raiva": ["pisca"]},
+    },
+    "soldado": {
+        "estilo": "vetor",
+        "desc": ("an invented young 1930s Australian army gunner, " + CABECA + ": light skin with freckles, a round flat steel 'brodie' helmet, "
+                 "a khaki uniform with rolled sleeves, khaki puttees and boots, and an OLD 1930s Lewis machine gun (a long gun with a fat round flat drum magazine on top "
+                 "and a thick cylindrical cooling jacket around the barrel, on a small two-leg bipod)"),
+        "base": "standing facing the viewer holding the old Lewis machine gun across his chest with both arms, a proud but nervous smile",
+        "poses": {
+            "atira-chao": "Same character lying on his belly on the ground behind the old Lewis machine gun on its bipod, seen in three-quarter side view, the gun pointing to the LEFT, firing: a small yellow flash at the muzzle and little puffs of dust, determined face. No target visible.",
+            "trava": "Same character kneeling behind the old Lewis machine gun on its bipod, the gun is JAMMED with a puff of grey smoke from the drum, he panics: eyes became big WHITE circles with tiny pupils, a blue sweat drop, both hands up.",
+            "costas-chao": "Same character seen exactly FROM BEHIND, lying on his belly behind the old Lewis machine gun on its bipod, aiming forward AWAY from the viewer: we see the back of the round helmet, his back and the soles of his boots.",
+        },
+        "rostos": {"base": ["pisca"]},
+    },
+    "fazendeiro": {
+        "estilo": "vetor",
+        "desc": ("an invented 1930s Australian wheat farmer who is a First World War veteran, " + CABECA + ": sunburnt skin, a short reddish beard, "
+                 "a wide-brim brown slouch hat, a faded blue work shirt with rolled sleeves, brown overalls with suspenders, one bronze war medal pinned on the chest, dusty boots"),
+        "base": "standing facing the viewer, worried tired face, arms down, mouth closed",
+        "poses": {
+            "pede": "Same character facing the viewer, SHOUTING a demand: one fist raised high in the air, mouth wide open, angry eyebrows.",
+            "choque": "Same character facing the viewer, SHOCKED: eyes became big WHITE circles with tiny pupils, both hands on his cheeks, mouth an open oval, a blue sweat drop.",
+        },
+        "rostos": {"base": ["pisca"]},
+    },
+    "ministro": {
+        "estilo": "vetor",
+        "desc": ("an invented 1930s Australian government minister, " + CABECA + ": light skin, bald on top with grey hair on the sides, small round glasses, "
+                 "a thin grey mustache, a dark three-piece suit with a pocket watch chain, a red tie"),
+        "base": "standing facing the viewer, confident, both hands holding his jacket lapels, a proud smile",
+        "poses": {
+            "carimba": "Same character sitting behind a wooden desk facing the viewer, slamming a big wooden rubber stamp down on a paper document on the desk, proud smile. The paper has no text.",
+            "envergonhado": "Same character facing the viewer, EMBARRASSED: face very red, a big blue sweat drop, eyes looking to the side, a shy forced smile, one hand rubbing the back of his head.",
+        },
+        "rostos": {},
+    },
+    "caminhao": {
+        "estilo": "vetor",
+        "desc": ("an invented old 1930s army flatbed truck painted dusty KHAKI-BROWN (no green), seen in exact SIDE VIEW facing LEFT: round headlights, a boxy cab, "
+                 "big spoked wheels, and in the open flatbed a young soldier in a round flat steel helmet and khaki uniform holding an old machine gun with a round drum magazine"),
+        "base": "the truck standing still, the soldier standing in the flatbed",
+        "poses": {
+            "anda-1": "Same truck driving fast to the LEFT and BOUNCING on a bumpy road: the front wheels lifted off the ground, the soldier in the back bounced up in the air in panic with eyes wide, clouds of dust behind the wheels.",
+            "anda-2": "Same truck driving to the LEFT, all wheels down, the body squashed down on its springs, the soldier crouching and holding on, clouds of dust behind the wheels.",
+        },
+        "rostos": {},
     },
 }
 

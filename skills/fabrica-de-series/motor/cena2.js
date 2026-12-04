@@ -26,6 +26,18 @@ let kk = 0;
 const cenas = rot.cenas.map((c, i) => { const n = c.fala.trim().split(/\s+/).length; const ws = pal.slice(kk, kk + n); kk += n; return { ...c, i, ws }; });
 cenas.forEach((c, i) => { c.ini = i === 0 ? 0 : c.ws[0].i - 0.07; });
 cenas.forEach((c, i) => { c.t1 = i < cenas.length - 1 ? cenas[i + 1].ini : c.ws[c.ws.length - 1].f + 3.2; c.dur = c.t1 - c.ini; });
+// sub-plano marcado pela PALAVRA da voz ("palavra") ou logo depois da fala ("apos_fala": s); cronômetro de cena que zera numa palavra
+const _limpa = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,:!?]/g, "");
+const _palavra = (c, p) => c.ws.find((w) => _limpa(w.w).startsWith(_limpa(p)));
+cenas.forEach((c) => {
+  (c.sub || []).forEach((sb) => {
+    if (sb.palavra) { const w = _palavra(c, sb.palavra); if (w) sb.aos = Math.max(0.05, w.i - c.ini - 0.06); }
+    if (sb.apos_fala !== undefined) sb.aos = c.ws[c.ws.length - 1].f - c.ini + sb.apos_fala;
+  });
+  if (c.sub) c.sub.sort((a, b) => a.aos - b.aos);
+  if (c.crono_cena && c.crono_cena.ate_palavra) { const w = _palavra(c, c.crono_cena.ate_palavra); if (w) c.crono_cena.taxa = c.crono_cena.de / Math.max(0.3, w.i - c.ini - (c.crono_cena.aos || 0)); }
+  if (c.conta && c.conta.palavra) { const w = _palavra(c, c.conta.palavra); if (w) c.conta.aos = w.i - c.ini; }
+});
 const DURACAO = cenas[cenas.length - 1].t1;
 const cenaEm = (t) => { for (let i = cenas.length - 1; i >= 0; i--) if (t >= cenas[i].ini) return cenas[i]; return cenas[0]; };
 const acha = (f) => cenas.findIndex(f);
@@ -646,6 +658,67 @@ if (rot.cenas.some((c) => c.set === "cerrado")) {
   d.exposicao = 1.15;
 }
 
+// ---------- A GUERRA DOS EMUS (03/12/2026): lugares em CAMADAS 2.5D (estilo vetor) — céu → horizonte → árvores → objetos → chão → coisa na frente
+async function setCamadas(nome, ox, cfg) {
+  const { g, d } = novoSet(nome, ox);
+  const nomes = ["ceu", "chao", "horizonte", ...cfg.extra];
+  const T = Object.fromEntries(await Promise.all(nomes.map(async (n) => [n, await texP(nome, n)])));
+  if (T.ceu) plano(110, 62, new THREE.MeshBasicMaterial({ map: T.ceu, fog: false }), g, 0, 22, -48);
+  if (T.chao) { T.chao.wrapS = T.chao.wrapT = THREE.RepeatWrapping; T.chao.repeat.set(cfg.rep || 8, cfg.rep || 8); }
+  plano(80, 80, matP(T.chao, 0.5, 0x8a6a40), g, 0, 0, -20, 0, -Math.PI / 2).receiveShadow = true;
+  if (T.horizonte) { const w = 8 * T.horizonte.image.width / T.horizonte.image.height; for (let i = -4; i <= 4; i++) objP(g, T.horizonte, 8, i * w * 0.97, -34, 0, 0.75); }
+  g.add(new THREE.HemisphereLight(cfg.ceuCor, cfg.chaoCor, cfg.hemi || 1.1));
+  d.sol = new THREE.DirectionalLight(cfg.solCor, cfg.sol || 1.3); d.sol.position.set(8, 9, 6); d.sol.target.position.set(0, 0, 0); g.add(d.sol); g.add(d.sol.target);
+  d.nevoa = new THREE.FogExp2(cfg.nevoaCor, cfg.nevoa || 0.014);
+  d.exposicao = cfg.exposicao || 1.0;
+  if (cfg.fundo) d.fundo = new THREE.Color(cfg.fundo);
+  return { g, d, T };
+}
+// fila de recortes lado a lado (cerca, bancada, bando ao longe)
+function fila(g, tx, h, x0, x1, z, emis = 0.75) { if (!tx) return []; const w = h * tx.image.width / tx.image.height, out = []; for (let x = x0; x <= x1; x += w * 0.96) out.push(objP(g, tx, h, x, z, 0, emis)); return out; }
+if (rot.cenas.some((c) => c.set === "trigal")) {
+  const { g, d, T } = await setCamadas("trigal", 8000, { extra: ["trigo", "cerca", "casa", "bando", "eucalipto"], ceuCor: 0xfff4dc, chaoCor: 0x7a5a30, hemi: 1.25, solCor: 0xffe2a8, sol: 1.5, nevoaCor: 0xd8e0e4, nevoa: 0.012, exposicao: 1.0, rep: 10, fundo: 0x98d0fa });
+  objP(g, T.casa, 5, -8.5, -16, 0, 0.75);
+  for (const [x, z, h] of [[7.5, -13, 8], [-15, -19, 9], [14, -21, 8], [2.5, -24, 7]]) objP(g, T.eucalipto, h, x, z, 0, 0.75);
+  fila(g, T.cerca, 1.1, -14, 14, -5.5);
+  d.trigo = [[-2.4, -1.8, 1.1], [2.6, -2.2, 1.2], [0.3, -3.2, 1.0], [-4.8, -3.6, 1.3], [5.2, -4.0, 1.3], [-1.2, -4.5, 1.1], [3.6, -6.5, 1.2], [-6.5, -7, 1.3], [7.5, -2.5, 1.3], [-8, -2, 1.3]].map(([x, z, h]) => objP(g, T.trigo, h, x, z, 0, 0.75));
+  d.frente = [[-1.7, 2.6, 1.15], [2.0, 2.9, 1.25]].map(([x, z, h]) => objP(g, T.trigo, h, x, z, 0, 0.7));
+  d.bando = new THREE.Group(); g.add(d.bando); fila(d.bando, T.bando, 1.7, -14, 24, -10); d.bando.visible = false;
+  d.poeira = poeira(g, [0, 1.2, 0], [6, 2.2, 5], 160, 0xfff0c0);
+}
+if (rot.cenas.some((c) => c.set === "acude")) {
+  const { g, d, T } = await setCamadas("acude", 9000, { extra: ["agua", "eucalipto", "bando-agua", "margem"], ceuCor: 0xffd0d8, chaoCor: 0x5a4050, hemi: 1.15, solCor: 0xffb48a, sol: 1.3, nevoaCor: 0xc8a0b0, nevoa: 0.016, exposicao: 1.05, fundo: 0xc699dc });
+  if (T.agua) { T.agua.wrapS = T.agua.wrapT = THREE.RepeatWrapping; T.agua.repeat.set(3, 1.2); }
+  plano(26, 9, matP(T.agua, 0.55, 0x4a6a8a), g, 0, 0.015, -9.5, 0, -Math.PI / 2);
+  for (const [x, z, h] of [[-9, -15, 8], [10, -17, 9], [-16, -21, 9], [4, -22, 7]]) objP(g, T.eucalipto, h, x, z, 0, 0.75);
+  fila(g, T["bando-agua"], 1.6, -12, 12, -5.6);
+  fila(g, T.margem, 0.7, -13, 13, -4.9, 0.7);
+  d.frente = [[-1.8, 2.5, 0.9], [2.1, 2.8, 1.0]].map(([x, z, h]) => objP(g, T.margem, h, x, z, 0, 0.7));
+  d.poeira = poeira(g, [0, 1.0, -2], [6, 2, 5], 120, 0xffe0e8);
+}
+if (rot.cenas.some((c) => c.set === "estrada")) {
+  const { g, d, T } = await setCamadas("estrada", 10000, { extra: ["arvore", "cerca", "moita"], ceuCor: 0xfff8e8, chaoCor: 0x8a4a2a, hemi: 1.3, solCor: 0xfff0c8, sol: 1.6, nevoaCor: 0xf0e4c8, nevoa: 0.013, exposicao: 1.0, rep: 7, fundo: 0x88cefd });
+  for (const [x, z, h] of [[-6, -10, 4.5], [9, -14, 5.5], [-13, -18, 6], [3, -20, 5]]) objP(g, T.arvore, h, x, z, 0, 0.75);
+  fila(g, T.cerca, 1.2, -16, 16, -4.6);
+  for (const [x, z, h] of [[-3.5, -3, 0.6], [4, -3.4, 0.7], [-7, -6, 0.8], [7.5, -6.5, 0.8], [0.5, -7.5, 0.7]]) objP(g, T.moita, h, x, z, 0, 0.75);
+  d.frente = [[-1.9, 2.7, 0.7], [2.2, 3.0, 0.8]].map(([x, z, h]) => objP(g, T.moita, h, x, z, 0, 0.7));
+  d.poeira = poeira(g, [0, 0.8, -1], [8, 1.5, 4], 200, 0xf0c090);
+}
+if (rot.cenas.some((c) => c.set === "parlamento")) {
+  const { g, d } = novoSet("parlamento", 11000); const S = "parlamento";
+  const [tPar, tChao, tBan, tMesa] = await Promise.all(["parede", "chao", "bancada", "mesa"].map((n) => texP(S, n)));
+  plano(18, 10.1, matP(tPar, 0.6, 0x4a2e1e), g, 0, 5.05, -6.5);
+  plano(16, 10.1, matP(tPar, 0.5, 0x4a2e1e), g, -7, 5.05, -1, Math.PI / 2);
+  plano(16, 10.1, matP(tPar, 0.5, 0x4a2e1e), g, 7, 5.05, -1, -Math.PI / 2);
+  if (tChao) { tChao.wrapS = tChao.wrapT = THREE.RepeatWrapping; tChao.repeat.set(6, 6); }
+  plano(20, 20, matP(tChao, 0.45, 0x2a4a30), g, 0, 0, -2, 0, -Math.PI / 2).receiveShadow = true;
+  d.bancadas = [...fila(g, tBan, 2.3, -6, 6, -4.4, 0.75), ...fila(g, tBan, 2.3, -5.2, 6, -3.0, 0.75)];
+  objP(g, tMesa, 1.0, -2.3, 1.2, 0, 0.75);
+  g.add(new THREE.HemisphereLight(0xfff0d0, 0x3a2a20, 1.2));
+  const l = new THREE.DirectionalLight(0xffd8a0, 1.2); l.position.set(-4, 7, 4); g.add(l);
+  d.nevoa = new THREE.FogExp2(0x3a2a1a, 0.01); d.exposicao = 1.05; d.fundo = new THREE.Color(0x2a1a10);
+}
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -679,8 +752,10 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75, voce_laco: 1.65, lobinho: 0.62, cacador: 1.95 };
-const ALT_POSE = { agacha: 1.15, corta: 1.1, aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75, voce_laco: 1.65, lobinho: 0.62, cacador: 1.95, emu: 1.75, emu2: 1.55, meredith: 1.7, soldado: 1.65, fazendeiro: 1.7, ministro: 1.65, caminhao: 2.5 };
+const LARGURA = { caminhao: 3.6 };
+const VETOR = new Set(["cerrado", "trigal", "acude", "estrada", "parlamento"]);   // desenho chapado (estilo vetor): emissão alta no sprite
+const ALT_POSE = { come: 1.35, bebe: 1.25, "atira-chao": 0.85, "costas-chao": 0.8, trava: 1.25, carimba: 1.5, agacha: 1.15, corta: 1.1, aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -690,10 +765,11 @@ async function carregaSpr(q, spr) {
   return sprTex[k];
 }
 const sprMalha = {};
-function malhaSpr(q, spr) {
-  const k = q + "/" + spr; if (sprMalha[k]) return sprMalha[k];
-  const tx = sprTex[k]; if (!tx) return null;
-  const h = ALT_POSE[spr] || ALTURA[q] || 1.5, w = h * tx.image.width / tx.image.height;
+function malhaSpr(q, spr, n = 0) {   // n = cópia (bando: o mesmo desenho em vários lugares ao mesmo tempo)
+  const k = q + "/" + spr + (n ? "#" + n : ""); if (sprMalha[k]) return sprMalha[k];
+  const tx = sprTex[q + "/" + spr]; if (!tx) return null;
+  // LARGURA: medido pela largura (caminhão: o soldado pula e o desenho fica mais alto — pela altura o caminhão encolheria a cada quadro)
+  const LG = LARGURA[q], h = LG ? LG * tx.image.height / tx.image.width : (ALT_POSE[spr] || ALTURA[q] || 1.5), w = LG || h * tx.image.width / tx.image.height;
   const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0);
   const mat = new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, roughness: 1, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.5, depthWrite: true });
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = false;
@@ -1126,6 +1202,18 @@ const CAMS = {
   cr_cacador: { de: [-1.2, 0.55, 0.2], para: [-1.35, 0.7, -0.3], alvo: [-1.8, 1.35, -2.6], fov: 46, pan: 0.1 },
   cr_voto: { de: [2.0, 1.75, 3.4], para: [1.7, 1.6, 2.9], alvo: [-1.0, 1.0, -2.0], fov: 46, pan: 0.16 },
   cr_voto2: { de: [2.6, 2.2, 4.4], para: [2.2, 2.0, 3.9], alvo: [-0.6, 0.9, -1.6], fov: 50, pan: 0.14 },
+  // ---- A GUERRA DOS EMUS: o assunto do plano fica em (0,0); bando/caminhão andam no z -1,5
+  gm_close: { de: [0.35, 1.42, 2.9], para: [0.22, 1.38, 2.35], alvo: [0, 1.2, 0], fov: 40, pan: 0.08 },
+  gm_medio: { de: [1.1, 1.25, 5.0], para: [0.8, 1.2, 4.2], alvo: [0, 0.95, 0], fov: 42, pan: 0.14 },
+  gm_baixo: { de: [0.75, 0.22, 2.6], para: [0.5, 0.26, 2.0], alvo: [0, 1.35, 0], fov: 50, pan: 0.1 },
+  gm_largo: { de: [3.8, 2.4, 9.0], para: [2.6, 1.9, 6.6], alvo: [0, 1.0, -3], fov: 46, pan: 0.25, ordem: true },
+  gm_cima: { de: [0.5, 7.6, 3.4], para: [0.3, 6.6, 2.6], alvo: [0, 0, -0.5], fov: 52, pan: 0.1 },
+  gm_lado: { de: [1.2, 1.6, 11.5], para: [-0.6, 1.5, 10.4], alvo: [0, 1.2, -1.5], fov: 40, pan: 0.1, ordem: true, sem_afasta: true },
+  gm_binoculo: { de: [0.0, 1.6, 7.0], para: [0.0, 1.6, 6.6], alvo: [0, 1.35, -10], fov: 14, pan: 0.05, tremor: 1.6, ordem: true },
+  gm_ombro: { de: [0.55, 0.95, 2.6], para: [0.45, 0.85, 2.1], alvo: [0, 0.4, -7], fov: 46, pan: 0.06 },
+  gm_duo: { de: [0.2, 1.3, 6.4], para: [0.1, 1.25, 5.6], alvo: [0, 1.0, 0], fov: 42, pan: 0.1 },
+  gm_tanque: { de: [0.15, 0.08, 1.9], para: [0.1, 0.1, 1.5], alvo: [0, 1.5, 0], fov: 56, pan: 0.05, tremor: 2.5 },
+  gm_bancada: { de: [0.6, 1.9, 6.0], para: [0.4, 1.7, 4.8], alvo: [0, 1.3, -2.5], fov: 44, pan: 0.15 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -1152,7 +1240,7 @@ const mostra = (id, sim) => $(id).classList.toggle("oculto", !sim);
 const VERMELHAS = new Set(["vergonha", "molhada", "chão.", "enviar.", "plateia.", "pregar.", "parede.", "igreja.", "dois"]);
 function legenda(t, c) {
   const el = $("legenda");
-  if (c.enquete || c.enquete_fica || c.carimbo || t < (rot.capa?.ate || 0) || c.regra && t - c.ini < 2.4 || (c.versiculo && c.versiculo.so_texto && t > c.ws[c.ws.length - 1].f)) { el.innerHTML = ""; return; }
+  if (c.enquete || c.enquete_fica || c.carimbo || (c.fim && t >= c.ws[c.ws.length - 1].f + 0.2) || t < (rot.capa?.ate || 0) || c.regra && t - c.ini < 2.4 || (c.versiculo && c.versiculo.so_texto && t > c.ws[c.ws.length - 1].f)) { el.innerHTML = ""; return; }
   const grupos = []; let gp = [];
   c.ws.forEach((w) => { gp.push(w); if (/[.?!:]$/.test(w.w) || gp.length >= 4 || (/,$/.test(w.w) && gp.length >= 2)) { grupos.push(gp); gp = []; } });
   if (gp.length) grupos.push(gp);
@@ -1180,16 +1268,24 @@ function overlays(t, c) {
   const PAINEL = rot.hud_estilo === "painel";
   mostra("hud", !PAINEL && t >= capaAte && hud && !fimOn);
   mostra("parte", !PAINEL && t >= capaAte && !fimOn);
-  mostra("paineis", PAINEL && !!hud && !fimOn); mostra("crono", PAINEL && !!rot.crono && !fimOn);
+  const cb = cenas[c.i], cc = cb.crono_cena;
+  mostra("paineis", PAINEL && !!hud && !fimOn); mostra("crono", PAINEL && (!!rot.crono || !!cc) && !fimOn);
   if (PAINEL && hud) {
-    const P = $("paineis"); const ia = hud.painel || {};
+    const P = $("paineis"); const ia = hud.painel || {}; const ct = cb.conta;
+    const mil = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const contaV = (o) => mil(lerp(o.de, o.ate, ease(clamp((t - cb.ini - (o.aos || 0)) / (o.seg || Math.max(0.4, cb.dur * 0.8))))));
     P.querySelector(".ta").textContent = ia.titulo || ""; P.querySelector(".ic").textContent = ia.icones || "";
-    const va = typeof ia.valor === "number" ? ia.valor : 0; P.querySelector(".va").textContent = (ia.valor ?? "") + (typeof ia.valor === "number" ? "%" : ""); P.querySelector(".sa").textContent = ia.sub || "";
+    const va = ia.barra ?? (typeof ia.valor === "number" ? ia.valor : 0);
+    P.querySelector(".va").textContent = ct && (ct.p || "a") === "a" ? contaV(ct) : (ia.valor ?? "") + (typeof ia.valor === "number" ? "%" : ""); P.querySelector(".sa").textContent = ia.sub || "";
     P.querySelector(".barra i").style.width = Math.max(0, Math.min(100, va)) + "%";
-    P.querySelector(".tb").textContent = "☀ " + hud.dia; P.querySelector(".vb").textContent = hud.hora; P.querySelector(".lb").textContent = "📍 " + hud.lugar; P.querySelector(".sb").textContent = hud.sol || "";
+    const pb = hud.painel_b;
+    if (pb) { P.querySelector(".tb").textContent = pb.titulo || ""; P.querySelector(".vb").textContent = ct && ct.p === "b" ? contaV(ct) : (pb.valor ?? ""); P.querySelector(".lb").textContent = pb.lin || ""; P.querySelector(".sb").textContent = pb.sub || ""; }
+    else { P.querySelector(".tb").textContent = "☀ " + hud.dia; P.querySelector(".vb").textContent = hud.hora; P.querySelector(".lb").textContent = "📍 " + hud.lugar; P.querySelector(".sb").textContent = hud.sol || ""; }
   }
-  if (PAINEL && rot.crono) { const resta = Math.max(0, rot.crono.de - Math.max(0, t - (rot.crono.aos || 0)) * (rot.crono.taxa || 1)); const m = Math.floor(resta / 60), sg = Math.floor(resta % 60);
-    $("crono").querySelector(".badge").textContent = rot.parte || "PARTE 1"; $("crono").querySelector(".dig").textContent = `${m}:${String(sg).padStart(2, "0")}`; }
+  if (PAINEL && (rot.crono || cc)) { const cr = cc || rot.crono, t0 = cc ? cb.ini : 0;
+    const resta = Math.max(0, cr.de - Math.max(0, t - t0 - (cr.aos || 0)) * (cr.taxa || 1)); const sT = cc ? Math.ceil(resta - 1e-6) : Math.floor(resta);
+    $("crono").querySelector(".badge").textContent = cc ? (cc.badge || "") : (rot.parte || "PARTE 1"); $("crono").querySelector(".dig").textContent = `${Math.floor(sT / 60)}:${String(sT % 60).padStart(2, "0")}`; }
+  mostra("binoculo", !!c.binoculo);
   const fal = c.falante && !fimOn && !c.carimbo; mostra("falante", !!fal); if (fal) $("falante").querySelector("span").textContent = c.falante;
   if (hud) {
     const [hh, mm] = hud.hora.split(":");
@@ -1215,7 +1311,8 @@ function overlays(t, c) {
   if (grande) { const k = easeOut(clamp((tr - 0.1) / 0.3)), voa = clamp((tr - 2.4) / 0.4);
     $("regraG").querySelector(".n").textContent = cr.regra.n; const pal = cr.regra.t.split(" "); $("regraG").querySelector(".t").innerHTML = pal.map((p, i) => i >= pal.length - 2 ? `<em>${p}</em>` : p).join(" ");
     $("regraG").querySelector(".u").textContent = cr.regra.sub; $("regraG").style.transform = `translateY(${-voa * 200}px) scale(${(0.7 + 0.3 * k) * (1 - voa * 0.5)})`; $("regraG").style.opacity = k * (1 - voa); }
-  if (c.cartao && !grande) { const kc = ease(clamp((t - c.ini - 0.2) / 0.9)); mostra("regraG", true);
+  $("regraG").style.top = PAINEL ? "330px" : "";
+  if (c.cartao && !grande && !c._sub) { const kc = ease(clamp((t - cenas[c.i].ini - 0.2) / 0.9)); mostra("regraG", true);
     $("regraG").querySelector(".n").textContent = c.cartao.n; const palc = c.cartao.t.split(" "); $("regraG").querySelector(".t").innerHTML = palc.map((p, i) => i >= palc.length - 2 ? `<em>${p}</em>` : p).join(" ");
     $("regraG").querySelector(".u").textContent = c.cartao.sub || ""; $("regraG").style.transform = `scale(${0.96 + 0.04 * kc})`; $("regraG").style.opacity = kc; }
   const lembr = c.luz === "lembranca";
@@ -1235,7 +1332,9 @@ function overlays(t, c) {
   }
   // carimbo
   const ck = c.carimbo ? t - c.ini : -1; mostra("carimbo", ck >= 0);
-  if (ck >= 0) { const k = easeOut(clamp(ck / 0.18)); $("carimbo").style.transform = `scale(${2.3 - 1.3 * k}) rotate(-8deg)`; $("carimbo").style.opacity = clamp(ck / 0.08); }
+  if (ck >= 0) { const txt = typeof c.carimbo === "string" ? c.carimbo : "ERRADO", sp = $("carimbo").querySelector("span");
+    if (sp.textContent !== txt) sp.textContent = txt; sp.style.fontSize = Math.min(200, Math.round(800 / (txt.length * 0.5))) + "px";
+    const k = easeOut(clamp(ck / 0.18)); $("carimbo").style.transform = `scale(${2.3 - 1.3 * k}) rotate(-8deg)`; $("carimbo").style.opacity = clamp(ck / 0.08); }
   // versículo
   mostra("vers", !!c.versiculo && t - c.ini > 0.3);
   if (c.versiculo) { $("vers").innerHTML = `“${c.versiculo.texto}”<small>${c.versiculo.ref}</small>`; $("vers").style.opacity = clamp((t - c.ini - 0.3) / 0.3); }
@@ -1267,7 +1366,10 @@ function desenhaGrao(f) { const img = grao.createImageData(540, 960); const d = 
 window.renderAt = function (t) {
   let c = cenaEm(t);
   if (c.sub) { let k = -1; c.sub.forEach((sb, j) => { if (t - c.ini >= sb.aos) k = j; });
-    if (k >= 0) { const sb = c.sub[k]; c = { ...c, ...sb, ini: c.ini + sb.aos, dur: c.dur - sb.aos, _sub: k + 1 }; if (sb.tela === null) delete c.tela; } }
+    // cada plano anda a câmera INTEIRA até o PRÓXIMO corte (antes ia até o fim da cena e o plano curto parecia parado)
+    const ate = (j) => (c.sub[j + 1] && c.sub[j + 1].aos !== undefined ? c.sub[j + 1].aos : c.dur);
+    if (k >= 0) { const sb = c.sub[k]; c = { ...c, ...sb, ini: c.ini + sb.aos, dur: (rot.sub_ate_corte ? ate(k) : c.dur) - sb.aos, _sub: k + 1 }; if (sb.tela === null) delete c.tela; }
+    else if (rot.sub_ate_corte && c.sub[0].aos !== undefined) c = { ...c, dur: c.sub[0].aos }; }
   const tc = t - c.ini, u = clamp(tc / c.dur);
   const setNome = c.set; const S = SETS[setNome];
   for (const [n, s] of Object.entries(SETS)) s.g.visible = n === setNome;
@@ -1285,6 +1387,7 @@ window.renderAt = function (t) {
   if (rot.mov_forte && !cam.ordem && c.i % 3 !== 1 && V(...cam.para).distanceTo(V(...cam.alvo)) < V(...cam.de).distanceTo(V(...cam.alvo))) { camDe = cam.para; camPara = cam.de; }
   const p = V(...camDe).lerp(V(...camPara), k);
   const alvo = cam.alvoDe ? V(...cam.alvoDe).lerp(V(...cam.alvo), k) : V(...cam.alvo);
+  if (c.cam_dy) { p.y += c.cam_dy; alvo.y += c.cam_dy; }
   // movimento de série: anda de lado e afasta (alternando por cena), como no Day 23 / Shorts
   const dirV = alvo.clone().sub(p).normalize(); const lat = new THREE.Vector3().crossVectors(dirV, V(0, 1, 0)).normalize();
   const lado = (c.i + (c._sub || 0)) % 2 ? 1 : -1, km = ease(u) - 0.5;
@@ -1292,7 +1395,7 @@ window.renderAt = function (t) {
   p.addScaledVector(lat, lado * pan * km); alvo.addScaledVector(lat, lado * pan * 0.45 * km);
   if (c.i % 3 !== 1 && !cam.sem_afasta) p.addScaledVector(dirV, -(0.22 + (rot.afasta_rel || 0) * p.distanceTo(alvo)) * ease(u));
   // câmera na mão: tremor lento + vibração fina
-  const tre = (cam.tremor || 0.6) * 0.006;
+  const tre = (c.tremor || cam.tremor || 0.6) * 0.006;
   p.x += (ruido(t * 1.6, 1) * 2.2 + ruido(t * 7, 5) * 0.6) * tre; p.y += (ruido(t * 1.8, 2) * 2.2 + ruido(t * 7.5, 6) * 0.6) * tre;
   alvo.x += (ruido(t * 1.2, 3) * 3 + ruido(t * 6.5, 7) * 0.8) * tre; alvo.y += (ruido(t * 1.4, 4) * 3 + ruido(t * 6, 8) * 0.8) * tre;
   let fov = cam.fov || 42;
@@ -1344,14 +1447,14 @@ window.renderAt = function (t) {
     }
     if (!ELENCO[a.q] && !(a.spr && sprTex[a.q + "/" + a.spr]) && !a.anda) continue;
     if (a.anda && sprTex[a.q + "/anda-1"]) {
-      const k = ease(clamp(tc / (c.dur * 0.9)));
+      const k = a.anda.linear ? clamp(tc / (a.anda.seg || c.dur)) : ease(clamp(tc / (c.dur * 0.9)));
       const x = lerp(a.anda.de[0], a.anda.para[0], k), z = lerp(a.anda.de[1], a.anda.para[1], k);
-      const andando = k < 0.98;
-      const quadro = andando ? (Math.floor(tc * 3.6) % 2 ? "anda-2" : "anda-1") : "anda-2";
-      const m = malhaSpr(a.q, quadro); if (!m) continue;
-      m.visible = true;
-      const bob = andando ? Math.abs(Math.sin(tc * 3.6 * Math.PI)) * 0.025 : 0;
-      m.scale.set(1, 1 - bob * 0.3, 1);
+      const andando = k < 0.98, hz = a.anda.hz || 3.6, fz = (a.n || 0) * 0.37;
+      const quadro = andando ? (Math.floor((tc + fz) * hz) % 2 ? "anda-2" : "anda-1") : "anda-2";
+      const m = malhaSpr(a.q, quadro, a.n || 0); if (!m) continue;
+      m.visible = true; if (VETOR.has(setNome)) m.material.emissiveIntensity = a.brilho ?? 0.78;
+      const bob = andando ? Math.abs(Math.sin((tc + fz) * hz * Math.PI)) * 0.025 : 0, es = a.esc || 1;
+      m.scale.set((a.espelho ? -1 : 1) * es, es * (1 - bob * 0.3), es);
       m.position.set(off.x + x, bob + (a.y || 0), off.z + z);
       m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0);
       continue;
@@ -1375,13 +1478,13 @@ window.renderAt = function (t) {
       else if (fase < 0.13 && temV("pisca")) spr = spr + "-pisca";
       else if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
       else if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
-      const m = malhaSpr(a.q, spr); if (!m) continue;
-      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : setNome === "cerrado" ? 0.78 : 0.5);
+      const m = malhaSpr(a.q, spr, a.n || 0); if (!m) continue;
+      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : VETOR.has(setNome) ? 0.78 : 0.5);
       const resp = Math.sin((t + a.x) * Math.PI * 2 / 3.4);
       const balanco = Math.sin((t + a.z) * 0.9) * 0.012;
       // entrada: pequeno "assentar" no começo da cena (antecipação/overshoot)
       const ent = clamp(Math.min(tc, t - tMuda + (tMuda === c.ini ? 1e9 : 0)) / 0.35), pulo = Math.sin(ent * Math.PI) * (1 - ent) * 0.06;
-      m.scale.set(1 - resp * 0.006 + pulo * 0.3, 1 + resp * 0.012 - pulo * 0.5, 1);
+      { const es = a.esc || 1; m.scale.set((a.espelho ? -1 : 1) * es * (1 - resp * 0.006 + pulo * 0.3), es * (1 + resp * 0.012 - pulo * 0.5), es); }
       m.position.set(off.x + a.x, a.y || 0, off.z + a.z);
       if (a.deitado) { m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, a.giro || 0, 0); m.scale.set(1 + resp * 0.004, 1 + resp * 0.008, 1);
         const hh = m.geometry.parameters.height / 2, gg = a.giro || 0; m.position.x += Math.sin(gg) * hh; m.position.z += Math.cos(gg) * hh; }  // centro do desenho no centro da cama
@@ -1508,6 +1611,12 @@ window.renderAt = function (t) {
       nevoa: (cor, dens) => { scene.fog.color.set(cor); scene.fog.density = dens; },
       fundo: (cor) => { scene.background = new THREE.Color(cor); } });
   }
+  if (setNome === "trigal" || setNome === "acude" || setNome === "estrada") {
+    const alta = camera.position.y > 3;   // câmera de cima: o mato/trigo da frente sai (tapava o bando)
+    (d.frente || []).forEach((m, i) => { if (m) { m.rotation.z = Math.sin(t * 1.3 + i) * 0.03; m.visible = !alta; } });
+    (d.trigo || []).forEach((m, i) => { if (m) { m.rotation.z = Math.sin(t * 1.1 + i * 0.7) * 0.025; m.visible = !alta; } });
+  }
+  if (d.bando) { const on = !!c.bando; d.bando.visible = on; if (on) d.bando.position.x = 3 - (t - cenas[c.i].ini) * 1.8; }
   if (setNome === "cerrado") {
     const on = !!c.lanterna; if (d.lant) { d.lant.visible = on; if (on) { const k = clamp(tc / c.dur); d.lant.position.x = -7 + k * 1.5; d.lant.position.y = 1.0 + Math.abs(Math.sin(t * 5)) * 0.06; } }
     d.luzLant.intensity = on ? 5 + 2 * Math.sin(t * 9) : 0;

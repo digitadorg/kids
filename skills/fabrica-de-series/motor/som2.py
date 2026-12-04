@@ -172,6 +172,105 @@ def rangido(d=1.0):
     return (pb(s.astype(np.float32), 1800) * np.sin(np.pi * t / d) * 0.18).astype(np.float32)
 
 
+AH = Path.home() / "Fabrica-de-Criativos/acervo/sons/05-avatarhype/17-avatarhype-sfx"
+EPI = Path.home() / "Fabrica-de-Criativos/acervo/sons/04-sfx-epidemic"
+
+
+def fa(arq):
+    """Som de arquivo com cache (qualquer caminho)."""
+    k = "p:" + str(arq)
+    if k not in _cache: _cache[k] = carrega(arq) if Path(arq).exists() else np.zeros(10, np.float32)
+    return _cache[k]
+
+
+def rajada(d=1.2, cad=9.5):
+    """Metralhadora antiga (Lewis, ~570 tiros/min): estalo + baque grave em cada tiro."""
+    n = int(d * SR); s_ = np.zeros(n, np.float32); k = np.arange(int(0.12 * SR))
+    for j in range(int(d * cad)):
+        i0 = int(j / cad * SR + rng.uniform(-0.004, 0.004) * SR)
+        if i0 < 0 or i0 + len(k) > n: continue
+        nz = ruido(len(k)) * np.exp(-k / (0.018 * SR)).astype(np.float32)
+        tiro = pa(nz, 1200) * 0.8 + pb(nz, 400) * 1.5 + (np.sin(2 * np.pi * 70 * k / SR) * np.exp(-k / (0.03 * SR))).astype(np.float32) * 0.9
+        s_[i0:i0 + len(k)] += tiro * rng.uniform(0.8, 1.0)
+    return (np.tanh(s_ * 1.2) * 0.8).astype(np.float32)
+
+
+def trava_arma():
+    """Metralhadora travando: clique-clique… clique-clique (seco, metálico)."""
+    out = np.zeros(int(1.3 * SR), np.float32)
+    for t0, f in ((0.0, 2400), (0.08, 1700), (0.6, 2300), (0.68, 1600)):
+        k = np.arange(int(0.05 * SR)); c_ = (np.sin(2 * np.pi * f * k / SR) + 0.5 * ruido(len(k))) * np.exp(-k / (0.006 * SR))
+        i = int(t0 * SR); out[i:i + len(k)] += c_.astype(np.float32) * 0.7
+    return out
+
+
+def tropel(d=2.0, dens=22):
+    """Bando correndo: muitos baques de pé no chão + ronco grave."""
+    n = int(d * SR); s_ = np.zeros(n, np.float32); k = np.arange(int(0.09 * SR))
+    for _ in range(int(d * dens)):
+        i = int(rng.integers(0, max(1, n - len(k)))); f = rng.uniform(60, 140)
+        s_[i:i + len(k)] += ((np.sin(2 * np.pi * f * k / SR) * 0.7 + pb(ruido(len(k)), 900) * 0.6) * np.exp(-k / (0.02 * SR)) * rng.uniform(0.4, 1)).astype(np.float32)
+    s_ += pb(ruido(n), 200) * 0.25
+    return (s_ * env(n, 0.15, 0.4)).astype(np.float32)
+
+
+def motor_velho(d=2.5):
+    """Caminhão dos anos 30: ronco grave que pulsa + lata chacoalhando."""
+    n = int(d * SR); t = np.arange(n) / SR; f0 = 32 + 4 * np.sin(2 * np.pi * 0.7 * t)
+    saw = ((np.cumsum(f0) / SR) % 1) * 2 - 1
+    s_ = pb(saw.astype(np.float32), 500) * 0.7 + pb(ruido(n), 300) * 0.3
+    s_ *= (0.65 + 0.35 * np.sin(2 * np.pi * 15 * t)).astype(np.float32)
+    lata = pa(ruido(n), 2500) * (np.sin(2 * np.pi * 9 * t + np.sin(2 * np.pi * 1.3 * t)) > 0.7) * 0.12
+    return ((s_ + lata) * env(n, 0.2, 0.4)).astype(np.float32)
+
+
+def emu_tum():
+    """O 'tum-tum-tum' grave do emu (eles fazem um som de tambor com o pescoço)."""
+    out = np.zeros(int(1.0 * SR), np.float32); k = np.arange(int(0.2 * SR))
+    for t0 in (0.0, 0.26, 0.52):
+        b = np.sin(2 * np.pi * (90 - 20 * k / len(k)) * k / SR) * np.sin(np.pi * k / len(k)) ** 0.7
+        i = int(t0 * SR); out[i:i + len(k)] += b.astype(np.float32) * 0.9
+    return out
+
+
+def amb_trigal(d):
+    """Fazenda de trigo à tarde: vento no trigo, insetos, passarinhos."""
+    n = int(d * SR); t = np.arange(n) / SR
+    s_ = (pb(ruido(n), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * t)) * 0.3).astype(np.float32)
+    s_ += (np.sin(2 * np.pi * 5600 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 42 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.21 * t)) * 0.006).astype(np.float32)
+    for i in rng.integers(0, max(1, n - 9000), int(d * 0.7)):
+        k = np.arange(int(rng.uniform(0.06, 0.13) * SR)); f = rng.uniform(2500, 4000)
+        s_[i:i + len(k)] += np.sin(2 * np.pi * (f + 500 * np.sin(2 * np.pi * 15 * k / SR)) * k / SR) * env(len(k), 0.01, 0.03) * 0.06
+    return s_
+
+
+def amb_acude(d):
+    """Açude de madrugada: água batendo de leve, sapos, passarinho acordando."""
+    n = int(d * SR); t = np.arange(n) / SR
+    s_ = (pb(ruido(n), 450) * 0.2).astype(np.float32)
+    ag = fx("f:liquidos/liquidos-065-liquid-water-drips-ambience-01.wav")
+    if len(ag) > 100: s_ += np.tile(ag, n // len(ag) + 2)[:n] * 0.5
+    sapo = (np.sin(2 * np.pi * 420 * t) * (np.sin(2 * np.pi * 7 * t) > 0.4) * (np.sin(2 * np.pi * 0.35 * t) > 0.6)).astype(np.float32) * 0.02
+    return (s_ + sapo).astype(np.float32)
+
+
+def amb_estrada(d):
+    """Estrada de terra ao meio-dia: vento quente e cigarras fortes."""
+    n = int(d * SR); t = np.arange(n) / SR
+    v = pb(ruido(n), 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.23 * t)) * 0.3
+    cig = np.sin(2 * np.pi * 4900 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 47 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t)) * 0.014
+    return (v + cig).astype(np.float32)
+
+
+def amb_parlamento(d):
+    """Plenário: burburinho de gente conversando num salão de madeira."""
+    n = int(d * SR); t = np.arange(n) / SR
+    s_ = np.zeros(n, np.float32)
+    for f, m in ((300, 3.1), (520, 4.3), (750, 2.7), (1100, 5.2)):
+        s_ += (pa(pb(ruido(n), f * 1.6), f * 0.6) * (0.5 + 0.5 * np.sin(2 * np.pi * m * t + f))).astype(np.float32) * 0.18
+    return (s_ + pb(ruido(n), 200) * 0.15).astype(np.float32)
+
+
 def tique_relogio():
     k = np.arange(500); return (np.sin(2 * np.pi * 3000 * k / SR) * np.exp(-k / 80) * 0.25).astype(np.float32)
 
@@ -185,6 +284,26 @@ def main():
         n = len(c["fala"].split()); c = dict(c); c["ws"] = pal[k:k + n]; k += n; cenas.append(c)
     for i, c in enumerate(cenas): c["ini"] = 0 if i == 0 else c["ws"][0]["i"] - 0.07
     for i, c in enumerate(cenas): c["t1"] = cenas[i + 1]["ini"] if i < len(cenas) - 1 else c["ws"][-1]["f"] + 3.2
+    import unicodedata
+    def _limpa(x): return "".join(ch for ch in unicodedata.normalize("NFD", x.lower()) if unicodedata.category(ch) != "Mn").strip(".,:!?")
+    def _palavra(c, pw): return next((w for w in c["ws"] if _limpa(w["w"]).startswith(_limpa(pw))), None)
+    for c in cenas:
+        for sb in c.get("sub", []):
+            if sb.get("palavra"):
+                w = _palavra(c, sb["palavra"])
+                if w: sb["aos"] = max(0.05, w["i"] - c["ini"] - 0.06)
+            if sb.get("apos_fala") is not None: sb["aos"] = c["ws"][-1]["f"] - c["ini"] + sb["apos_fala"]
+        if c.get("sub"): c["sub"] = sorted(c["sub"], key=lambda sb: sb.get("aos", 0))
+        cc = c.get("crono_cena")
+        if cc and cc.get("ate_palavra"):
+            w = _palavra(c, cc["ate_palavra"]); cc = dict(cc)
+            if w: cc["taxa"] = cc["de"] / max(0.3, w["i"] - c["ini"] - cc.get("aos", 0))
+            c["crono_cena"] = cc
+        ct = c.get("conta")
+        if ct and ct.get("palavra"):
+            w = _palavra(c, ct["palavra"]); ct = dict(ct)
+            if w: ct["aos"] = w["i"] - c["ini"]
+            c["conta"] = ct
     DUR = cenas[-1]["t1"]; N = int(DUR * SR) + SR
     mix = np.zeros(N, np.float32)
 
@@ -198,7 +317,7 @@ def main():
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
     AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
-           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento, "lima": amb_casa, "cabine": amb_cabine, "cockpit": amb_cabine, "ceu3d": amb_vento, "mapa": amb_igreja, "selva3d": amb_belem, "cerrado": amb_cerrado}
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento, "lima": amb_casa, "cabine": amb_cabine, "cockpit": amb_cabine, "ceu3d": amb_vento, "mapa": amb_igreja, "selva3d": amb_belem, "cerrado": amb_cerrado, "trigal": amb_trigal, "acude": amb_acude, "estrada": amb_estrada, "parlamento": amb_parlamento}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -262,7 +381,7 @@ def main():
                 if w: poe(carrega(E / "pop/pop-whoosh-explainer-01.wav"), w["i"] - 0.05, -8)
         if c.get("fim"): poe(carrega(E / "hit-cta/hit-sub-drop-01.wav"), c["ws"][-1]["f"] + 0.3, -4)
         for a in c.get("atores", []):
-            if a.get("anda"):
+            if a.get("anda") and a.get("q") not in ("emu", "emu2", "caminhao"):
                 ps = fx("a:foley-passos-sapato"); poe(ps, ini - 0.1, 0)
                 if a.get("q") == "marido": poe(fx("a:foley-sacola"), ini + 0.3, -4)
         if c.get("cam") == "sacola": poe(fx("a:foley-sacola"), ini + 0.1, -2)
@@ -401,6 +520,51 @@ def main():
             if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)
         if c.get("fogo") or c.get("ferve"):  # fervura baixinha sempre que a panela está no fogo
             if "fervura" not in sn: poe(corta(fx("f:liquidos/liquidos-033-liquid-water-bubbling-in-metal-bowl-fast-long.wav"), dur), ini, -12)
+    acentos = []   # toques curtos que NÃO abaixam quando a narradora fala (legenda, palavra-chave, corte, painel)
+    # ---- Guerra dos Emus: sons por cena E por sub-plano (no quadro do corte)
+    for i, c in enumerate(cenas):
+        ini, t1 = c["ini"], c["t1"]
+        cortes = [(0.0, c)] + [(sb["aos"], sb) for sb in c.get("sub", []) if "aos" in sb]
+        for j, (aos, pl) in enumerate(cortes):
+            t0 = ini + aos; fim_ = ini + cortes[j + 1][0] if j + 1 < len(cortes) else t1; dur = max(0.3, fim_ - t0)
+            for tok in pl.get("sons", []):
+                if tok == "tambor": poe(fa(AH / "Redoble_e_impacto_de_tr_iler__AvatarHype.mp3"), t0, -12)
+                elif tok == "fanfarra": poe(fa(AH / "Tach_n_(fanfarria_alegre)__AvatarHype.mp3"), t0 + 0.05, -9)
+                elif tok == "wahwah": poe(fa(AH / "Tromb_n_burl_n_descendente_(wah_wah)__AvatarHype.mp3"), t0 + 0.15, -6)
+                elif tok == "tanque": poe(fa(AH / "Boom_grave__AvatarHype.mp3"), t0, -9)
+                elif tok == "risadas": x = fa(AH / "Risas_de_p_blico_en_club_de_comedia__AvatarHype.mp3"); n_ = min(len(x), int((t1 - t0 + 0.4) * SR)); poe(x[:n_] * env(n_, 0.05, 0.4), t0, -5)
+                elif tok == "fiu": x = fa(AH / "Swish_r_pido_de_vara__AvatarHype.mp3")[: int(0.7 * SR)]; poe(x * env(len(x), 0.005, 0.15), t0 + dur * 0.45, -6)
+                elif tok == "emu": poe(emu_tum(), t0 + 0.1, -4)
+                elif tok == "metralhadora": poe(rajada(min(dur, 2.2)), t0 + 0.05, -11)
+                elif tok == "trava": poe(trava_arma(), c["ws"][-1]["f"] - 0.05, -6)
+                elif tok == "tropel": poe(tropel(dur + 0.3), t0, -7)
+                elif tok == "motor": poe(motor_velho(dur + 0.3), t0, -9)
+                elif tok == "agua": poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.8 * SR)], t0 + 0.2, -14)
+                elif tok == "engatilha": poe(fx("f:foley/foley-178-lock-metal-lock-movement-short-01.wav"), t0 + 0.05, -8)
+            if j > 0 and pl.get("carimbo"):
+                poe(carrega(E / "impacto/impacto-cinematico-grande-01.wav"), t0, -8); poe(carrega(E / "hit-cta/hit-madeira-seco-01.wav"), t0, -9)
+            if j > 0: acentos.append((woo[(i + j) % 4], t0 - 0.04, -20))   # respiro em cada sub-corte
+        if c.get("carimbo"): poe(carrega(E / "hit-cta/hit-madeira-seco-01.wav"), ini, -6)
+        if rot.get("hud_estilo") == "painel":
+            if c.get("hud"): acentos.append((carrega(E / "pop/pop-bolha-ui-01.wav"), ini + 0.12, -20))        # painel muda
+            wch = next((w for w in c["ws"] if c.get("chave") and _limpa(w["w"]) == _limpa(c["chave"])), None)
+            if wch: acentos.append((carrega(E / "pop/pop-whoosh-explainer-01.wav"), wch["i"] - 0.04, -19))   # palavra-chave colorida
+            if rot.get("clique_legenda"):   # cada bloco de legenda que entra dá um "tic" curto (como nos Shorts de série)
+                gp, ini_g = 0, None
+                for w in c["ws"]:
+                    if gp == 0: ini_g = w["i"]
+                    gp += 1
+                    if w["w"][-1] in ".?!:" or gp >= 4 or (w["w"].endswith(",") and gp >= 2):
+                        if ini_g is not None and abs(ini_g - (wch["i"] if wch else -9)) > 0.2: acentos.append((carrega(E / "clique/clique-interface-01.wav"), ini_g - 0.03, -21))
+                        gp = 0
+        cc = c.get("crono_cena")
+        if cc:
+            tx_ = cc.get("taxa", 1.0)
+            for k_ in range(int(cc["de"])): poe(tique_relogio(), ini + cc.get("aos", 0) + k_ / tx_, -8)
+        ct = c.get("conta")
+        if ct:
+            tk = fa(EPI / "tech/ticker-tick.wav"); seg = ct.get("seg", max(0.4, (t1 - ini) * 0.8)); t0 = ini + ct.get("aos", 0)
+            for k_ in range(int(seg / 0.07)): poe(tk[: int(0.05 * SR)], t0 + k_ * 0.07, -18)
     # cronômetro na tela (painel): tique a cada segundo, mais alto nos últimos 10
     if rot.get("crono"):
         tx_ = rot["crono"].get("taxa", 1.0)
@@ -446,6 +610,7 @@ def main():
             cur += (want - cur) * (0.6 if want < cur else 0.12); g[j] = cur
         ganho = np.ones(N, np.float32); ganho[: nb * h] = np.repeat(g, h)
         mix *= ganho
+    for som_, t_, v_ in acentos: poe(som_, t_, v_)
     poe(vz, 0, 0)
     mix = np.tanh(mix * 1.1) / 1.1
     est = (np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype(np.int16)

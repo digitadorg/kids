@@ -23,6 +23,7 @@ Pedido "aquele estilo vetorial / do painel / do O Laço" = este. Manual **seçã
 - Tela: `"hud_estilo": "painel"` + `hud.painel {titulo, icones, valor, sub}` + `"crono"` (cronômetro vermelho + PARTE N) + `"falante"` (nome de quem fala).
 - Cor final: `eq=saturation=0.78:gamma=0.9:contrast=1.05`. Modelo: `videos/s8-lobo-guara-p1`.
 - Serve para série com voto e para DOCUMENTÁRIO curto (caso real completo + pergunta pro público no fim).
+- Documentário-modelo: `videos/s9-guerra-emus` (A Guerra dos Emus, 59 s): painel vira PLACAR do fato (`conta`, `painel_b`), sub-plano pela palavra, `crono_cena`, binóculo, bando. Roteiro novo com `"sub_ate_corte": true`, `"clique_legenda": true`, `"pan_min": 0.3`.
 
 ## Fluxo de um episódio
 1. **História** plano a plano (2–4 palavras por frase, 1 frase = 1 plano ≈ 2 s). Fato/lição conferido em fonte boa. Mostrar ao autor e ESPERAR aprovação antes de gastar voz ou desenho.

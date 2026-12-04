@@ -152,6 +152,64 @@ SETS = {
             {"id": "lanterna", "fundo": "magenta", "prompt": "A distant small dark silhouette of a man in a hat walking, holding a flashlight that throws a bright yellow cone of light forward, seen from far away, simple vector silhouette."},
         ],
     },
+    # ---------------- "A Guerra dos Emus" (03/12/2026) — Austrália 1932, em CAMADAS (estilo vetor)
+    "trigal": {
+        "estilo": "vetor",
+        "luz": "bright late-afternoon Australian sun, clear pale blue sky, warm golden light, long soft shadows",
+        "texturas": [
+            {"id": "ceu", "formato": "16:9", "prompt": "A wide clear SKY only: pale blue at the top fading to warm cream near the bottom, two or three flat cartoon clouds. Nothing else, no ground, no trees."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN flat texture of a golden wheat field seen from above: rows of golden wheat with a few trampled patches of reddish earth. Fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "horizonte", "fundo": "magenta", "prompt": "A long horizontal strip of distant flat Western Australian farmland seen from far: low red-brown hills and a few grey-green eucalyptus tree silhouettes, wide panorama, the strip fills the image width."},
+            {"id": "trigo", "prompt": "A wide clump of tall golden ripe wheat stalks seen from the side, wide horizontal shape."},
+            {"id": "cerca", "prompt": "A section of an old wooden farm fence with three wire strands, seen from the side, one post leaning, wide horizontal shape."},
+            {"id": "casa", "prompt": "A small old 1930s Australian farmhouse: corrugated iron roof, cream weatherboard walls, a round water tank on a wooden stand and a tall farm windmill beside it."},
+            {"id": "bando", "prompt": "A big flock of about forty brown emus seen from far away as a wide horizontal strip, all running to the left, small simple shapes, little dust clouds behind them."},
+            {"id": "eucalipto", "fundo": "magenta", "prompt": "One tall Australian eucalyptus tree with a pale smooth white-grey trunk and sparse grey-green leaf clusters."},
+        ],
+    },
+    "acude": {
+        "estilo": "vetor",
+        "luz": "early dawn: soft lilac and pink sky with warm orange near the horizon, cool blue shadows",
+        "texturas": [
+            {"id": "ceu", "formato": "16:9", "prompt": "A wide dawn SKY only: soft lilac at the top fading to pink and warm orange near the bottom, a few flat cartoon clouds lit orange from below. Nothing else."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN flat texture of dry reddish-brown earth with patches of dry yellow grass and small stones. Fills the entire image."},
+            {"id": "agua", "formato": "1:1", "prompt": "TOP-DOWN flat texture of calm muddy blue water with simple curved ripple lines and soft pink reflections of the sky. Fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "horizonte", "fundo": "magenta", "prompt": "A long horizontal strip of distant Australian bush at dawn: low hills and eucalyptus trees as soft purple-blue silhouettes, wide panorama, the strip fills the image width."},
+            {"id": "eucalipto", "fundo": "magenta", "prompt": "One tall Australian eucalyptus tree with a pale smooth white-grey trunk and sparse grey-green leaf clusters, lit by pink dawn light."},
+            {"id": "bando-agua", "prompt": "A large group of about thirty brown emus standing in a line at the edge of a muddy water hole, many with their long necks bent down drinking, seen from the side at a distance, wide horizontal strip."},
+            {"id": "margem", "fundo": "magenta", "prompt": "A wide clump of reeds and dry grass at the edge of a pond, seen from the side, wide horizontal shape."},
+        ],
+    },
+    "estrada": {
+        "estilo": "vetor",
+        "luz": "harsh midday outback sun, very bright, short shadows, hot hazy air",
+        "texturas": [
+            {"id": "ceu", "formato": "16:9", "prompt": "A wide hot hazy SKY only: light blue at the top fading to pale yellow-white near the bottom, one thin flat cloud. Nothing else."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN flat texture of a red dirt outback road with deep wheel ruts, potholes and loose pebbles. Fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "horizonte", "fundo": "magenta", "prompt": "A long horizontal strip of distant flat red Australian outback: a straight horizon with low dry scrub bushes and a few dead trees as silhouettes, a little heat haze, the strip fills the image width."},
+            {"id": "arvore", "prompt": "One dead grey twisted tree with no leaves, bare crooked branches."},
+            {"id": "cerca", "prompt": "A long section of an old wire fence with crooked wooden posts, seen from the side, wide horizontal shape."},
+            {"id": "moita", "fundo": "magenta", "prompt": "A low round clump of dry spiky grey-green spinifex grass, wide horizontal shape."},
+        ],
+    },
+    "parlamento": {
+        "estilo": "vetor",
+        "luz": "warm interior light from tall windows, golden afternoon glow",
+        "texturas": [
+            {"id": "parede", "formato": "16:9", "prompt": "Flat straight-on FRONTAL view (orthographic, no perspective) of the back wall of an old 1930s parliament chamber: dark polished wood paneling, three tall arched windows with golden light, a simple coat of arms shape with no text. The wall fills the ENTIRE image edge to edge: no floor, no ceiling, no furniture."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN flat texture of a dark green carpet with a subtle simple pattern. Fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "bancada", "fundo": "magenta", "prompt": "A row of old green leather parliament benches seen from the front with five invented cartoon politicians in 1930s suits sitting on them LAUGHING out loud, pointing and holding their bellies, round heads, black dot eyes, same simple vector style."},
+            {"id": "mesa", "prompt": "An old dark wooden parliament table seen from the front with a few papers and an inkwell on top, no text."},
+        ],
+    },
 }
 
 
@@ -160,6 +218,8 @@ def main():
     nomes = [a for a in sys.argv[1:] if not a.startswith("--") and not a.isdigit()]
     P = int(sys.argv[sys.argv.index("--paralelo") + 1]) if "--paralelo" in sys.argv else 5
     ref_estilo = str(AQUI / "_codex" / "mae-base" / "base.png")   # traço da Domingo P2/P3
+    if all(SETS[n].get("estilo") == "vetor" for n in nomes if n in SETS) and (AQUI / "_codex" / "voce_laco-base" / "base.png").exists():
+        ref_estilo = str(AQUI / "_codex" / "voce_laco-base" / "base.png")   # traço vetorial (O Laço)
     est_obj = ESTILO.replace("Full body visible from head to feet, centered, the character fills about 80% of the image height.",
                              "The object is centered and fills about 80% of the image.")
     tag = "-".join(nomes)
