@@ -13,7 +13,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from gerar_elenco import ELENCO, ESTILO, MAOS, ROSTOS, pose_prompt, tira_verde  # noqa: E402
+from gerar_elenco import ELENCO, ESTILO, ESTILO_VETOR, MAOS, ROSTOS, pose_prompt, tira_verde  # noqa: E402
 import subprocess  # noqa: E402
 
 GERAR = Path.home() / ".claude/skills/codex-imagens/gerar.py"
@@ -23,6 +23,12 @@ FUNDO = {"verde": FUNDO_VERDE.strip(), "magenta": "Solid flat pure MAGENTA backg
 ESTILO_MAO = ("Polished 2D cartoon art for a premium animated YouTube Shorts story series: thick clean dark-brown outlines, smooth soft "
               "gradient cel shading with a darker shadow side and a subtle warm rim light, clean high-end vector-like finish. No text, no border.")
 MANTER = " Keep EXACTLY the same character design, colors, outfit, proportions and drawing style as the attached reference."
+ESTILO_VETOR_SEM_FUNDO = ESTILO_VETOR.replace(FUNDO_VERDE, "")
+ESTILO_MAO_VETOR = ("Clean 2D VECTOR cartoon art, explainer-animation style: thick uniform black outlines, flat colors with one soft gradient shade, "
+                    "very simple shapes, no texture, crisp clean vector finish. No text, no border.")
+def est(q):
+    """Estilo do personagem: 'vetor' (desenho vetorial em camadas) ou o padrão da série (chibi ilustrado)."""
+    return ESTILO_VETOR_SEM_FUNDO if ELENCO.get(q, {}).get("estilo") == "vetor" else ESTILO_SEM_FUNDO
 
 
 def roda(cenas, nome, paralelo, estilo):
@@ -46,9 +52,9 @@ def main():
     for q in quem:
         raw = AQUI / "_codex" / f"{q}-base" / "base.png"
         if not raw.exists():
-            cenas.append({"id": q, "prompt": f"The character: {ELENCO[q]['desc']}. {ELENCO[q]['base']}. {FUNDO['verde']}"})
+            cenas.append({"id": q, "prompt": f"{est(q)} The character: {ELENCO[q]['desc']}. {ELENCO[q]['base']}. {FUNDO['verde']}"})
     if cenas:
-        d = roda(cenas, f"lote-{tag}-bases", paralelo, ESTILO_SEM_FUNDO)
+        d = roda(cenas, f"lote-{tag}-bases", paralelo, "")
         for c in cenas:
             if (d / f"{c['id']}.png").exists():
                 (AQUI / "_codex" / f"{c['id']}-base").mkdir(parents=True, exist_ok=True)
@@ -67,15 +73,15 @@ def main():
             if (AQUI / q / f"{k}.png").exists():
                 continue
             p, f = pose_prompt(v)
-            cenas.append({"id": f"{q}__{k}", "referencias": [str(raw)], "prompt": f"The character: {ELENCO[q]['desc']}. {p}{MANTER} {FUNDO[f]}"})
+            cenas.append({"id": f"{q}__{k}", "referencias": [str(raw)], "prompt": f"{est(q)} The character: {ELENCO[q]['desc']}. {p}{MANTER} {FUNDO[f]}"})
             fundos[f"{q}__{k}"] = f
         for k, p in MAOS.get(q, {}).get("itens", {}).items():
             if (AQUI / q / f"{k}.png").exists():
                 continue
-            cenas.append({"id": f"{q}__{k}", "referencias": [str(raw)], "prompt": f"{ESTILO_MAO} Skin and sleeve like the character in the reference: {MAOS[q]['pele']}. {p} {FUNDO['verde']}"})
+            cenas.append({"id": f"{q}__{k}", "referencias": [str(raw)], "prompt": f"{ESTILO_MAO_VETOR if MAOS[q].get('estilo') == 'vetor' else ESTILO_MAO} Skin and sleeve like the character in the reference: {MAOS[q]['pele']}. {p} {FUNDO['verde']}"})
             fundos[f"{q}__{k}"] = "verde"
     if cenas:
-        d = roda(cenas, f"lote-{tag}-poses", paralelo, ESTILO_SEM_FUNDO)
+        d = roda(cenas, f"lote-{tag}-poses", paralelo, "")
         for c in cenas:
             q, k = c["id"].split("__")
             if (d / f"{c['id']}.png").exists():

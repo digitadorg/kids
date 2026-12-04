@@ -98,6 +98,18 @@ def amb_belem(d):
     return s.astype(np.float32)
 
 
+def amb_cerrado(d):
+    """Cerrado de madrugada: grilos, vento no capim seco, passarinho começando a cantar."""
+    n = int(d * SR); t = np.arange(n) / SR
+    grilo = np.sin(2 * np.pi * 4600 * t) * ((np.sin(2 * np.pi * 30 * t) > 0.2) * (np.sin(2 * np.pi * 0.9 * t) > -0.3)).astype(np.float32) * 0.02
+    vento = pb(ruido(n), 600) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * t)) * 0.22
+    s = (grilo + vento).astype(np.float32)
+    for i in rng.integers(0, max(1, n - 9000), int(d * 0.5)):
+        k = np.arange(int(rng.uniform(0.08, 0.16) * SR)); f = rng.uniform(2600, 3800)
+        s[i:i + len(k)] += np.sin(2 * np.pi * (f + 500 * np.sin(2 * np.pi * 14 * k / SR)) * k / SR) * env(len(k), 0.01, 0.03) * 0.06
+    return s
+
+
 def amb_cabine(d):
     """Cabine de avião a hélice: ronco grave constante + chiado de ar."""
     n = int(d * SR); t = np.arange(n) / SR
@@ -186,7 +198,7 @@ def main():
     woo = [carrega(E / "whoosh" / f) for f in ("whoosh-rapido-curto-01.wav", "whoosh-woosh-suave-01.wav", "whoosh-ar-01.wav", "whoosh-cinematico-rapido-01.wav")]
     # 1) ambiente por cena (contínuo)
     AMB = {"casa": amb_casa, "corredor": amb_corredor, "igreja": amb_igreja, "igreja_real": amb_igreja, "quarto": amb_corredor, "casa_real": amb_corredor,
-           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento, "lima": amb_casa, "cabine": amb_cabine, "cockpit": amb_cabine, "ceu3d": amb_vento, "mapa": amb_igreja, "selva3d": amb_belem}
+           "cozinha": amb_casa, "farinha": amb_farinha, "belem": amb_belem, "lab": amb_corredor, "rua": amb_corredor, "selva": amb_belem, "aviao": amb_cabine, "ceu": amb_vento, "lima": amb_casa, "cabine": amb_cabine, "cockpit": amb_cabine, "ceu3d": amb_vento, "mapa": amb_igreja, "selva3d": amb_belem, "cerrado": amb_cerrado}
     cache = {k: f(DUR + 1) for k, f in AMB.items()}
     iPara = next((i for i, c in enumerate(cenas) if c.get("acao") == "musica_para"), len(cenas))
     musica = musica_abafada(DUR + 1)
@@ -372,11 +384,20 @@ def main():
             if len(r) > 100:
                 r = pb(pa(r, 400), 3200) * 1.8; r = np.tanh(r * 2.0) * 0.6; chi = pb(pa(ruido(len(r) + SR // 3), 1500), 5000) * 0.03
                 t0 = c["ws"][-1]["f"] + 0.25; poe(chi.astype(np.float32), t0 - 0.15, 0); poe(r.astype(np.float32), t0, 2)
+        # ---- O Laço
+        if "passos_mato" in sn: poe(corta(fx("f:foley/foley-269-movement-shoes-dragged-and-scraped-through-lea.wav"), dur), ini + 0.2, -10)
+        if "rosnado" in sn:
+            wm = next((w for w in c["ws"] if w["w"].lower().startswith("morde")), None); poe(fx("a:foley-rosnado-filhote"), (wm["i"] if wm else ini + 0.5), 0)
         if "torcida" in sn: x = pb(fx("f:aleatorios/aleatorios-039-gritos-estadio.mp3"), 1800); poe(corta(x, dur), ini + 0.1, -6)
         for sb in c.get("sub", []):
             if sb.get("cam") == "cz_relogio" or sb.get("cuia"): poe(fx("f:liquidos/liquidos-016-liquid-water-bottle-liquid-shake-01.wav")[: int(0.6 * SR)], ini + sb["aos"] + 0.1, -10)
         if c.get("fogo") or c.get("ferve"):  # fervura baixinha sempre que a panela está no fogo
             if "fervura" not in sn: poe(corta(fx("f:liquidos/liquidos-033-liquid-water-bubbling-in-metal-bowl-fast-long.wav"), dur), ini, -12)
+    # cronômetro na tela (painel): tique a cada segundo, mais alto nos últimos 10
+    if rot.get("crono"):
+        for j in range(int(DUR) + 1):
+            resta = rot["crono"]["de"] - j
+            if resta >= 0: poe(tique_relogio(), rot["crono"].get("aos", 0) + j + 0.02, -6 if resta > 10 else -1)
     # banda do louvor: toca nos planos de louvor/festa da igreja (some no silêncio e na lembrança), com entrada e saída suaves
     if any(c.get("luz_culto") in ("louvor", "festa") for c in cenas):
         mus = fx("a:foley-louvor-banda"); mus = np.tile(mus, N // max(1, len(mus)) + 2)[:N]

@@ -624,6 +624,28 @@ let DOC = null;
     let k = 0; for (const nome of DOC.SETS) { const { g } = novoSet(nome, 5000 + k * 20000); k++; SETS[nome].d = await DOC.monta(nome, g, ctxDoc); }
   } }
 
+// ---------- CERRADO em CAMADAS 2.5D (estilo vetor, "O Laço"): céu → horizonte → árvores → mato → chão → mato da frente
+if (rot.cenas.some((c) => c.set === "cerrado")) {
+  const { g, d } = novoSet("cerrado", 7000);
+  const S = "cerrado";
+  const [tCeu, tChao, tHor, tArv, tMato, tEst, tLant] = await Promise.all(["ceu", "chao", "horizonte", "arvore", "mato", "estaca", "lanterna"].map((n) => texP(S, n)));
+  if (tCeu) plano(110, 62, new THREE.MeshBasicMaterial({ map: tCeu, fog: false }), g, 0, 22, -48);
+  if (tChao) { tChao.wrapS = tChao.wrapT = THREE.RepeatWrapping; tChao.repeat.set(8, 8); }
+  plano(80, 80, matP(tChao, 0.5, 0x6a3a22), g, 0, 0, -20, 0, -Math.PI / 2).receiveShadow = true;
+  for (let i = -3; i <= 3; i++) objP(g, tHor, 9, i * 26, -34, 0, 0.75);
+  for (const [x, z, h] of [[-7, -14, 6.5], [6.5, -12, 7], [-3.5, -9, 5], [11, -18, 8], [-12, -20, 8.5], [3, -20, 7]]) objP(g, tArv, h, x, z, 0, 0.8);
+  for (const [x, z, h] of [[-2.6, -2.2, 1.3], [2.8, -2.6, 1.4], [0.2, -3.4, 1.2], [-5, -4, 1.5], [5.5, -4.5, 1.6]]) objP(g, tMato, h, x, z, 0, 0.8);
+  d.frente = [[-1.6, 2.6, 1.1], [1.9, 2.9, 1.2]].map(([x, z, h]) => objP(g, tMato, h, x, z, 0, 0.7));
+  d.estaca = objP(g, tEst, 0.55, -0.55, -0.1, 0, 0.8);
+  d.lant = objP(g, tLant, 2.0, -7, -11, 0, 0.45); if (d.lant) d.lant.visible = false;
+  d.luzLant = luzPonto(g, 0xfff0a0, 0, 10, -6.5, 1.4, -10.5);
+  g.add(new THREE.HemisphereLight(0xffd8b0, 0x2a3040, 1.1));
+  d.sol = new THREE.DirectionalLight(0xffb070, 1.4); d.sol.position.set(8, 6, -20); d.sol.target.position.set(0, 0, 0); g.add(d.sol); g.add(d.sol.target);
+  d.poeira = poeira(g, [0, 1.2, 0], [6, 2.2, 5], 220, 0xffe0a0);
+  d.nevoa = new THREE.FogExp2(0x9a7a8a, 0.018);
+  d.exposicao = 1.15;
+}
+
 // ---------- IGREJA HIPER-REALISTA (módulo do Codex em motor3d/mundo/) — só carrega se o roteiro usar
 let IGR = null;
 if (rot.cenas.some((c) => c.set === "igreja_real")) {
@@ -657,8 +679,8 @@ function ator(q) {
 }
 
 // ---------- elenco ilustrado pelo Codex (motor3d/elenco/<quem>/<pose>.png, fundo transparente)
-const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75 };
-const ALT_POSE = { aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
+const ALTURA = { mae: 1.55, lucas16: 1.62, lucas6: 1.02, coral_a: 0.98, coral_b: 1.06, marido: 1.7, mae_jovem: 1.55, marido_jovem: 1.66, lider6: 1.06, bia: 1.55, caio: 1.66, gui: 1.6, cearense: 1.7, avo: 1.45, avo_ce: 1.62, bode: 0.85, voce17: 1.72, cientista: 1.95, homem_placa: 2.6, juliane: 1.6, juliane_adulta: 1.65, mae_jul: 1.3, pai_jul: 1.3, madeireiros: 1.75, voce_laco: 1.65, lobinho: 0.62 };
+const ALT_POSE = { agacha: 1.15, aviao: 1.3, medo: 1.3, caindo: 1.7, acorda: 0.95, balas: 1.0, cansada: 0.95, sentada: 0.98, "sentada-fala": 0.98, "sentado-costas": 1.2, "sentado-frente": 1.2, "mostra-celular": 1.2, perfil: 1.22, chora: 1.2, "sentada-perfil": 1.16, abraco: 1.25, assustado: 1.2, "viva-voz": 1.2, sorriso: 1.2, "olha-lado": 1.2, "olha-mae": 1.2, "sentada-estende": 1.16, "sentada-brava": 1.16, "sentada-sorri": 1.16, "sentado-ri": 1.12, "sentado-serio": 1.12, "sentada-tensa": 1.16, "sentada-chora": 1.16, "deitado-acordado": 1.95, dormindo: 1.95, "deitada-acordada": 2.05, "abraco-gui": 1.62 };
 const sprTex = {};
 const carregador = new THREE.TextureLoader();
 async function carregaSpr(q, spr) {
@@ -1091,6 +1113,16 @@ const CAMS = {
   sl_canoa: { de: [1.6, 1.4, 3.4], para: [0.4, 1.3, 3.1], alvo: [0, 0.4, 1.0], fov: 48, pan: 0.16 },
   sl_heroi: { de: [0.75, 0.32, 1.8], para: [0.2, 0.55, 1.05], alvo: [0, 1.25, 0], fov: 48, pan: 0.2, ordem: true },
   sl_poltronas: { de: [1.0, 1.25, 1.4], para: [0.75, 1.0, 0.95], alvo: [0.3, 0.5, -0.6], fov: 46, pan: 0.14 },
+  // ---- O LAÇO: CERRADO em camadas (filhote em 0,0 deitado; menino em x 0.95 z 0.9)
+  cr_close_lobo: { de: [0.35, 0.55, 1.6], para: [0.25, 0.5, 1.3], alvo: [0, 0.3, 0], fov: 40, pan: 0.08 },
+  cr_lobo_baixo: { de: [0.7, 0.16, 1.0], para: [0.55, 0.18, 0.8], alvo: [0, 0.3, 0], fov: 44, pan: 0.1 },
+  cr_ombro: { de: [1.55, 1.5, 2.6], para: [1.4, 1.42, 2.25], alvo: [0, 0.3, 0], fov: 44, pan: 0.12 },
+  cr_largo: { de: [3.2, 2.0, 6.5], para: [2.0, 1.5, 4.6], alvo: [0.3, 0.6, -1], fov: 46, pan: 0.2, ordem: true },
+  cr_estaca: { de: [0.1, 0.5, 1.2], para: [-0.1, 0.42, 0.95], alvo: [-0.45, 0.15, -0.05], fov: 40, pan: 0.06 },
+  cr_lanterna: { de: [0.9, 0.9, 1.8], para: [0.7, 0.85, 1.5], alvo: [-6.5, 1.1, -11], fov: 38, pan: 0.1 },
+  cr_pov: { de: [0.85, 1.35, 1.25], para: [0.7, 1.2, 1.05], alvo: [0, 0.2, 0], fov: 50, pan: 0.06 },
+  cr_voce: { de: [1.05, 1.32, 2.5], para: [1.0, 1.3, 2.15], alvo: [0.95, 1.2, 0.9], fov: 40, pan: 0.08 },
+  cr_soco: { de: [0.97, 1.3, 2.4], para: [0.96, 1.3, 2.32], alvo: [0.95, 1.15, 0.9], fov: 40, tremor: 2, pan: 0.02 },
 };
 if (IGR) Object.assign(CAMS, IGR.CAMS_IGREJA, {
   ig_jovens: { de: [-0.4, 1.55, 4.3], para: [-0.65, 1.48, 4.75], alvo: [-1.9, 0.9, 7.2], fov: 46, pan: 0.1 },
@@ -1142,8 +1174,20 @@ function overlays(t, c) {
   const fimOn = !!c.fim && t >= c.ws[c.ws.length - 1].f + 0.2;
   const hud = estadoAte(t, "hud");
   const ocupado = !!c.enquete || !!c.enquete_fica || fimOn;
-  mostra("hud", t >= capaAte && hud && !fimOn);
-  mostra("parte", t >= capaAte && !fimOn);
+  const PAINEL = rot.hud_estilo === "painel";
+  mostra("hud", !PAINEL && t >= capaAte && hud && !fimOn);
+  mostra("parte", !PAINEL && t >= capaAte && !fimOn);
+  mostra("paineis", PAINEL && !!hud && !fimOn); mostra("crono", PAINEL && !!rot.crono && !fimOn);
+  if (PAINEL && hud) {
+    const P = $("paineis"); const ia = hud.painel || {};
+    P.querySelector(".ta").textContent = ia.titulo || ""; P.querySelector(".ic").textContent = ia.icones || "";
+    const va = typeof ia.valor === "number" ? ia.valor : 0; P.querySelector(".va").textContent = (ia.valor ?? "") + (typeof ia.valor === "number" ? "%" : ""); P.querySelector(".sa").textContent = ia.sub || "";
+    P.querySelector(".barra i").style.width = Math.max(0, Math.min(100, va)) + "%";
+    P.querySelector(".tb").textContent = "☀ " + hud.dia; P.querySelector(".vb").textContent = hud.hora; P.querySelector(".lb").textContent = "📍 " + hud.lugar; P.querySelector(".sb").textContent = hud.sol || "";
+  }
+  if (PAINEL && rot.crono) { const resta = Math.max(0, rot.crono.de - Math.max(0, t - (rot.crono.aos || 0))); const m = Math.floor(resta / 60), sg = Math.floor(resta % 60);
+    $("crono").querySelector(".badge").textContent = rot.parte || "PARTE 1"; $("crono").querySelector(".dig").textContent = `${m}:${String(sg).padStart(2, "0")}`; }
+  const fal = c.falante && !fimOn && !c.carimbo; mostra("falante", !!fal); if (fal) $("falante").querySelector("span").textContent = c.falante;
   if (hud) {
     const [hh, mm] = hud.hora.split(":");
     $("hud").querySelector(".d span").textContent = hud.dia;
@@ -1329,7 +1373,7 @@ window.renderAt = function (t) {
       else if (spr === "base" && fase < 0.12 && sprTex[a.q + "/pisca"]) spr = "pisca";
       else if (a.fala && sprTex[a.q + "/fala"] && Math.floor(t * 3.2) % 2) spr = "fala";
       const m = malhaSpr(a.q, spr); if (!m) continue;
-      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : 0.5);
+      m.visible = true; m.material.emissiveIntensity = a.brilho ?? (setNome.endsWith("_real") ? 0.12 : setNome === "quarto" ? 0.3 : setNome === "cerrado" ? 0.78 : 0.5);
       const resp = Math.sin((t + a.x) * Math.PI * 2 / 3.4);
       const balanco = Math.sin((t + a.z) * 0.9) * 0.012;
       // entrada: pequeno "assentar" no começo da cena (antecipação/overshoot)
@@ -1358,6 +1402,7 @@ window.renderAt = function (t) {
       const Hm = mo.altura || 0.27; maoPOV.scale.set(Hm * tx.image.width / tx.image.height, Hm, 1); }
     const ku = ease(u), bal = Math.sin(t * 1.4) * 0.003;
     if (mo.mov === "bebe") { maoPOV.position.set(0.03 - ku * 0.02, -0.15 + ku * 0.11 + bal, -0.42 + ku * 0.1); maoPOV.rotation.set(ku * 0.45, 0, -0.08 + ku * 0.06); }
+    else if (mo.mov === "estende") { maoPOV.position.set(0.04 - ku * 0.03, -0.13 + ku * 0.04 + bal, -0.42 + ku * 0.07); maoPOV.rotation.set(-0.15 * ku, 0, 0.05); }
     else if (mo.mov === "fosforo") { maoPOV.position.set(0.0 + bal, -0.07 + Math.sin(t * 2.1) * 0.004, -0.38 + ku * 0.04); maoPOV.rotation.set(0.05, 0, Math.sin(t * 1.7) * 0.02);
       const aceso = !/apagad/.test(sp); luzMao.position.set(0, 0.05, -0.25); luzMao.intensity = aceso ? 0.12 + 0.05 * ruido(t * 12, 4) : 0; }
     else { maoPOV.position.set(0.02 + bal + (rot.celular_anda ? lado * 0.014 * (ku - 0.5) : 0), -0.08 + Math.sin(t * 1.7) * 0.003, -0.4 + (rot.celular_anda ? 0.035 * ku : 0)); maoPOV.rotation.set(0.08, -0.06, 0.04 + Math.sin(t * 0.9) * 0.01); }
@@ -1459,6 +1504,11 @@ window.renderAt = function (t) {
       flash: (v) => { window._raio = Math.max(window._raio || 0, v * 16); },
       nevoa: (cor, dens) => { scene.fog.color.set(cor); scene.fog.density = dens; },
       fundo: (cor) => { scene.background = new THREE.Color(cor); } });
+  }
+  if (setNome === "cerrado") {
+    const on = !!c.lanterna; if (d.lant) { d.lant.visible = on; if (on) { const k = clamp(tc / c.dur); d.lant.position.x = -7 + k * 1.5; d.lant.position.y = 1.0 + Math.abs(Math.sin(t * 5)) * 0.06; } }
+    d.luzLant.intensity = on ? 5 + 2 * Math.sin(t * 9) : 0;
+    d.frente.forEach((m, i) => { if (m) m.rotation.z = Math.sin(t * 1.3 + i) * 0.03; });
   }
   if (setNome === "lab") {
     animaRelogio(d.pont, c.relogio || (estadoAte(t, "hud") || {}).hora || "03:00", t);

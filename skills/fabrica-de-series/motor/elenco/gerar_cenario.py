@@ -16,6 +16,12 @@ PINTURA = ("Polished 2D cartoon background painting for a premium animated YouTu
            "character reference: clean dark-brown outlines, smooth soft gradient shading, {luz}, rich "
            "but slightly muted colors, clean high-end vector-like finish, charming detail. No people, no text, no letters, no numbers.")
 LUZ_NOITE = "warm and cool cinematic night lighting"
+PINTURA_VETOR = ("Clean 2D VECTOR background illustration for a modern animated YouTube Shorts story series, explainer-animation style: "
+                 "simple flat shapes with thick dark outlines, flat colors with one soft gradient shade, cartoon clouds, {luz}, "
+                 "slightly desaturated natural palette, crisp clean vector finish, no texture, no painterly brushwork. No people, no animals, no text, no letters, no numbers.")
+OBJ_VETOR = ("Clean 2D VECTOR cartoon object for a modern animated YouTube Shorts story series, explainer-animation style: thick uniform black outlines, "
+             "flat colors with one soft gradient shade, very simple shapes, no texture, crisp clean vector finish. The object is centered and fills about 80% of the image. "
+             "Solid flat pure green background #00FF00 everywhere, no floor, no cast shadow, no text, no border.")
 SETS = {
     "quarto_filho": {
         "texturas": [
@@ -130,6 +136,22 @@ SETS = {
             {"id": "balas", "fundo": "magenta", "prompt": "TOP-DOWN view of a tiny open paper bag of colorful round hard candies on a big green leaf. Object only."},
         ],
     },
+    # ---------------- "O Laço" — cerrado ao amanhecer, em CAMADAS (2.5D)
+    "cerrado": {
+        "estilo": "vetor",
+        "luz": "dawn at 5:50 a.m.: deep blue sky at the top fading to warm orange near the horizon, a few last stars",
+        "texturas": [
+            {"id": "ceu", "formato": "16:9", "prompt": "A wide dawn SKY only: deep navy blue at the top fading to orange and pale yellow at the bottom, a few small white stars at the top, two or three flat cartoon clouds lit orange from below. Nothing else, no ground, no trees."},
+            {"id": "chao", "formato": "1:1", "prompt": "TOP-DOWN flat texture of dry reddish cerrado earth with small tufts of golden grass and a few small stones, simple vector shapes. Fills the entire image."},
+        ],
+        "objetos": [
+            {"id": "horizonte", "fundo": "magenta", "prompt": "A long horizontal strip of distant Brazilian cerrado landscape seen from far: low flat-topped hills and small twisted cerrado trees as dark blue-green silhouettes against nothing (transparent background), wide panorama, the strip fills the image width."},
+            {"id": "arvore", "fundo": "magenta", "prompt": "One twisted Brazilian cerrado tree (pequizeiro style): thick crooked dark trunk with rough bark drawn simply, sparse round clusters of dark green leaves, vector style."},
+            {"id": "mato", "fundo": "magenta", "prompt": "A wide clump of tall dry golden cerrado grass and a couple of low green bushes, seen from the side, wide horizontal shape."},
+            {"id": "estaca", "fundo": "magenta", "prompt": "A small wooden stake driven into the ground with a thin brown rope snare tied to it, the rope loop lying on the ground to the side."},
+            {"id": "lanterna", "fundo": "magenta", "prompt": "A distant small dark silhouette of a man in a hat walking, holding a flashlight that throws a bright yellow cone of light forward, seen from far away, simple vector silhouette."},
+        ],
+    },
 }
 
 
@@ -145,7 +167,7 @@ def main():
         lista = []
         for nome in nomes:
             cfg = SETS[nome]; dest = AQUI.parent / "cenarios" / nome; dest.mkdir(parents=True, exist_ok=True)
-            pint = PINTURA.format(luz=cfg.get("luz", LUZ_NOITE))
+            pint = (PINTURA_VETOR if cfg.get("estilo") == "vetor" else PINTURA).format(luz=cfg.get("luz", LUZ_NOITE))
             lista += [{"id": f"{nome}__{c['id']}", "prompt": pint + " " + c["prompt"]} for c in cfg["texturas"]
                       if c["formato"] == fmt and not (dest / f"{c['id']}.png").exists()]
         if lista:
@@ -163,7 +185,8 @@ def main():
             if (dest / f"{c['id']}.png").exists():
                 continue
             f = c.get("fundo", "verde")
-            e = est_obj if f == "verde" else est_obj.replace("Solid flat pure green background #00FF00", "Solid flat pure MAGENTA background #FF00FF")
+            e0 = OBJ_VETOR if SETS[nome].get("estilo") == "vetor" else est_obj
+            e = e0 if f == "verde" else e0.replace("Solid flat pure green background #00FF00", "Solid flat pure MAGENTA background #FF00FF")
             obj.append({"id": f"{nome}__{c['id']}", "prompt": e + " " + c["prompt"]}); fundos[f"{nome}__{c['id']}"] = f
     if obj:
         d = roda({"estilo": "", "formato": "1:1", "referencias": [ref_estilo], "cenas": obj}, f"{tag}-obj", P)

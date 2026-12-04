@@ -21,6 +21,16 @@ ESTILO = ("Polished 2D cartoon character art for a premium animated YouTube Shor
           "Full body visible from head to feet, centered, the character fills about 80% of the image height. Solid flat pure green "
           "background #00FF00 everywhere, no floor, no cast shadow, no text, no border.")
 
+
+# Estilo VETOR (03/12/2026): desenho vetorial de animação em camadas, estilo "explainer" dos Shorts de série (ref. Your Trainer Arc)
+ESTILO_VETOR = ("Clean 2D VECTOR cartoon character for a modern animated YouTube Shorts story series, explainer-animation style: "
+                "a very large almost perfectly ROUND head, small simple body with straight simple limbs, puppet-like cut-out pose, "
+                "tiny solid black dot eyes each with one small white highlight, short thick straight eyebrows, a tiny simple mouth, small oval pink blush on the cheeks, "
+                "simple mitten-like hands with four thick fingers, THICK UNIFORM BLACK OUTLINES on every shape, flat colors with only ONE soft gradient shade on the shadow side, "
+                "very few details, no texture, no painterly brushwork, no anime, no chibi sparkles, slightly desaturated natural palette, crisp clean vector finish. "
+                "Full body visible from head to feet, centered, the character fills about 80% of the image height. "
+                "Solid flat pure green background #00FF00 everywhere, no floor, no cast shadow, no text, no border.")
+
 ELENCO = {
     "mae": {
         "desc": ("a Brazilian woman in her late 30s, warm medium-brown skin, dark brown curly hair tied in a big messy bun with a few loose "
@@ -264,6 +274,30 @@ ELENCO = {
         "poses": {},
         "rostos": {},
     },
+    # ---------------- "O Laço" (teste de 20 s no estilo VETOR) — personagens nossos
+    "voce_laco": {
+        "estilo": "vetor",
+        "desc": ("an invented 15-year-old Brazilian teenage boy with a HUGE perfectly ROUND head (a near-perfect circle about 38% of his total height, much wider than his shoulders) on a small short body: warm brown skin, short dark curly hair drawn as one simple rounded block with a few bumps, "
+                 "a mustard-yellow hoodie with two white drawstrings, dark olive cargo pants, worn white sneakers with grey soles, a small dark green backpack strap on one shoulder"),
+        "base": "standing facing the viewer, determined serious face, eyebrows slightly down, mouth closed, arms down",
+        "poses": {
+            "costas": "Same character seen exactly FROM BEHIND (back view): the back of the round head with curly hair, the hoodie back, the heels. Arms down.",
+            "agacha": "Same character crouching down low facing the viewer at three-quarter, one hand reaching forward toward the ground, focused worried face, a blue sweat drop.",
+            "medo": "Same character facing the viewer, frozen in alarm: eyes became big WHITE circles with tiny black pupils, eyebrows raised, mouth a small open circle, a blue sweat drop, hands up near the chest.",
+        },
+        "rostos": {"base": ["pisca"], "medo": ["pisca"]},
+    },
+    "lobinho": {
+        "estilo": "vetor",
+        "desc": ("an invented cute maned wolf PUP (lobo-guará filhote) from the Brazilian cerrado: reddish-orange fur, long black legs like socks, "
+                 "very big pointed ears with white insides, a black stripe of mane on the back of the neck, a white tip on the bushy tail, a black muzzle tip, "
+                 "the same round simple vector style with black dot eyes"),
+        "base": "lying on the ground in three-quarter view facing the viewer, scared, a thin rope snare tightened around one back leg (the rope goes off to the side), ears down, eyes big and watery with a tear, mouth closed",
+        "poses": {
+            "rosna": "Same pup lying in the same place with the rope snare on the back leg, now GROWLING at the viewer: ears flat back, nose wrinkled, mouth open showing small sharp white teeth, angry eyebrows.",
+        },
+        "rostos": {"base": ["pisca"]},
+    },
 }
 
 # variações da MESMA imagem só mudando o rosto (a textura troca no mesmo lugar, sem pulo) — "expressão no rosto"
@@ -276,6 +310,14 @@ ROSTOS = {
 
 # mãos em 1ª pessoa (olhos do personagem), no mesmo traço — geradas junto com o elenco pelo gerar_lote.py
 MAOS = {
+    "voce_laco": {
+        "estilo": "vetor",
+        "pele": "warm brown skin, a mustard-yellow hoodie sleeve",
+        "itens": {
+            "mao-estende": "First-person point of view: the viewer's own RIGHT hand and forearm in a mustard-yellow hoodie sleeve coming from the bottom right corner, reaching forward and slightly down with open fingers, as if about to touch something on the ground ahead. Simple mitten-like hand with four thick fingers.",
+        },
+        "rostos": {},
+    },
     "cearense": {
         "pele": "warm light-brown skin, a short coral-red t-shirt sleeve",
         "itens": {

@@ -1,0 +1,198 @@
+{
+ "titulo": "O Laço — Parte 1",
+ "voz": "cgSgspJ2msm6clMCkdW9",
+ "velocidade_voz": 1.0,
+ "cenas": [
+  {
+   "fala": "Você tem vinte e cinco segundos.",
+   "set": "cerrado",
+   "cam": "cr_close_lobo",
+   "hud": {
+    "dia": "DIA 1",
+    "hora": "5:52",
+    "lugar": "CERRADO · GOIÁS",
+    "sol": "SOL EM 8 MIN",
+    "painel": {
+     "titulo": "FILHOTE",
+     "icones": "🐾🐾🐾",
+     "valor": 92,
+     "sub": "DE MEDO"
+    }
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "segundos.",
+   "sons": [
+    "noite_cerrado"
+   ]
+  },
+  {
+   "fala": "Pra soltar esse filhote.",
+   "set": "cerrado",
+   "cam": "cr_ombro",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "costas",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "filhote."
+  },
+  {
+   "fala": "Um lobo-guará. Preso num laço de caçador.",
+   "set": "cerrado",
+   "cam": "cr_largo",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "agacha",
+     "x": 0.95,
+     "z": 0.9
+    },
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "lobo-guará.",
+   "sub": [
+    {
+     "aos": 1.3,
+     "cam": "cr_estaca",
+     "atores": [
+      {
+       "q": "lobinho",
+       "spr": "base",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "fala": "E o caçador está voltando.",
+   "set": "cerrado",
+   "cam": "cr_lanterna",
+   "lanterna": true,
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "voltando.",
+   "chave_cor": "ver",
+   "sons": [
+    "passos_mato"
+   ]
+  },
+  {
+   "fala": "Seu primeiro instinto? Soltar com a mão.",
+   "set": "cerrado",
+   "cam": "cr_pov",
+   "mao": {
+    "spr": "voce_laco/mao-estende",
+    "mov": "estende"
+   },
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "chave": "mão."
+  },
+  {
+   "fala": "ERRADO.",
+   "set": "cerrado",
+   "cam": "cr_soco",
+   "atores": [
+    {
+     "q": "voce_laco",
+     "spr": "medo",
+     "x": 0.95,
+     "z": 0.9
+    }
+   ],
+   "carimbo": "ERRADO"
+  },
+  {
+   "fala": "Bicho com medo morde. Até quem ajuda.",
+   "set": "cerrado",
+   "cam": "cr_close_lobo",
+   "atores": [
+    {
+     "q": "lobinho",
+     "spr": "base",
+     "x": 0,
+     "z": 0,
+     "muda": [
+      {
+       "palavra": "morde",
+       "spr": "rosna"
+      }
+     ]
+    }
+   ],
+   "chave": "morde.",
+   "chave_cor": "ver",
+   "sons": [
+    "rosnado"
+   ],
+   "sub": [
+    {
+     "aos": 1.2,
+     "cam": "cr_lobo_baixo",
+     "atores": [
+      {
+       "q": "lobinho",
+       "spr": "rosna",
+       "x": 0,
+       "z": 0
+      }
+     ]
+    }
+   ],
+   "fim": {
+    "texto": "PARTE 1",
+    "sub": "CONTINUA…"
+   }
+  }
+ ],
+ "parte": "PARTE 1",
+ "hud_estilo": "painel",
+ "crono": {
+  "de": 25,
+  "aos": 0
+ },
+ "ducking": 9,
+ "pan_min": 0.12,
+ "mov_forte": true,
+ "pausas": [
+  {
+   "depois_de": "voltando.",
+   "seg": 0.5
+  }
+ ]
+}
